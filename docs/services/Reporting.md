@@ -212,7 +212,7 @@ Como o serviço atua apenas como **Read Model**, sua escalabilidade deve ocorrer
 
 ---
 
-## 6.12 Estado da implementação (verificado em 2026-10-29)
+## 6.12 Estado da implementação (verificado em 2026-11-27)
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/reporting` faz hoje, e substitui o antigo `docs/reporting-service-status.md`, que nunca existiu (REP-07).
 
@@ -244,6 +244,6 @@ Desde 2026-11-02 (ADR-0010), o alert-orchestrator publica `AlertTriggered` a cad
 
 - Elasticsearch, índice `reporting-events` (`Elasticsearch:IndexName`), fonte das consultas.
 - Redis: lista de eventos por tenant em `reporting:events:{tenantId}` (TTL de 5 min) e evento individual em `reporting:event:{tenantId}:{eventId}` (TTL de 10 min).
-- PostgreSQL não é usado.
+- PostgreSQL: o consumidor grava uma auditoria de cada processamento (`ReportingEventProcessingAudit`) na tabela `reporting_event_audits` do banco `reporting`, criada em tempo de execução, pela connection string `Reporting` (com fallback no código para `localhost`). **Essa gravação sempre falha** (REP-10, encontrado em 2026-11-27): a coluna se chama `offset`, palavra reservada do PostgreSQL, então o `CREATE TABLE` e o `INSERT` dão erro de sintaxe; além disso, o banco `reporting` não é criado pelo `init-db` e o compose não define a connection string. Como a falha da auditoria é tratada como falha do processamento, o consumidor reprocessa a mensagem, esgota as tentativas, volta o offset e pausa, sem avançar além da primeira mensagem de cada partição. Os testes de integração substituem esse repositório por um fake, por isso não detectam o problema. `PostgreSqlReportingRepository` existe, mas não é registrado.
 
 `Elasticsearch:Uri`, `Redis:Configuration` e `Kafka:BootstrapServers` são obrigatórios: sem eles, o serviço não sobe. Os health checks de prontidão verificam Elasticsearch e Redis.

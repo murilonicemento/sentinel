@@ -9,8 +9,8 @@ flowchart TD
 
     E --> F[Janela de alerta<br/>quorum, cooldown, escalonamento]
     F -->|Dispara| G[Alerta multicanal<br/>SMS, WhatsApp, e-mail, push, MQTT, sirene]
-    G -.-> H[Confirmação de recebimento<br/>handler existe, sem ponto de entrada]
-    H -.-> F
+    G --> H[Confirmação de recebimento<br/>interrompe o escalonamento]
+    H --> F
 
     C --> L[Uso do tenant contra o plano]
     F --> L
@@ -20,6 +20,3 @@ flowchart TD
     G --> J
 
     T[Alteração de tenant] --> I[Registro de auditoria]
-
-    classDef naoLigado stroke-dasharray: 5 5,color:#666
-    class H naoLigado

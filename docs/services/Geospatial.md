@@ -177,5 +177,3 @@ O geospatial não publica em `region-intersected`. Até 2026-11-01, cada `inters
 **Persistência.** Elasticsearch, índice `geospatial-events` (operações executadas e eventos consumidos). É dado derivado: o serviço não é fonte de verdade de eventos.
 
 **Chamadores.** ingestion e risk-catalog, com token de serviço próprio listado em `Jwt:TrustedServices` (ADR-0002).
-
-**Pendência conhecida.** `Geospatial.Infrastructure` ainda registra um `ApplicationDbContext` que abre conexão com a connection string do ingestion, sem uso (GEO-15 em `docs/compliance/services-validation.md`).

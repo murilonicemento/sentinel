@@ -14,7 +14,7 @@ classDiagram
         +Source: string
     }
     class ReportingEvent {
-        <<PostgreSQL e índice reporting-events>>
+        <<índice reporting-events>>
         +EventId: string
         +EventType: string
         +TenantId: string
@@ -26,6 +26,7 @@ classDiagram
         +Timestamp: DateTime
     }
     class ReportingEventProcessingAudit {
+        <<tabela reporting_event_audits, gravação quebrada REP-10>>
         +EventId: string
         +SourceTopic: string
         +Partition: int
