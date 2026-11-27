@@ -1,0 +1,109 @@
+classDiagram
+    %% alert-orchestrator: AlertOrchestrator.Domain e os contratos de Application. Verificado no código em 2026-11-26.
+    class AlertWindow {
+        <<aggregate root>>
+        +Id: Guid
+        +Region: string
+        +RiskType: RiskType
+        +TenantId: string?
+        +OpenedAt: DateTime
+        +ExpiresAt: DateTime
+        +Status: AlertStatus
+        +Threshold: double
+        +Signals: List~Signal~
+        +TriggeredAt: DateTime?
+        +FinalRiskScore: double?
+        +CurrentEscalationLevel: AlertEscalationLevel
+        +ConfirmedAt: DateTime?
+        +ClosedAt: DateTime?
+        +ClosedBy: string?
+        +CloseReason: string?
+        +Open()$
+        +AddSignal()
+        +MeetsQuorum()
+        +ShouldTrigger()
+        +TryTrigger()
+        +Escalate()
+        +ConfirmReceipt()
+        +Close()
+        +MarkExpired()
+    }
+    class Signal {
+        <<value object>>
+        +Source: SignalSource
+        +Timestamp: DateTime
+        +EventId: Guid
+        +RiskScore: double
+        +RiskType: RiskType
+        +Metadata: Dictionary~string,string~
+    }
+    class RiskType {
+        <<value object>>
+        +Value: string
+        +FromString()$
+    }
+    class QuorumConfiguration {
+        <<record>>
+    }
+    class AlertStatus {
+        <<enumeration>>
+        Open
+        Triggered
+        Closed
+        Expired
+    }
+    class AlertEscalationLevel {
+        <<enumeration>>
+        Level1
+        Level2
+        Level3
+    }
+    class SignalSource {
+        <<enumeration>>
+        Sensor
+        Satellite
+        MachineLearning
+        ExternalApi
+    }
+    class DomainEvents {
+        <<eventos em alert-orchestrator-events>>
+        AlertWindowOpenedEvent
+        AlertTriggeredEvent
+        AlertConfirmedEvent
+        AlertEscalatedEvent
+        AlertClosedEvent
+        AlertWindowExpiredEvent
+    }
+    class RiskUpdatedEvent {
+        <<evento consumido de risk-updated>>
+        +EventId: Guid
+        +Region: string
+        +RiskType: string
+        +RiskScore: double
+        +TenantId: string?
+        +Timestamp: DateTime
+        +Metadata: Dictionary~string,string~
+    }
+    class TriggerAlertCommand {
+        <<comando publicado em alert-commands>>
+        +AlertWindowId: Guid
+        +Region: string
+        +RiskType: string
+        +RiskScore: double
+        +SignalCount: int
+        +TriggeredAt: DateTime
+        +EscalationLevel: AlertEscalationLevel
+        +TenantId: string?
+        +Title: string?
+        +Message: string?
+    }
+
+    AlertWindow "1" *-- "*" Signal : sinais da janela
+    AlertWindow --> RiskType
+    AlertWindow ..> AlertStatus
+    AlertWindow ..> AlertEscalationLevel
+    AlertWindow ..> QuorumConfiguration : regras de quorum
+    AlertWindow ..> DomainEvents : registra
+    Signal ..> SignalSource
+    RiskUpdatedEvent ..> Signal : vira um sinal
+    AlertWindow ..> TriggerAlertCommand : ao disparar ou escalar

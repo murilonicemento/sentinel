@@ -1,31 +1,25 @@
 flowchart TD
-    %% =====================
-    %% Coleta e Detecção
-    %% =====================
-    A[Sensor / Fonte de Dados] -->|Envia leitura| B[Coleta de Evento]
-    B -->|Valida e normaliza| C[Evento Natural]
+    %% Fluxo de negócio em alto nível, sem detalhes técnicos (RFC §8). Verificado em 2026-11-26.
+    A[Sensor ou fonte externa] -->|Envia leitura| B[Coleta de evento]
+    B -->|Valida, normaliza e deduplica| C[Evento natural detectado]
 
-    %% =====================
-    %% Avaliação de Risco
-    %% =====================
-    C --> D[Avaliação de Risco por Região]
-    D --> E[Nível de Risco Calculado]
+    K[Catálogo de riscos publicado] --> D
+    C --> D[Avaliação de risco por região]
+    D --> E[Score de risco atualizado]
 
-    %% =====================
-    %% Orquestração de Alertas
-    %% =====================
-    E --> F[Regra de Notificação]
-    F -->|Seleciona canais e destinatários| G[Alerta Multicanal]
+    E --> F[Janela de alerta<br/>quorum, cooldown, escalonamento]
+    F -->|Dispara| G[Alerta multicanal<br/>SMS, WhatsApp, e-mail, push, MQTT, sirene]
+    G -.-> H[Confirmação de recebimento<br/>handler existe, sem ponto de entrada]
+    H -.-> F
 
-    %% =====================
-    %% Confirmação e Auditoria
-    %% =====================
-    G --> H[Confirmação de Recebimento]
-    G --> I[Registro de Auditoria]
+    C --> L[Uso do tenant contra o plano]
+    F --> L
+    G --> L
 
-    %% =====================
-    %% Observabilidade e Relatórios
-    %% =====================
-    D --> J[Dashboard de Riscos]
-    H --> J
-    I --> J
+    F --> J[Dashboards e relatórios]
+    G --> J
+
+    T[Alteração de tenant] --> I[Registro de auditoria]
+
+    classDef naoLigado stroke-dasharray: 5 5,color:#666
+    class H naoLigado

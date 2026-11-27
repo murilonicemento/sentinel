@@ -1,0 +1,82 @@
+classDiagram
+    %% tenants-billing: TenantsBilling.Domain. Verificado no código em 2026-11-26.
+    %% Os enums deste serviço não têm o sufixo Enum e não são renomeados (decisão D-1, X-14).
+    class Tenant {
+        <<aggregate root>>
+        +Id: Guid
+        +Name: string
+        +PlanId: Guid
+        +Status: TenantStatus
+        +Region: string
+        +TimeZone: string
+        +CreatedAt: DateTime
+        +UpdatedAt: DateTime
+        +Create()$
+        +ChangePlan()
+        +ChangeStatus()
+        +CanChangeStatusTo()
+    }
+    class Plan {
+        +Id: Guid
+        +Name: string
+        +MaxEventsPerMonth: int
+        +MaxAlertsPerMonth: int
+        +MaxApiRequestsPerMonth: int
+        +MaxChannelsPerMonth: int
+        +SoftLimitPercentage: int
+        +HardLimitPercentage: int
+        +IsActive: bool
+    }
+    class TenantUsage {
+        <<aggregate root>>
+        +TenantId: Guid
+        +Period: string
+        +EventsConsumed: long
+        +AlertsTriggered: long
+        +ApiRequests: long
+        +ChannelUsage: long
+        +QuotaStatus: TenantQuotaStatus
+        +UpdatedAt: DateTime
+        +Start()$
+        +Record()
+    }
+    class UsageRecordResult {
+        <<record>>
+        +Status: TenantQuotaStatus
+        +Escalated: bool
+        +UsagePercentage: double
+    }
+    class BillingPeriod {
+        <<value object>>
+        +For()$
+    }
+    class TenantStatus {
+        <<enumeration>>
+        Active
+        Suspended
+        Canceled
+        Pending
+    }
+    class TenantQuotaStatus {
+        <<enumeration>>
+        WithinLimit
+        SoftLimit
+        HardLimit
+    }
+    class TenantUsageEvent {
+        <<evento consumido de tenant-usage-events>>
+        +TenantId: Guid
+        +EventsConsumed: int
+        +AlertsTriggered: int
+        +ApiRequests: int
+        +ChannelUsage: int
+        +EventId: Guid?
+    }
+
+    Plan "1" <-- "*" Tenant : assina
+    Tenant "1" --> "*" TenantUsage : um por mês no fuso do tenant
+    Tenant ..> TenantStatus
+    TenantUsage ..> TenantQuotaStatus
+    TenantUsage ..> BillingPeriod : Period
+    TenantUsage ..> UsageRecordResult : Record devolve
+    TenantUsageEvent ..> TenantUsage : contado uma vez por EventId

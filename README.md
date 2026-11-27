@@ -115,7 +115,7 @@ sentinel/
 │  ├─ adr/                    # decisões de arquitetura
 │  ├─ compliance/             # relatório de validação dos serviços
 │  ├─ claude-code/            # hooks, agents e skills do Claude Code
-│  └─ diagrams/               # diagramas Mermaid
+│  └─ diagrams/               # diagramas Mermaid (entities/: um por serviço)
 ├─ Directory.Packages.props, global.json
 └─ Sentinel.sln
 ```
@@ -124,11 +124,14 @@ O `ingestion` é a exceção do CQRS completo: tem `Infrastructure.Write` (Postg
 
 ## Documentação
 
+O ponto de entrada é o [índice da documentação](./docs/README.md).
+
 - [Constituição do projeto](./docs/constitution.md): regras arquiteturais obrigatórias.
 - [RFC de arquitetura](./docs/RFC-Arquitetura.md).
-- [Especificações dos serviços](./docs/services/): cada uma descreve o estado da implementação verificado no código (seção "Estado da implementação"; em channels, as próprias seções da especificação; em geospatial, a seção "Status").
-- [ADRs](./docs/adr/): audit-compliance, autenticação, consumo Kafka, observabilidade, polling, alertas, versionamento de API e contratos do pipeline (uso, relatórios e auditoria).
-- [Relatório de validação](./docs/compliance/services-validation.md): achados e decisões por serviço.
+- [Especificações dos serviços](./docs/services/README.md): desenho de cada serviço e a seção "Estado da implementação", com a data em que foi conferida no código.
+- [ADRs](./docs/adr/README.md): índice das decisões de arquitetura, do audit-compliance aos contratos do pipeline (uso, relatórios e auditoria).
+- [Relatório de validação](./docs/compliance/services-validation.md): achados e decisões por serviço, com a lista dos itens abertos no início.
+- [Diagramas](./docs/diagrams/README.md): arquitetura, sequência, domínio e um diagrama de classes por serviço.
 - [CLAUDE.md](./CLAUDE.md): guia técnico condensado do repositório.
 - [Claude Code](./docs/claude-code/README.md): hooks, subagents e skills que aplicam a constituição no desenvolvimento assistido.
 

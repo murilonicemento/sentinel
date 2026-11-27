@@ -7,6 +7,17 @@
 
 > **Como ler este documento.** O baseline (§2) e a matriz de conformidade (§3) são o retrato da auditoria de 2026-10-24 e não foram atualizados depois. O estado atual de cada achado está nas tabelas das §4 e §5: itens riscados foram resolvidos na fase indicada, e o estado de cada serviço está na seção de estado da implementação de `docs/services/<Serviço>.md`. Revisão de alinhamento da documentação: 2026-11-04.
 
+**Itens abertos em 2026-11-26.** Todos os demais achados das §4 e §5 estão resolvidos, decididos ou encerrados.
+
+| ID | Sev. | Resumo |
+| --- | --- | --- |
+| X-16 | P2 | Defaults locais de credenciais no compose e senha literal do Grafana |
+| X-26 | P2 | Connection string do risk-catalog inconsistente entre compose e `.env.example` |
+| GW-04 | P2 | Layout do api-gateway sem `src/` |
+| GEO-15 | P2 | `ApplicationDbContext` sem uso apontando para o banco do ingestion |
+| AO-14 | P2 | Confirmação de recebimento de alerta sem ponto de entrada |
+| TB-13 | P3 | `Class1.cs` de template em Domain e Infrastructure |
+
 ## 1. Escopo e método
 
 Foram avaliados os 10 serviços listados na constituição §2.3: `api-gateway`, `ingestion`, `risk-catalog`, `geospatial`, `risk-evaluation`, `alert-orchestrator`, `channels`, `reporting`, `tenants-billing` e `audit-compliance`.
@@ -307,6 +318,7 @@ O consumer (`SensorEventDetectedConsumer.cs`) está conforme: commit manual apó
 | AO-11 | P0 | ~~Com Postgres, qualquer atualização de uma janela com sinais lançava `InvalidOperationException` (chave sombra `Signal.Id` perdida com `AsNoTracking` + `Update`): a janela não recebia o segundo sinal e nenhum alerta era disparado. `metadata` era gravado como texto numa coluna `jsonb`~~ **Resolvido na Fase 6:** leituras que alimentam atualizações carregam entidades rastreadas; `metadata` mapeado como `jsonb` (teste com Postgres 15.5 e o schema real) | `PostgreSqlAlertWindowRepository.cs`, `AlertWindowConfiguration.cs` | 6 |
 | AO-12 | P1 | ~~No compose, alert-orchestrator recebia chaves que a aplicação não lê (`ConnectionStrings__PostgreSql`, `Kafka__RiskUpdatedTopic`...): rodava com repositórios em memória, consumia `risk-evaluated` em vez de `risk-updated` e publicava em `alert-orchestrator-event`, que o `kafka-init` não cria~~ **Resolvido na Fase 6:** variáveis `Database__*`, `Cache__*`, `Kafka__Topics__*` e `Services__TenantsBillingBaseUrl` | `platform/docker-compose.yml` | 6 |
 | AO-13 | P3 | ~~Defaults locais de tópico (`appsettings.json` e fallback do `Program.cs`) apontavam para `risk-evaluated`, `alert-orchestrator-event` e `alert-orchestrator-command`, que o `kafka-init` não usa; só o compose corrigia~~ **Resolvido na Fase 9:** `risk-updated`, `alert-orchestrator-events` e `alert-commands` | `AlertOrchestrator.Api` | 9 |
+| AO-14 | P2 | A confirmação de recebimento de alerta não tem ponto de entrada: `ConfirmAlertReceiptCommand` e `ConfirmAlertReceiptCommandHandler` existem e chamam `AlertWindow.ConfirmReceipt`, mas nenhum controller ou consumer envia o comando, então `AlertConfirmed` nunca é publicado e o escalonamento não é interrompido por confirmação (encontrado em 2026-11-26) | `Application/Commands/ConfirmAlertReceiptCommand.cs`, `Handlers/ConfirmAlertReceiptCommandHandler.cs` | aberto |
 
 ### 5.7 channels
 
@@ -355,6 +367,7 @@ O consumer (`SensorEventDetectedConsumer.cs`) está conforme: commit manual apó
 | TB-10 | P1 | ~~`RecordUsage` avalia cada evento isoladamente contra limites fixos (80/100), sem acumular uso nem consultar os limites do plano; o uso não é persistido. Requer decisão de domínio (agregação por período e limites do plano)~~ **Resolvido na Fase 6 (decisão: mês no fuso do tenant):** `TenantUsage` acumula consumo por tenant e mês civil no fuso do tenant (fuso vazio ou inválido usa `America/Sao_Paulo`); o status é o maior percentual entre os quatro recursos contra os limites do plano e `SoftLimitPercentage`/`HardLimitPercentage`, e não regride dentro do período. Eventos de cota saem uma vez por nível e período, com os campos atuais e os aditivos `Period`, `Usage` e `UsagePercentage`. Cada `SourceEventId` é contado uma vez, na mesma transação do incremento (`recorded_usage_events`), com concorrência otimista em `xmin`. Tenant suspenso ou cancelado responde `HardLimit` sem acumular. Chamadas diretas à API não são deduplicadas | `Domain/Aggregates/Tenant.cs`, `PostgresTenantRepository.cs` | 6 |
 | TB-11 | P1 | ~~As migrations do tenants-billing nunca eram aplicadas (nem no startup nem pelo `2-schema.sql`), então no compose o banco `tenants_billing` subia sem tabelas~~ **Resolvido na Fase 6:** seção `tenants_billing` do `2-schema.sql` gerada das migrations (inclui `AddTenantUsage`), testada com Postgres 15.5 | `platform/init-db/postgres/2-schema.sql` | 6 |
 | TB-12 | P3 | ~~Não há rota para suspender, reativar ou cancelar um tenant (`SuspendTenantAsync` não é chamado), nem para listar tenants e planos~~ **Resolvido em 2026-11-02:** `PATCH /tenants/{tenantId}/status` (papel Admin e tenant nas claims) segue o ciclo de vida do agregado (`Canceled` é terminal), grava só se o status guardado ainda é o lido e publica `TenantSuspended`, `TenantReactivated` ou `TenantCanceled`; `GET /tenants` (só os tenants da identidade, ou todos para serviço confiável) e `GET /plans`, paginados e ordenados por nome e id | `TenantsBillingV1Endpoints.cs`, `Tenant.cs`, `PostgresTenantRepository.cs` | concluído |
+| TB-13 | P3 | Restos do template `dotnet new classlib`: `Class1.cs` vazio em `TenantsBilling.Domain` e em `TenantsBilling.Infrastructure`, sem uso (encontrado em 2026-11-26) | `TenantsBilling.Domain/Class1.cs`, `TenantsBilling.Infrastructure/Class1.cs` | aberto |
 
 ### 5.10 audit-compliance
 

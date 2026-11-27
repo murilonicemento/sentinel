@@ -1,0 +1,109 @@
+classDiagram
+    %% ingestion: Ingestion.Domain e o evento publicado (Ingestion.Application). Verificado no código em 2026-11-26.
+    %% Os campos DataSourceType, MeasurementType e CollectionFrequency são strings validadas pelos value objects.
+    class Tenant {
+        +Id: Guid
+        +Name: string
+        +IsActive: bool
+        +CreatedAt: DateTime
+    }
+    class DataSource {
+        +Id: Guid
+        +TenantId: Guid
+        +Name: string
+        +Endpoint: string
+        +DataSourceType: string
+        +MeasurementType: string
+        +CollectionFrequency: string
+        +CreatedAt: DateTime
+        +CanSendEvent()
+        +ResolveSensorDomain()
+    }
+    class EventTypePermission {
+        +Id: Guid
+        +DataSourceId: Guid
+        +EventDomain: string
+        +EventType: string
+    }
+    class DataCollection {
+        +Id: Guid
+        +DataSourceId: Guid
+        +TenantId: Guid
+        +CollectedAt: DateTime
+        +Payload: string
+        +CreatedAt: DateTime
+    }
+    class SampleSensor {
+        +Id: Guid
+        +DataCollectionId: Guid
+        +SensorValue: double
+        +Unit: string
+        +Latitude: double
+        +Longitude: double
+        +RecordedAt: DateTime
+    }
+    class OutboxMessage {
+        +Id: Guid
+        +AggregateId: Guid
+        +OutboxType: string
+        +Payload: string
+    }
+    class DataSourceType {
+        <<value object>>
+        +Value: string
+    }
+    class MeasurementType {
+        <<value object>>
+        +Value: string
+        +CalculateIntensity()
+        +IsValidUnit()
+    }
+    class CollectionFrequencyType {
+        <<value object>>
+        +Value: string
+        +IsValidFrequency()
+    }
+    class SensorDomainEnum {
+        <<enumeration>>
+        Climatic
+        Disaster
+    }
+    class ClimaticEventEnum {
+        <<enumeration>>
+        TemperatureAnomaly
+        HumidityAnomaly
+        WindGust
+        Rainfall
+        PressureChange
+        Normal
+    }
+    class DisasterEventEnum {
+        <<enumeration>>
+        Wildfire
+        Earthquake
+        Flood
+        Landslide
+        Normal
+    }
+    class SensorEventDetected {
+        <<evento publicado>>
+        +CollectionId: Guid
+        +EventType: string
+        +Intensity: double
+        +Latitude: double
+        +Longitude: double
+        +CollectedAt: DateTime
+        +EventId: Guid
+        +TenantId: Guid?
+    }
+
+    Tenant "1" --> "*" DataSource : possui
+    DataSource "1" --> "*" EventTypePermission : autoriza
+    DataSource "1" --> "*" DataCollection : coleta
+    DataCollection "1" --> "*" SampleSensor : contém
+    DataCollection "1" --> "*" OutboxMessage : gera na mesma transação
+    DataSource ..> DataSourceType
+    DataSource ..> MeasurementType
+    DataSource ..> CollectionFrequencyType
+    DataSource ..> SensorDomainEnum : resolve o domínio
+    OutboxMessage ..> SensorEventDetected : payload em disaster- / climatic-event-detected

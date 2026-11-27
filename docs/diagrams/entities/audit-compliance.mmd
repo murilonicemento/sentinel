@@ -1,0 +1,103 @@
+classDiagram
+    %% audit-compliance: AuditCompliance.Domain. Verificado no código em 2026-11-26.
+    class AuditRecord {
+        <<append-only em auditRecords>>
+        +Id: Guid
+        +TenantId: Guid?
+        +EventId: string
+        +EventType: string
+        +EventVersion: int
+        +Action: string?
+        +Actor: Actor?
+        +SourceService: string
+        +OccurredAt: DateTimeOffset
+        +RecordedAt: DateTimeOffset
+        +CorrelationId: string?
+        +CausationId: string?
+        +Resource: ResourceReference?
+        +Metadata: AuditPayload?
+        +BeforeState: AuditPayload?
+        +AfterState: AuditPayload?
+        +IntegrityHash: string?
+        +SchemaVersion: int
+    }
+    class Actor {
+        <<value object>>
+        +Type: ActorTypeEnum
+        +Id: string
+    }
+    class ResourceReference {
+        <<value object>>
+        +Type: string
+        +Id: string
+    }
+    class AuditPayload {
+        <<value object>>
+        +Json: string
+        +FromJson()$
+    }
+    class AuditExport {
+        <<aggregate root>>
+        +Id: Guid
+        +Filter: AuditRecordFilter
+        +Format: ExportFormatEnum
+        +RequestedBy: string
+        +Status: ExportStatusEnum
+        +RequestedAt: DateTimeOffset
+        +CompletedAt: DateTimeOffset?
+        +ExpiresAt: DateTimeOffset?
+        +Attempts: int
+        +FileId: string?
+        +RecordCount: long?
+        +FailureCode: string?
+        +Request()$
+        +Complete()
+        +Fail()
+        +HasExpired()
+        +IsAvailableForDownload()
+    }
+    class AuditRecordFilter {
+        <<value object>>
+        +TenantId: Guid
+        +From: DateTimeOffset
+        +To: DateTimeOffset
+        +EventType: string?
+        +ActorId: string?
+        +SourceService: string?
+        +ResourceType: string?
+        +ResourceId: string?
+        +CorrelationId: string?
+    }
+    class AuditEventCatalog {
+        +IsKnown()$
+        +IsVersionSupported()$
+    }
+    class ActorTypeEnum {
+        <<enumeration>>
+        User
+        Service
+        System
+    }
+    class ExportFormatEnum {
+        <<enumeration>>
+        Csv
+        Json
+    }
+    class ExportStatusEnum {
+        <<enumeration>>
+        Pending
+        Processing
+        Completed
+        Failed
+        Expired
+    }
+
+    AuditRecord *-- Actor
+    AuditRecord *-- ResourceReference
+    AuditRecord *-- AuditPayload : Metadata, BeforeState, AfterState
+    Actor ..> ActorTypeEnum
+    AuditExport *-- AuditRecordFilter
+    AuditExport ..> ExportFormatEnum
+    AuditExport ..> ExportStatusEnum
+    AuditExport ..> AuditRecord : exporta os registros filtrados (GridFS auditExportFiles)
+    AuditEventCatalog ..> AuditRecord : aceita só tipos e versões conhecidos

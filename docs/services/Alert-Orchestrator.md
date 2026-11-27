@@ -129,6 +129,8 @@ Cada evento é processado uma vez, com a reserva atômica `alert-orchestrator:id
 
 **Workers.** `AlertEscalationWorker` sobe o nível das janelas disparadas e ainda não confirmadas, conforme o tempo desde o disparo, e republica o `TriggerAlertCommand` com o novo nível; `AlertWindowExpirationWorker` expira as janelas vencidas.
 
+**Confirmação de recebimento.** `ConfirmAlertReceiptCommand` e seu handler existem, mas nenhuma rota nem consumer envia o comando: nenhuma janela é confirmada hoje, `AlertConfirmed` não é publicado e toda janela disparada segue escalando até o último nível (AO-14 em `docs/compliance/services-validation.md`, encontrado em 2026-11-26).
+
 **Saída.**
 
 | Tópico | Conteúdo |

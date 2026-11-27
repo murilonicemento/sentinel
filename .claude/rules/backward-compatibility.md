@@ -6,7 +6,7 @@ Prevent unintended breakage for existing consumers, integrations, data contracts
 
 ## Compatibility Scope
 
-The tables below were verified against the code and `platform/docker-compose.yml` on 2026-10-29. Each service's `docs/services/*.md` has the details in its "Estado da implementação" section (`Channels-Service.md` describes the implemented behavior in its own sections, and `Geospatial.md` in §11 "Status").
+The tables below were verified against the code and `platform/docker-compose.yml` on 2026-10-29. Each service's `docs/services/*.md` has the details in its "Estado da implementação" section (index and verification dates in `docs/services/README.md`).
 
 ### Public APIs and External Integrations
 

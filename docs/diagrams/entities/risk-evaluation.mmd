@@ -1,0 +1,129 @@
+classDiagram
+    %% risk-evaluation: RiskEvaluation.Domain. Verificado no código em 2026-11-26.
+    %% Os enums deste serviço não têm o sufixo Enum e não são renomeados (decisão D-1, X-14).
+    class RiskEvaluationEntity {
+        +Id: Guid
+        +Latitude: double
+        +Longitude: double
+        +Timestamp: DateTime
+        +Score: double
+        +Level: RiskLevel
+        +UpdateScore()
+    }
+    class RiskCatalogSnapshot {
+        +Version: int
+        +CapturedAt: DateTime
+        +Regions: IReadOnlyList~RegionalAdjustment~
+        +SeverityRules: IReadOnlyList~SeverityRule~
+        +MatrixRules: IReadOnlyList~RiskMatrixRule~
+        +RegionAt()
+        +RegionalFactorAt()
+        +MatrixLevelFor()
+    }
+    class RegionalAdjustment {
+        <<record>>
+        +Contains()
+    }
+    class SeverityRule {
+        <<record>>
+        +EventTypeCode: string
+        +SeverityLevel: string
+        +MinValue: double
+        +MaxValue: double
+        +Matches()
+    }
+    class RiskMatrixRule {
+        <<record>>
+        +EventTypeCode: string
+        +SeverityLevel: string
+        +RiskLevel: RiskLevel
+    }
+    class CatalogVersion {
+        +Version: int
+        +Notes: string?
+        +PublishedAt: DateTime
+        +PublishedBy: Guid
+        +ReceivedAt: DateTime
+    }
+    class RiskModel {
+        +Version: string
+        +Parameters: Dictionary~string,double~
+        +Formula: string
+    }
+    class RiskFactor {
+        +Type: RiskFactorType
+        +Value: double
+        +Weight: double
+    }
+    class RiskCalculationService {
+        <<domain service>>
+        +CalculateRiskScore(metrics, events, pesos)
+    }
+    class RiskMetrics {
+        +TemperatureAnomaly: double
+        +HumidityAnomaly: double
+        +WindGust: double
+        +Rainfall: double
+        +PressureChange: double
+    }
+    class RiskEvents {
+        +Wildfire: EventDetails
+        +Earthquake: EventDetails
+        +Flood: EventDetails
+        +Landslide: EventDetails
+    }
+    class EventDetails {
+        +Detected: bool
+        +Intensity: double?
+    }
+    class RiskLevel {
+        <<enumeration>>
+        Low
+        Medium
+        High
+        Critical
+    }
+    class RiskFactorType {
+        <<enumeration>>
+        TemperatureAnomaly
+        HumidityAnomaly
+        WindGust
+        Rainfall
+        PressureChange
+        Wildfire
+        Earthquake
+        Flood
+        Landslide
+        Normal
+    }
+    class RiskUpdatedEvent {
+        <<evento publicado em risk-updated>>
+        +EventId: Guid
+        +Region: string
+        +RiskType: string
+        +RiskScore: double
+        +TenantId: string
+        +Timestamp: DateTime
+        +Metadata: Dictionary~string,string~
+    }
+    class RiskEvaluatedEvent {
+        <<evento depreciado em risk-events>>
+        +EvaluationId: Guid
+        +Latitude: double
+        +Longitude: double
+        +Score: double
+        +Level: string
+        +Timestamp: DateTime
+    }
+
+    RiskCatalogSnapshot "1" --> "*" RegionalAdjustment
+    RiskCatalogSnapshot "1" --> "*" SeverityRule
+    RiskCatalogSnapshot "1" --> "*" RiskMatrixRule
+    CatalogVersion ..> RiskCatalogSnapshot : versão copiada do risk-catalog
+    RiskCalculationService ..> RiskMetrics
+    RiskCalculationService ..> RiskEvents
+    RiskEvents --> EventDetails
+    RiskFactor ..> RiskFactorType
+    RiskEvaluationEntity ..> RiskLevel
+    RiskEvaluationEntity ..> RiskUpdatedEvent : com tenant e região do catálogo
+    RiskEvaluationEntity ..> RiskEvaluatedEvent : até 2027-01-31

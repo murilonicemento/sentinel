@@ -15,6 +15,7 @@ flowchart TD
 
     Gateway[api-gateway<br/>Ocelot, rate limit por IP]
 
+    subgraph Services[Serviços]
     subgraph Pipeline[Pipeline de risco e alerta]
         Ingestion[ingestion<br/>PostgreSQL + outbox, MongoDB leitura,<br/>MinIO payload bruto, Redis dedup]
         Geospatial[geospatial<br/>NetTopologySuite, Elasticsearch]
@@ -29,6 +30,7 @@ flowchart TD
         Reporting[reporting<br/>PostgreSQL, Elasticsearch, Redis]
         AuditCompliance[audit-compliance<br/>MongoDB + GridFS]
     end
+    end
 
     subgraph Observability[Observabilidade ADR-0004]
         Loki[Loki]
@@ -37,17 +39,9 @@ flowchart TD
         Grafana[Grafana<br/>dashboards e alertas]
     end
 
-    %% Entrada
+    %% Entrada: o gateway roteia /gateway/v1/<serviço> para a API v1 de cada um dos 10 serviços
     Sensors --> Gateway
-    Gateway --> Ingestion
-    Gateway --> RiskCatalog
-    Gateway --> Geospatial
-    Gateway --> RiskEvaluation
-    Gateway --> AlertOrchestrator
-    Gateway --> Channels
-    Gateway --> Reporting
-    Gateway --> TenantsBilling
-    Gateway --> AuditCompliance
+    Gateway -->|/gateway/v1/serviço| Services
     USGS --> Ingestion
     FIRMS --> Ingestion
     NOAA --> Ingestion
@@ -79,13 +73,8 @@ flowchart TD
     Channels --> SendGrid
     Channels --> PushSiren
 
-    %% Telemetria: logs (Serilog), traces (OTLP) e métricas (/metrics) de cada serviço
-    Pipeline -.->|logs| Loki
-    Governance -.->|logs| Loki
-    Pipeline -.->|traces OTLP| Tempo
-    Governance -.->|traces OTLP| Tempo
-    Prometheus -->|scrape /metrics| Pipeline
-    Prometheus -->|scrape /metrics| Governance
+    %% Telemetria de todos os serviços: logs (Serilog → Loki), traces (OTLP → Tempo), /metrics (raspado pelo Prometheus)
+    Services -.->|logs, traces e métricas| Observability
     Grafana --> Loki
     Grafana --> Tempo
     Grafana --> Prometheus
