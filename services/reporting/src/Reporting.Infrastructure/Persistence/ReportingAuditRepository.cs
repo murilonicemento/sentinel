@@ -1,37 +1,32 @@
-using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Reporting.Domain.Entities;
 using Reporting.Domain.Interfaces;
 
 namespace Reporting.Infrastructure.Persistence;
 
+/// <summary>
+/// Records how each message was processed, in <c>reporting_event_audits</c> (schema in
+/// <c>platform/init-db/postgres/2-schema.sql</c>). The record is diagnostic: the consumer does not let a failure here
+/// stop the processing (REP-10).
+/// </summary>
 public sealed class ReportingAuditRepository : IReportingAuditRepository
 {
-    private readonly string _connectionString;
-    private readonly string _tableName;
+    private readonly NpgsqlDataSource _dataSource;
 
-    public ReportingAuditRepository(IConfiguration configuration)
+    public ReportingAuditRepository(NpgsqlDataSource dataSource)
     {
-        _connectionString = configuration.GetConnectionString("Reporting")
-            ?? configuration["ConnectionStrings:Reporting"]
-            ?? "Host=localhost;Port=5432;Database=reporting;Username=postgres;Password=postgres";
-
-        _tableName = configuration["Reporting:AuditTableName"] ?? "reporting_event_audits";
+        _dataSource = dataSource;
     }
 
     public async Task SaveAsync(ReportingEventProcessingAudit audit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(audit);
 
-        await EnsureSchemaAsync(cancellationToken);
-
-        await using var connection = new NpgsqlConnection(_connectionString);
-        await connection.OpenAsync(cancellationToken);
-
-        await using var command = new NpgsqlCommand($@"
-                INSERT INTO {_tableName} (event_id, source_topic, partition, offset, status, attempt_count, error_message, processed_at)
-                VALUES (@eventId, @sourceTopic, @partition, @offset, @status, @attemptCount, @errorMessage, @processedAt)", connection);
-
+        await using var command = _dataSource.CreateCommand("""
+            INSERT INTO reporting_event_audits
+                (event_id, source_topic, message_partition, message_offset, status, attempt_count, error_message, processed_at)
+            VALUES (@eventId, @sourceTopic, @partition, @offset, @status, @attemptCount, @errorMessage, @processedAt)
+            """);
         command.Parameters.AddWithValue("eventId", audit.EventId);
         command.Parameters.AddWithValue("sourceTopic", audit.SourceTopic);
         command.Parameters.AddWithValue("partition", audit.Partition);
@@ -39,27 +34,7 @@ public sealed class ReportingAuditRepository : IReportingAuditRepository
         command.Parameters.AddWithValue("status", audit.Status);
         command.Parameters.AddWithValue("attemptCount", audit.AttemptCount);
         command.Parameters.AddWithValue("errorMessage", (object?)audit.ErrorMessage ?? DBNull.Value);
-        command.Parameters.AddWithValue("processedAt", audit.ProcessedAt);
-
-        await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    private async Task EnsureSchemaAsync(CancellationToken cancellationToken)
-    {
-        await using var connection = new NpgsqlConnection(_connectionString);
-        await connection.OpenAsync(cancellationToken);
-
-        await using var command = new NpgsqlCommand($@"
-            CREATE TABLE IF NOT EXISTS {_tableName} (
-                event_id TEXT NOT NULL,
-                source_topic TEXT NOT NULL,
-                partition INTEGER NOT NULL,
-                offset BIGINT NOT NULL,
-                status TEXT NOT NULL,
-                attempt_count INTEGER NOT NULL,
-                error_message TEXT,
-                processed_at TIMESTAMPTZ NOT NULL
-            );", connection);
+        command.Parameters.AddWithValue("processedAt", PostgresTime.AsUtc(audit.ProcessedAt));
 
         await command.ExecuteNonQueryAsync(cancellationToken);
     }

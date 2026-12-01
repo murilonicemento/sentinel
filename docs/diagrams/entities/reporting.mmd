@@ -1,5 +1,5 @@
 classDiagram
-    %% reporting: Reporting.Domain. Verificado no código em 2026-11-26.
+    %% reporting: Reporting.Domain. Verificado no código em 2026-11-28 (PostgreSQL como fonte, ADR-0013).
     class ReportingEventEnvelope {
         <<evento consumido de reporting-events>>
         +EventId: string
@@ -14,7 +14,7 @@ classDiagram
         +Source: string
     }
     class ReportingEvent {
-        <<índice reporting-events>>
+        <<tabela reporting_events, projetada no índice reporting-events>>
         +EventId: string
         +EventType: string
         +TenantId: string
@@ -26,7 +26,7 @@ classDiagram
         +Timestamp: DateTime
     }
     class ReportingEventProcessingAudit {
-        <<tabela reporting_event_audits, gravação quebrada REP-10>>
+        <<tabela reporting_event_audits>>
         +EventId: string
         +SourceTopic: string
         +Partition: int

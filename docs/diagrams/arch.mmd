@@ -27,7 +27,7 @@ flowchart TD
 
     subgraph Governance[Tenancy, relatórios e auditoria]
         TenantsBilling[tenants-billing<br/>PostgreSQL]
-        Reporting[reporting<br/>Elasticsearch, Redis,<br/>PostgreSQL só para auditoria]
+        Reporting[reporting<br/>PostgreSQL fonte,<br/>Elasticsearch e Redis derivados]
         AuditCompliance[audit-compliance<br/>MongoDB + GridFS]
     end
     end
