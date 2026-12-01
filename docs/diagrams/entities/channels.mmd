@@ -1,0 +1,67 @@
+classDiagram
+    %% channels: ChannelsService.Domain. Verificado no código em 2026-11-26.
+    class NotificationEvent {
+        +EventId: string
+        +TenantId: string
+        +UserId: string
+        +EventType: string
+        +CorrelationId: string
+        +PriorityEnum: NotificationPriorityEnum
+        +Message: NotificationMessage
+        +Channels: List~ChannelTypeEnum~
+        +FallbackEnabled: bool
+        +Metadata: Dictionary~string,string~?
+    }
+    class NotificationMessage {
+        <<value object>>
+        +Title: string
+        +Body: string
+    }
+    class DeliveryAttempt {
+        <<tabela delivery_attempts>>
+        +AttemptId: string
+        +EventId: string
+        +TenantId: string
+        +Channel: ChannelTypeEnum
+        +Provider: string
+        +StatusEnum: DeliveryStatusEnum
+        +AttemptCount: int
+        +ErrorMessage: string?
+        +Timestamp: DateTime
+    }
+    class ChannelTypeEnum {
+        <<enumeration>>
+        Sms
+        Email
+        Push
+        Mqtt
+        WhatsApp
+        Siren
+    }
+    class DeliveryStatusEnum {
+        <<enumeration>>
+        Pending
+        Sent
+        Failed
+        Retried
+    }
+    class NotificationPriorityEnum {
+        <<enumeration>>
+        Low
+        Medium
+        High
+        Critical
+    }
+    class TriggerAlertCommand {
+        <<comando consumido de alert-commands>>
+        +AlertWindowId: Guid
+        +EscalationLevel: int
+        +TenantId: string
+    }
+
+    NotificationEvent *-- NotificationMessage
+    NotificationEvent ..> ChannelTypeEnum : canais pedidos
+    NotificationEvent ..> NotificationPriorityEnum
+    NotificationEvent "1" --> "*" DeliveryAttempt : uma tentativa por canal e provedor
+    DeliveryAttempt ..> DeliveryStatusEnum
+    TriggerAlertCommand ..> NotificationEvent : EventId formado pela janela e pelo nível

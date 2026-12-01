@@ -1,0 +1,40 @@
+# Architecture Decision Records
+
+Decisões de arquitetura do Sentinel. Cada ADR registra o contexto, a decisão, as alternativas e as consequências, e
+não é reescrito depois: mudanças posteriores entram numa seção "Atualizações posteriores" ou num ADR novo que o supera.
+
+## Índice
+
+| ADR | Decisão | Data | Status | Relacionados |
+| --- | --- | --- | --- | --- |
+| [0001](ADR-0001-audit-compliance-service.md) | Implementação inicial do audit-compliance: envelope v1, persistência append-only em MongoDB, consultas e exportações | 2026-10-24 | Proposto | Atualizado por 0007 e 0011 |
+| [0002](ADR-0002-service-authentication.md) | JWT HS256 para usuários e tokens de serviço por chamador (`Jwt:TrustedServices`), papéis e tenant por claim | 2026-10-24 | Proposto | 0001 |
+| [0003](ADR-0003-message-consumption-reliability.md) | Consumo Kafka confiável: commit após tratar, 3 tentativas, dead-letter por serviço | 2026-10-26 | Proposto | 0001 |
+| [0004](ADR-0004-platform-observability.md) | Serilog → Loki, OpenTelemetry → Tempo, Prometheus e health checks em todos os serviços | 2026-10-27 | Proposto | 0003 |
+| [0005](ADR-0005-external-polling-and-region-identity.md) | Polling de fontes externas por assinatura de tenant e `regionCode` como identidade de região | 2026-10-29 | Proposto | 0003, 0004 |
+| [0006](ADR-0006-alerts-and-dashboards.md) | Alertas e dashboards do Grafana provisionados por arquivo | 2026-10-29 | Proposto | 0003, 0004, 0005 |
+| [0007](ADR-0007-api-versioning-and-deprecation.md) | Contrato público em `/api/v1/<serviço>`; rotas antigas congeladas e depreciadas até 2027-01-23 | 2026-10-29 | Proposto | 0005 |
+| [0008](ADR-0008-event-pipeline-contracts.md) | Contratos do pipeline sensor → risco → alerta → entrega (`risk-updated`, `alert-commands`) | 2026-11-01 | Proposto | Complementado por 0009 a 0012 |
+| [0009](ADR-0009-tenant-usage-metering.md) | Medição de uso por tenant em `tenant-usage-events`, com `EventId` determinístico | 2026-11-02 | Proposto | 0003, 0008 |
+| [0010](ADR-0010-reporting-event-feed.md) | Alimentação do reporting em `reporting-events` | 2026-11-02 | Proposto | 0008, 0009 |
+| [0011](ADR-0011-tenant-administration-audit.md) | Auditoria de `TenantCreated` e `TenantUpdated` em `audit-events` | 2026-11-02 | Proposto | 0001, 0002, 0010 |
+| [0012](ADR-0012-remaining-pipeline-topics.md) | Destino dos tópicos restantes: depreciações até 2027-01-31 e tópicos de saída por decisão | 2026-11-02 | Proposto | 0007 a 0011 |
+| [0013](ADR-0013-reporting-persistence.md) | PostgreSQL como fonte de verdade do reporting; Elasticsearch e Redis derivados | 2026-11-28 | Proposto | 0003, 0010 |
+
+## Status
+
+Todos os ADRs estão como **Proposto**: as decisões estão implementadas, mas ainda não receberam a aprovação formal
+do responsável pela arquitetura. Ao aprovar, troque o status para **Aceito** no ADR e nesta tabela, com a data e o
+responsável. Um ADR substituído passa a **Substituído por ADR-NNNN**; um ADR que só recebeu ajustes ganha uma seção
+"Atualizações posteriores".
+
+## Criar um ADR
+
+1. Use o próximo número livre e um nome curto em kebab-case: `ADR-NNNN-assunto.md`.
+2. Siga a estrutura dos ADRs existentes:
+   - cabeçalho com Status, Data, Responsável e Relacionados;
+   - Contexto, Decisões, Alternativas consideradas, Consequências e Decisões pendentes.
+3. Registre só alternativas que foram de fato avaliadas, e marque o ADR como Proposto até a aprovação.
+4. Adicione uma linha nesta tabela e atualize os ADRs relacionados.
+
+Quando um ADR é necessário está em `.claude/rules/documentation.md` ("When an ADR Is Required").

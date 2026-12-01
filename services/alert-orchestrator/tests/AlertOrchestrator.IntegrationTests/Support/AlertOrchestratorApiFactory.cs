@@ -1,7 +1,9 @@
 using System.Net.Http.Headers;
+using AlertOrchestrator.Application.Interfaces.Messaging;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
@@ -9,6 +11,8 @@ namespace AlertOrchestrator.IntegrationTests.Support;
 
 public sealed class AlertOrchestratorApiFactory : WebApplicationFactory<Program>
 {
+    public RecordingEventPublisher Events { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -26,7 +30,12 @@ public sealed class AlertOrchestratorApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ServiceToken:SigningKey", "integration-tests-alert-orchestrator-service-key-0123456789");
         builder.UseSetting("ServiceToken:Roles:0", "TenantsBilling.Read");
 
-        builder.ConfigureTestServices(services => services.RemoveAll<IHostedService>());
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.RemoveAll<IEventPublisher>();
+            services.AddSingleton<IEventPublisher>(Events);
+        });
     }
 
     public HttpClient CreateClientWithToken(string? token)

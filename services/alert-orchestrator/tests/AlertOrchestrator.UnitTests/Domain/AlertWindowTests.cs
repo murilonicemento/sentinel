@@ -67,4 +67,67 @@ public class AlertWindowTests
         Assert.NotNull(window.TriggeredAt);
         Assert.Contains(window.DomainEvents, e => e is AlertTriggeredEvent);
     }
+
+    private static AlertWindow TriggeredWindow()
+    {
+        var window = AlertWindow.Open("region-1", RiskType.Flood, "tenant-1", 100, TimeSpan.FromHours(1));
+        window.AddSignal(new Signal(SignalSource.Sensor, DateTime.UtcNow, Guid.NewGuid(), 150, RiskType.Flood,
+            new Dictionary<string, string>()));
+        window.TryTrigger(150, new QuorumConfiguration(MinimumSignals: 1));
+        window.ClearDomainEvents();
+        return window;
+    }
+
+    [Fact]
+    public void ConfirmReceipt_OnTriggeredWindow_RecordsConfirmationOnce()
+    {
+        var window = TriggeredWindow();
+
+        var confirmed = window.ConfirmReceipt();
+
+        Assert.True(confirmed);
+        Assert.NotNull(window.ConfirmedAt);
+        Assert.Equal(AlertStatus.Triggered, window.Status);
+        Assert.Single(window.DomainEvents.OfType<AlertConfirmedEvent>());
+    }
+
+    [Fact]
+    public void ConfirmReceipt_WhenAlreadyConfirmed_KeepsFirstConfirmationAndAddsNoEvent()
+    {
+        var window = TriggeredWindow();
+        window.ConfirmReceipt();
+        var firstConfirmation = window.ConfirmedAt;
+        window.ClearDomainEvents();
+
+        var confirmedAgain = window.ConfirmReceipt();
+
+        Assert.False(confirmedAgain);
+        Assert.Equal(firstConfirmation, window.ConfirmedAt);
+        Assert.Empty(window.DomainEvents);
+    }
+
+    [Fact]
+    public void ConfirmReceipt_OnOpenWindow_IsRejected()
+    {
+        var window = AlertWindow.Open("region-1", RiskType.Flood, "tenant-1", 100, TimeSpan.FromHours(1));
+        window.ClearDomainEvents();
+
+        var confirmed = window.ConfirmReceipt();
+
+        Assert.False(confirmed);
+        Assert.Null(window.ConfirmedAt);
+        Assert.Empty(window.DomainEvents);
+    }
+
+    [Fact]
+    public void Escalate_AfterConfirmation_IsRejected()
+    {
+        var window = TriggeredWindow();
+        window.ConfirmReceipt();
+
+        var escalated = window.Escalate(AlertEscalationLevel.Level2);
+
+        Assert.False(escalated);
+        Assert.Equal(AlertEscalationLevel.Level1, window.CurrentEscalationLevel);
+    }
 }

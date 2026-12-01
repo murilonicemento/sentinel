@@ -219,7 +219,7 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 
 ---
 
-## **11. Estado da implementação (verificado em 2026-10-29)**
+## **11. Estado da implementação (verificado em 2026-11-27)**
 
 **API.** Base `/api/v1/ingestion`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 

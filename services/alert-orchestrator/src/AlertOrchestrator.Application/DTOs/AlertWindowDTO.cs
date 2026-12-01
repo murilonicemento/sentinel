@@ -12,5 +12,7 @@ public sealed record AlertWindowDTO(
     int SignalCount,
     DateTime? TriggeredAt,
     double? FinalRiskScore,
-    List<SignalDTO> Signals
+    List<SignalDTO> Signals,
+    DateTime? ConfirmedAt = null,
+    string? EscalationLevel = null
 );

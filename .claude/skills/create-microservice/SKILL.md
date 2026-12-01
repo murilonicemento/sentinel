@@ -83,6 +83,8 @@ na inicialização com o nome da chave; sem fallback `localhost` no código. Val
 
 - Testes mínimos: invariantes do domínio, um caso de uso, autenticação/isolamento de tenant no endpoint
   (`WebApplicationFactory`). Use a skill `test-generation`.
+- Crie `docs/diagrams/entities/<nome>.mmd` com o modelo de domínio e adicione o serviço aos índices
+  `docs/services/README.md` e `docs/diagrams/README.md` e ao `docs/diagrams/arch.mmd`.
 - Atualize `docs/services/<Serviço>.md` (estado da implementação), a lista de serviços na constituição §2.3 só
   com autorização (arquivo protegido), `CLAUDE.md` (protegido, peça autorização) e ADR se a decisão for
   significativa.

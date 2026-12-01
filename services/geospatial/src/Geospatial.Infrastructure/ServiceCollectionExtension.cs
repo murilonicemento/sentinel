@@ -7,7 +7,6 @@ using Geospatial.Infrastructure.Messaging.Consumers;
 using Geospatial.Infrastructure.Messaging.Reliability;
 using Geospatial.Infrastructure.Messaging;
 using Geospatial.Infrastructure.Options;
-using Geospatial.Infrastructure.Persistence.DbContext;
 using Geospatial.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +23,6 @@ public static class ServiceCollectionExtension
         IConfiguration configuration
     ) =>
         services
-            .AddSingleton<ApplicationDbContext>()
             .AddRepositories()
             .AddGeospatialCalculator()
             .AddElasticsearch(configuration)
