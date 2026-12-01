@@ -133,9 +133,13 @@ public class AlertWindow
         return true;
     }
 
-    public void ConfirmReceipt()
+    /// <summary>
+    /// Records that the triggered alert was received, which stops further escalation. Returns false, without changes,
+    /// when the window is not triggered or was already confirmed: the first confirmation is kept.
+    /// </summary>
+    public bool ConfirmReceipt()
     {
-        if (Status != AlertStatus.Triggered) return;
+        if (Status != AlertStatus.Triggered || ConfirmedAt.HasValue) return false;
 
         ConfirmedAt = DateTime.UtcNow;
 
@@ -144,6 +148,8 @@ public class AlertWindow
             Region,
             RiskType.ToString(),
             ConfirmedAt.Value));
+
+        return true;
     }
 
     public void MarkExpired()

@@ -562,3 +562,40 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+-- REPORTING SERVICE DATABASE SCHEMA
+-- Mantido à mão (o reporting usa Npgsql, sem migrations EF). Idempotente. PostgreSQL é a fonte de verdade dos eventos
+-- de relatório; o índice reporting-events do Elasticsearch e o cache do Redis são derivados (ADR-0013).
+-- Em um volume criado antes de 2026-11-28, crie o banco com CREATE DATABASE reporting; e rode esta seção.
+
+\c reporting;
+
+CREATE TABLE IF NOT EXISTS reporting_events (
+    event_id   TEXT PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    tenant_id  TEXT NOT NULL,
+    region     TEXT NOT NULL,
+    severity   TEXT NOT NULL,
+    channel    TEXT NOT NULL,
+    risk_score DOUBLE PRECISION NOT NULL,
+    status     TEXT NOT NULL,
+    timestamp  TIMESTAMPTZ NOT NULL
+);
+
+-- Leitura por tenant em ordem de ocorrência (GetEventsForTenantAsync).
+CREATE INDEX IF NOT EXISTS ix_reporting_events_tenant_timestamp ON reporting_events (tenant_id, timestamp, event_id);
+
+-- Uma linha por processamento de mensagem (sucesso ou falha final); diagnóstico, não fonte de dados (REP-10).
+CREATE TABLE IF NOT EXISTS reporting_event_audits (
+    id                BIGSERIAL PRIMARY KEY,
+    event_id          TEXT NOT NULL,
+    source_topic      TEXT NOT NULL,
+    message_partition INTEGER NOT NULL,
+    message_offset    BIGINT NOT NULL,
+    status            TEXT NOT NULL,
+    attempt_count     INTEGER NOT NULL,
+    error_message     TEXT,
+    processed_at      TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_reporting_event_audits_event_id ON reporting_event_audits (event_id);

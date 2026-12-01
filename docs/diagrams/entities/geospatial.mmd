@@ -1,0 +1,58 @@
+classDiagram
+    %% geospatial: Geospatial.Domain. Verificado no código em 2026-11-26.
+    %% O serviço é stateless nas operações geométricas; só os eventos e operações indexados são persistidos (Elasticsearch).
+    class GeoPoint {
+        <<value object>>
+        +Latitude: double
+        +Longitude: double
+    }
+    class GeoPolygon {
+        <<value object>>
+        +Type: GeometryType
+        +Points: IReadOnlyCollection~GeoPoint~
+    }
+    class GeoRadius {
+        <<value object>>
+        +Value: double
+        +Unit: DistanceUnit
+        +ToMeters()
+    }
+    class GeoLocation {
+        +Lat: double
+        +Lon: double
+    }
+    class GeospatialOperationEvent {
+        <<documento em geospatial-events>>
+        +CollectionId: Guid
+        +SourceEventId: Guid?
+        +OperationType: string
+        +Payload: object?
+        +Result: object?
+        +Timestamp: DateTimeOffset
+        +MainPoint: GeoLocation?
+    }
+    class GeometryType {
+        <<enumeration>>
+        Polygon
+    }
+    class DistanceUnit {
+        <<enumeration>>
+        Meters
+        Kilometers
+    }
+    class SensorEventDetected {
+        <<evento consumido>>
+        +CollectionId: Guid
+        +EventType: string
+        +Intensity: double
+        +Latitude: double
+        +Longitude: double
+        +CollectedAt: DateTime
+        +EventId: Guid?
+    }
+
+    GeoPolygon "1" --> "*" GeoPoint
+    GeoPolygon ..> GeometryType
+    GeoRadius ..> DistanceUnit
+    GeospatialOperationEvent --> GeoLocation : MainPoint
+    SensorEventDetected ..> GeospatialOperationEvent : indexado com OperationType sensor-event-detected

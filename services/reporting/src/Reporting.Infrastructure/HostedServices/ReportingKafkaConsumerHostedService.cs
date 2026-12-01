@@ -337,7 +337,11 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
         return false;
     }
 
-    private static Task SaveAuditAsync(
+    /// <summary>
+    /// The audit record is diagnostic, not part of the processing: a failure to write it is logged and does not make
+    /// the message fail, or the consumer would retry it forever without moving past it (REP-10).
+    /// </summary>
+    private async Task SaveAuditAsync(
         IReportingAuditRepository auditRepository,
         string eventId,
         string sourceTopic,
@@ -358,7 +362,16 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             errorMessage,
             DateTime.UtcNow);
 
-        return auditRepository.SaveAsync(audit, cancellationToken);
+        try
+        {
+            await auditRepository.SaveAsync(audit, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.LogWarning(exception,
+                "Processing audit of reporting event {EventId} ({Status}, {Topic} [{Partition}] @{Offset}) was not recorded",
+                eventId, status, sourceTopic, partition, offset);
+        }
     }
 
     public static string BuildDeadLetterMessage(string payload, string sourceTopic, string reason, int attempts, int partition, long offset)

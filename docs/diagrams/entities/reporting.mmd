@@ -1,0 +1,90 @@
+classDiagram
+    %% reporting: Reporting.Domain. Verificado no código em 2026-11-28 (PostgreSQL como fonte, ADR-0013).
+    class ReportingEventEnvelope {
+        <<evento consumido de reporting-events>>
+        +EventId: string
+        +EventType: string
+        +TenantId: string
+        +Region: string
+        +Severity: string
+        +Channel: string
+        +RiskScore: double
+        +Status: string
+        +Timestamp: DateTime
+        +Source: string
+    }
+    class ReportingEvent {
+        <<tabela reporting_events, projetada no índice reporting-events>>
+        +EventId: string
+        +EventType: string
+        +TenantId: string
+        +Region: string
+        +Severity: string
+        +Channel: string
+        +RiskScore: double
+        +Status: string
+        +Timestamp: DateTime
+    }
+    class ReportingEventProcessingAudit {
+        <<tabela reporting_event_audits>>
+        +EventId: string
+        +SourceTopic: string
+        +Partition: int
+        +Offset: long
+        +Status: string
+        +AttemptCount: int
+        +ErrorMessage: string?
+        +ProcessedAt: DateTime
+    }
+    class ReportFilter {
+        <<record>>
+        +TenantId: string?
+        +Region: string?
+        +EventType: string?
+        +Severity: string?
+        +Channel: string?
+        +Status: string?
+        +StartDate: DateTime?
+        +EndDate: DateTime?
+    }
+    class DashboardSummary {
+        <<record>>
+        +TenantId: string
+        +ProcessedEvents: int
+        +TotalAlerts: int
+        +SuccessfulDeliveries: int
+        +AverageRiskScore: double
+    }
+    class AnalyticsReport {
+        <<record>>
+        +TenantId: string
+        +ProcessedEvents: int
+        +AlertCount: int
+        +SuccessfulDeliveries: int
+        +FailedDeliveries: int
+        +AverageRiskScore: double
+        +DeliveryRate: double
+        +FailureRate: double
+        +MaxRiskScore: double
+    }
+    class Breakdowns {
+        <<records>>
+        RegionMetric(Region, Count)
+        ChannelMetric(Channel, Count)
+        SeverityMetric(Severity, Count)
+        TimeSeriesMetric(Period, Count)
+    }
+    class ExportPayload {
+        <<record>>
+    }
+    class ServiceHealthSnapshot {
+        <<record>>
+    }
+
+    ReportingEventEnvelope ..> ReportingEvent : normalizado e gravado
+    ReportingEventEnvelope ..> ReportingEventProcessingAudit : registra o processamento
+    ReportFilter ..> ReportingEvent : filtra
+    ReportingEvent ..> DashboardSummary : agrega
+    ReportingEvent ..> AnalyticsReport : agrega
+    AnalyticsReport *-- Breakdowns
+    ReportingEvent ..> ExportPayload : exporta

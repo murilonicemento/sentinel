@@ -86,6 +86,8 @@ public sealed class AlertWindowQueryService : IAlertWindowQueryService
                 s.Timestamp,
                 s.EventId,
                 s.RiskScore,
-                s.RiskType.ToString())).ToList());
+                s.RiskType.ToString())).ToList(),
+            window.ConfirmedAt,
+            window.CurrentEscalationLevel.ToString());
     }
 }

@@ -105,14 +105,15 @@ sequenceDiagram
 
 ---
 
-## 5.5 Estado da implementação (verificado em 2026-10-29)
+## 5.5 Estado da implementação (verificado em 2026-11-27)
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/alert-orchestrator` faz hoje.
 
-**API.** Base `/api/v1/alert-orchestrator`, somente leitura, papel `AlertOrchestrator.Read` (ADR-0002), contrato comum de `docs/compliance/services-validation.md` §4.2:
+**API.** Base `/api/v1/alert-orchestrator`, com papel `AlertOrchestrator.Read` nas consultas e `AlertOrchestrator.Write` na confirmação (ADR-0002), contrato comum de `docs/compliance/services-validation.md` §4.2. Cada janela devolve também `confirmedAt` e `escalationLevel`:
 
 - `GET /alert-windows/{id}`: uma janela de alerta.
 - `GET /alert-windows?region=&status=&page=&pageSize=`: janelas filtradas por região e/ou status (ao menos um dos dois), da mais recente para a mais antiga, só dos tenants da identidade.
+- `POST /alert-windows/{id}/confirmations`: confirma o recebimento de uma janela disparada de um dos tenants da identidade e devolve a janela (`200`). Repetir a confirmação devolve a mesma janela com a primeira data. Janela inexistente ou de outro tenant: `404 ALERT_WINDOW_NOT_FOUND`; janela não disparada: `409 ALERT_WINDOW_NOT_TRIGGERED`.
 
 As rotas antigas `/api/alert-windows/*` estão depreciadas até 2027-01-23 (ADR-0007).
 
@@ -128,6 +129,8 @@ Cada evento é processado uma vez, com a reserva atômica `alert-orchestrator:id
 **Regras.** Os limiares, a duração da janela, o quorum (mínimo de sinais, fontes distintas, exigência de sensor e de satélite) e os intervalos de escalonamento são fixos no código, por tipo de risco (`InMemoryConfigurationPort`: flood, wildfire, earthquake, landslide, storm, heatwave e um padrão). Ainda não vêm do risk-catalog nem variam por tenant. Como todo sinal vem de `risk-updated` e conta como `SENSOR`, nenhuma regra exige satélite nem fontes distintas: o quorum é o número mínimo de sinais de risco na janela (ADR-0008). O cooldown por `(região, tipo de risco, tenant)` fica no Redis.
 
 **Workers.** `AlertEscalationWorker` sobe o nível das janelas disparadas e ainda não confirmadas, conforme o tempo desde o disparo, e republica o `TriggerAlertCommand` com o novo nível; `AlertWindowExpirationWorker` expira as janelas vencidas.
+
+**Confirmação de recebimento.** `POST /alert-windows/{id}/confirmations` envia o `ConfirmAlertReceiptCommand` com o escopo de tenant da identidade e o `sub` do token como autor. A primeira confirmação de uma janela disparada grava `ConfirmedAt`, publica `AlertConfirmed` em `alert-orchestrator-events` e interrompe o escalonamento; as seguintes não mudam nada (AO-14, resolvido em 2026-11-27). Se a publicação falhar depois de gravar, a resposta é erro, a janela fica confirmada e o evento não é republicado, como nos demais eventos do serviço.
 
 **Saída.**
 

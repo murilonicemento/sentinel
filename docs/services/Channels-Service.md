@@ -135,6 +135,10 @@ Cada provedor tem `Resilience` própria: `TimeoutSeconds` e circuit breaker (`Ci
 
 Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose os sobrescreve.
 
+## Estado da implementação (verificado em 2026-11-04)
+
+As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1 e as depreciadas, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
+
 ## Próximos passos
 
 - Revisar se um canal habilitado fora de `FallbackOrder` deve mesmo ficar de fora quando o fallback está ligado.

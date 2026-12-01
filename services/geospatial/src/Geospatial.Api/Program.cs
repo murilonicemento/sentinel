@@ -13,8 +13,6 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
-
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();

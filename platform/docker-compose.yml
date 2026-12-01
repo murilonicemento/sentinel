@@ -96,7 +96,7 @@ services:
       - Jwt__TrustedServices__0__AllowedRoles__0=RiskCatalog.Read
       - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
       - ServiceToken__SigningKey=${RISK_CATALOG_SERVICE_TOKEN_SIGNING_KEY}
-      - ConnectionStrings__RiskCatalogDatabase=${ConnectionStrings__IngestionDatabase:-Host=postgres;Port=5432;Database=risk_catalog;Username=postgres;Password=postgres}
+      - ConnectionStrings__RiskCatalogDatabase=${ConnectionStrings__RiskCatalogDatabase:-Host=postgres;Port=5432;Database=risk_catalog;Username=postgres;Password=postgres}
       - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - Redis__MaxMemory=256mb
@@ -337,11 +337,13 @@ services:
       - Kafka__Topic=reporting-events
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
+      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
       - "7009:8080"
     depends_on:
+      - postgres
       - elasticsearch
       - redis
       - kafka

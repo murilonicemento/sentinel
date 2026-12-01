@@ -147,9 +147,9 @@ O serviço é responsável por:
 
 ---
 
-## **11. Status**
+## **11. Estado da implementação (verificado em 2026-11-04)**
 
-Estado verificado em 2026-10-29 no código de `services/geospatial`.
+Estado verificado em 2026-11-04 no código de `services/geospatial` (rotas, tópicos e persistência).
 
 **API.** Base `/api/v1/geospatial`, papel `Geospatial.Read` em todas as operações (ADR-0002), contrato comum de `docs/compliance/services-validation.md` §4.2. As operações são cálculos sobre a entrada e não dependem de tenant:
 
