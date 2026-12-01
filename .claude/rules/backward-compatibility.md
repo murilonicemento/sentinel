@@ -38,8 +38,9 @@ PostgreSQL 15.5 is used, with one database per service, created by `platform/ini
 | alert_orchestrator | `alert_windows`, `alert_signals`                                                                                                                                                         |
 | channels           | `delivery_attempts`                                                                                                                                                                      |
 | tenants_billing    | `tenants`, `plans`, `tenant_usage`, `recorded_usage_events`                                                                                                                              |
+| reporting          | `reporting_events` (source of truth since ADR-0013, unique `event_id`), `reporting_event_audits` (`message_partition`, `message_offset`). Hand-written, idempotent SQL in the `reporting` section of `2-schema.sql` (Npgsql, no EF). |
 
-The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` sections of `platform/init-db/postgres/2-schema.sql` are generated from the EF Core migrations (`dotnet ef migrations script --idempotent`) and must be regenerated after a migration. The integration tests of ingestion and risk-catalog run those sections on PostgreSQL 15.5.
+The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` sections of `platform/init-db/postgres/2-schema.sql` are generated from the EF Core migrations (`dotnet ef migrations script --idempotent`) and must be regenerated after a migration. The `ingestion` and `reporting` sections are hand-written. The integration tests of ingestion, risk-catalog and reporting run their sections on PostgreSQL 15.5.
 
 **MongoDB 7**
 
@@ -54,12 +55,12 @@ The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` secti
 - **risk-evaluation:** Recent scores by exact position under `risk:score:v2:{latitude}:{longitude}` (TTL of 5 minutes; the older whole-degree keys `risk:score:{lat}:{lon}` expire on their own), and consumption claims `risk-evaluation:consumed:v1:{key}`.
 - **alert-orchestrator:** Idempotency claims `alert-orchestrator:idempotency:v2:{eventId}` and cooldown state keyed by `(region, riskType, tenantId)`.
 - **channels:** Tenant settings under `ChannelsService:TenantSettings:{tenantId}`, with a TTL of 300 seconds.
-- **reporting:** `reporting:events:{tenantId}` (TTL of 5 minutes) and `reporting:event:{tenantId}:{eventId}` (TTL of 10 minutes).
+- **reporting:** `reporting:events:{tenantId}` (TTL of 5 minutes, deleted on each new event of the tenant) and `reporting:event:{tenantId}:{eventId}` (TTL of 10 minutes). Derived from PostgreSQL (ADR-0013).
 
 **Elasticsearch**
 
 - `geospatial-events`: Geospatial operations and consumed sensor events.
-- `reporting-events`: Reporting data.
+- `reporting-events`: Derived projection of the `reporting_events` table (ADR-0013); it can be rebuilt from PostgreSQL.
 
 ### Events and Messages
 

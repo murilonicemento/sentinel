@@ -5,22 +5,20 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 
 | Serviço | Especificação | Estado da implementação | Última verificação declarada |
 | --- | --- | --- | --- |
-| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-10-29 |
+| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-11-27 |
 | risk-catalog | [Risk-Catalog.md](Risk-Catalog.md) | §10 | 2026-10-29 |
 | geospatial | [Geospatial.md](Geospatial.md) | §11 | 2026-11-04 |
-| risk-evaluation | [Risk-Evaluation.md](Risk-Evaluation.md) | §15 | 2026-10-29 |
-| alert-orchestrator | [Alert-Orchestrator.md](Alert-Orchestrator.md) | §5.5 | 2026-10-29 |
+| risk-evaluation | [Risk-Evaluation.md](Risk-Evaluation.md) | §15 | 2026-11-27 |
+| alert-orchestrator | [Alert-Orchestrator.md](Alert-Orchestrator.md) | §5.5 | 2026-11-27 |
 | channels | [Channels-Service.md](Channels-Service.md) | "Estado da implementação" | 2026-11-04 |
-| reporting | [Reporting.md](Reporting.md) | §6.12 | 2026-10-29 |
+| reporting | [Reporting.md](Reporting.md) | §6.12 | 2026-11-27 |
 | tenants-billing | [Tenants-Billing.md](Tenants-Billing.md) | §15 | 2026-11-02 |
 | audit-compliance | [Compliance-Audit.md](Compliance-Audit.md) | §21, com detalhes em [`../audit-compliance-service-status.md`](../audit-compliance-service-status.md) | sem data |
 | api-gateway | sem especificação própria | `README.md` da raiz e `CLAUDE.md` | — |
 
-Quando a seção traz uma data de verificação anterior à última mudança que ela própria descreve, essa data é a da
-verificação completa original, não a da última atualização pontual. As seções de ingestion, risk-evaluation,
-alert-orchestrator e reporting têm data de 2026-10-29, mas descrevem mudanças de 2026-11-01 e 2026-11-02 (ADRs 0008 a
-0012), e devem ser revalidadas por inteiro. Rotas, tópicos, chaves de configuração e códigos de erro citados em todas as specs
-foram conferidos por script em 2026-11-04.
+A data é a da última verificação completa da seção contra o código. As seções de risk-catalog (2026-10-29) e
+tenants-billing (2026-11-02) não foram revalidadas por inteiro desde então; rotas, tópicos, chaves de configuração e
+códigos de erro citados em todas as specs foram conferidos por script em 2026-11-04.
 
 ## Estrutura recomendada para uma especificação nova
 

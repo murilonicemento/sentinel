@@ -121,8 +121,8 @@ O Reporting Service utiliza armazenamento otimizado para leitura.
 
 | Tecnologia        | Responsabilidade                                              |
 | ----------------- | ------------------------------------------------------------- |
-| **Elasticsearch** | Índices analíticos, agregações e consultas rápidas            |
-| **PostgreSQL**    | Relatórios estruturados e armazenamento relacional (opcional) |
+| **Elasticsearch** | Projeção derivada para busca e dashboards (ADR-0013)          |
+| **PostgreSQL**    | Fonte de verdade dos eventos de relatório e auditoria do processamento (ADR-0013) |
 | **Redis**         | Cache de consultas frequentes                                 |
 
 O modelo de persistência deve ser desacoplado dos bancos utilizados pelos demais microsserviços.
@@ -212,7 +212,7 @@ Como o serviço atua apenas como **Read Model**, sua escalabilidade deve ocorrer
 
 ---
 
-## 6.12 Estado da implementação (verificado em 2026-10-29)
+## 6.12 Estado da implementação (verificado em 2026-11-27)
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/reporting` faz hoje, e substitui o antigo `docs/reporting-service-status.md`, que nunca existiu (REP-07).
 
@@ -242,8 +242,10 @@ Desde 2026-11-02 (ADR-0010), o alert-orchestrator publica `AlertTriggered` a cad
 
 **Persistência.**
 
-- Elasticsearch, índice `reporting-events` (`Elasticsearch:IndexName`), fonte das consultas.
-- Redis: lista de eventos por tenant em `reporting:events:{tenantId}` (TTL de 5 min) e evento individual em `reporting:event:{tenantId}:{eventId}` (TTL de 10 min).
-- PostgreSQL não é usado.
+- PostgreSQL, banco `reporting`, é a fonte de verdade (ADR-0013). `reporting_events` guarda cada evento uma vez por `event_id` (`ON CONFLICT DO NOTHING`) e atende as leituras; `reporting_event_audits` registra cada processamento de mensagem, com tópico, partição e offset. O schema está escrito à mão e idempotente na seção `reporting` de `platform/init-db/postgres/2-schema.sql`; o serviço não cria tabelas.
+- Elasticsearch, índice `reporting-events` (`Elasticsearch:IndexName`): projeção derivada, gravada depois do PostgreSQL. Uma falha de indexação é registrada em log e não falha o processamento; o índice pode ser reconstruído a partir de `reporting_events`.
+- Redis: lista de eventos por tenant em `reporting:events:{tenantId}` (TTL de 5 min, apagada a cada evento novo do tenant) e evento individual em `reporting:event:{tenantId}:{eventId}` (TTL de 10 min). Sem Redis, as leituras vão direto ao PostgreSQL.
 
-`Elasticsearch:Uri`, `Redis:Configuration` e `Kafka:BootstrapServers` são obrigatórios: sem eles, o serviço não sobe. Os health checks de prontidão verificam Elasticsearch e Redis.
+Uma falha ao gravar no PostgreSQL falha o processamento, que segue o ADR-0003 (retentativas e dead-letter). Uma falha ao gravar a auditoria só é registrada em log: ela não impede o commit da mensagem (REP-10, resolvido em 2026-11-28).
+
+`ConnectionStrings:Reporting`, `Elasticsearch:Uri`, `Redis:Configuration` e `Kafka:BootstrapServers` são obrigatórios: sem eles, o serviço não sobe. A prontidão (`/health/ready`) depende do PostgreSQL; Elasticsearch e Redis fora do ar deixam o serviço `Degraded`, ainda pronto.

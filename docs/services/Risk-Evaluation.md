@@ -257,7 +257,7 @@ Por esse motivo, deve ser tratado como componente crítico, com forte controle d
 
 ---
 
-## **15. Estado da implementação (verificado em 2026-10-29)**
+## **15. Estado da implementação (verificado em 2026-11-27)**
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/risk-evaluation` faz hoje.
 
@@ -277,7 +277,7 @@ As rotas antigas `/api/risk-evaluation/*` estão depreciadas até 2027-01-23 (AD
 | Tópico | Papel | Conteúdo |
 |---|---|---|
 | `disaster-event-detected`, `climatic-event-detected` | consumidos | `SensorEventDetected` do ingestion, com `TenantId` desde o ADR-0008; cada mensagem é processada uma vez (`risk-evaluation:consumed:v1:{key}` no Redis) |
-| `risk-catalog-published` | consumido | nova versão do catálogo: copia regiões, critérios de severidade e matriz pelas listagens v1 do risk-catalog para `CatalogSnapshots` |
+| `risk-catalog-published` | consumido | nova versão do catálogo: copia regiões, critérios de severidade e matriz pelas listagens v1 do risk-catalog para `CatalogSnapshots` e apaga os scores recentes do cache, calculados com a versão anterior |
 | `risk-events` (`Kafka:Topic`) | publicado | `RiskEvaluatedEvent { EvaluationId, Latitude, Longitude, Score, Level, Timestamp }` e, para nível alto ou crítico, `HighRiskDetectedEvent` com os mesmos campos |
 | `risk-updated` (`Kafka:RiskUpdatedTopic`) | publicado | `RiskUpdatedEvent { EventId, Region, RiskType, RiskScore, TenantId, Timestamp, Metadata }` para o alert-orchestrator (ADR-0008) |
 | `risk-evaluation-dead-letter` | publicado | mensagens inválidas ou que esgotaram as tentativas (ADR-0003) |

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Elastic.Clients.Elasticsearch;
+using Npgsql;
 using Reporting.Application.Interfaces;
 using Reporting.Domain.Interfaces;
 using Reporting.Infrastructure.HostedServices;
@@ -13,7 +14,7 @@ namespace Reporting.Infrastructure;
 public static class DependencyInjection
 {
     private static readonly string[] RequiredSettings =
-        ["Elasticsearch:Uri", "Redis:Configuration", "Kafka:BootstrapServers"];
+        ["ConnectionStrings:Reporting", "Elasticsearch:Uri", "Redis:Configuration", "Kafka:BootstrapServers"];
 
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services,
         IConfiguration configuration)
@@ -22,9 +23,12 @@ public static class DependencyInjection
             if (string.IsNullOrWhiteSpace(configuration[key]))
                 throw new InvalidOperationException($"Configuration '{key}' is required.");
 
+        // PostgreSQL is the source of truth; Elasticsearch and Redis are derived (ADR-0013).
+        services.AddSingleton(_ => NpgsqlDataSource.Create(configuration["ConnectionStrings:Reporting"]!));
         services.AddSingleton(CreateElasticClient);
         services.AddSingleton(CreateRedisDatabase);
-        services.AddSingleton<IReportingRepository, ElasticsearchReportingRepository>();
+        services.AddSingleton<PostgreSqlReportingRepository>();
+        services.AddSingleton<IReportingRepository, ReportingRepository>();
         services.AddSingleton<IReportingAuditRepository, ReportingAuditRepository>();
         services.AddSingleton<IReportingReplayPublisher, KafkaReportingReplayPublisher>();
         services.AddHostedService<ReportingKafkaConsumerHostedService>();

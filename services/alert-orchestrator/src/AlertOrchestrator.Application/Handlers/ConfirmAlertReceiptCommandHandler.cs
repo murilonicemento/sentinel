@@ -7,18 +7,19 @@ using Microsoft.Extensions.Logging;
 
 namespace AlertOrchestrator.Application.Handlers;
 
-public sealed class ConfirmAlertReceiptEventHandler : IRequestHandler<ConfirmAlertReceiptCommand>
+public sealed class ConfirmAlertReceiptCommandHandler
+    : IRequestHandler<ConfirmAlertReceiptCommand, ConfirmAlertReceiptOutcomeEnum>
 {
     private readonly IEventPublisher _eventPublisher;
-    private readonly ILogger<ConfirmAlertReceiptEventHandler> _logger;
+    private readonly ILogger<ConfirmAlertReceiptCommandHandler> _logger;
     private readonly IAlertMetrics _metrics;
     private readonly IAlertWindowRepository _windowRepository;
 
-    public ConfirmAlertReceiptEventHandler(
+    public ConfirmAlertReceiptCommandHandler(
         IAlertWindowRepository windowRepository,
         IEventPublisher eventPublisher,
         IAlertMetrics metrics,
-        ILogger<ConfirmAlertReceiptEventHandler> logger)
+        ILogger<ConfirmAlertReceiptCommandHandler> logger)
     {
         _windowRepository = windowRepository;
         _eventPublisher = eventPublisher;
@@ -26,16 +27,19 @@ public sealed class ConfirmAlertReceiptEventHandler : IRequestHandler<ConfirmAle
         _logger = logger;
     }
 
-    public async Task Handle(ConfirmAlertReceiptCommand request, CancellationToken cancellationToken)
+    public async Task<ConfirmAlertReceiptOutcomeEnum> Handle(ConfirmAlertReceiptCommand request,
+        CancellationToken cancellationToken)
     {
         var window = await _windowRepository.GetByIdAsync(request.AlertWindowId, cancellationToken);
-        if (window is null)
-        {
-            _logger.LogWarning("Alert window {WindowId} not found for confirmation", request.AlertWindowId);
-            return;
-        }
+        if (window is null || !request.Scope.Allows(window.TenantId))
+            return ConfirmAlertReceiptOutcomeEnum.NotFound;
 
-        window.ConfirmReceipt();
+        if (window.ConfirmedAt.HasValue)
+            return ConfirmAlertReceiptOutcomeEnum.AlreadyConfirmed;
+
+        if (!window.ConfirmReceipt())
+            return ConfirmAlertReceiptOutcomeEnum.NotTriggered;
+
         await _windowRepository.UpdateAsync(window, cancellationToken);
 
         _metrics.AlertConfirmed(window.Region, window.RiskType.ToString());
@@ -47,5 +51,7 @@ public sealed class ConfirmAlertReceiptEventHandler : IRequestHandler<ConfirmAle
         _logger.LogInformation(
             "AlertConfirmed: Window {WindowId} confirmed by {ConfirmedBy}. Region: {Region}, RiskType: {RiskType}",
             window.Id, request.ConfirmedBy, window.Region, window.RiskType);
+
+        return ConfirmAlertReceiptOutcomeEnum.Confirmed;
     }
 }

@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AlertOrchestrator.Domain.Aggregates;
+using AlertOrchestrator.Domain.Configuration;
+using AlertOrchestrator.Domain.Enums;
+using AlertOrchestrator.Domain.Events;
 using AlertOrchestrator.Domain.Interfaces.Repositories;
 using AlertOrchestrator.Domain.ValueObjects;
 using AlertOrchestrator.IntegrationTests.Support;
@@ -13,6 +16,7 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
 {
     private const string BasePath = "/api/v1/alert-orchestrator/alert-windows";
     private const string ReadRole = "AlertOrchestrator.Read";
+    private const string WriteRole = "AlertOrchestrator.Write";
 
     private readonly AlertOrchestratorApiFactory _factory;
 
@@ -154,5 +158,102 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
         Assert.True(response.Headers.Contains("Deprecation"));
         Assert.Equal("Sat, 23 Jan 2027 00:00:00 GMT", response.Headers.GetValues("Sunset").Single());
         Assert.Contains("/api/v1/alert-orchestrator/alert-windows", response.Headers.GetValues("Link").Single());
+    }
+
+    private HttpClient Writer(params string[] tenants) =>
+        _factory.CreateClientWithToken(TestTokens.User([WriteRole], tenants));
+
+    private async Task<AlertWindow> SeedTriggeredAsync(string tenantId)
+    {
+        var window = AlertWindow.Open($"region-{Guid.NewGuid():N}", RiskType.Flood, tenantId, 0.7, TimeSpan.FromHours(1));
+        window.AddSignal(new Signal(SignalSource.Sensor, DateTime.UtcNow, Guid.NewGuid(), 0.9, RiskType.Flood,
+            new Dictionary<string, string>()));
+        window.TryTrigger(0.9, new QuorumConfiguration(MinimumSignals: 1));
+        window.ClearDomainEvents();
+
+        using var scope = _factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAlertWindowRepository>().AddAsync(window);
+        return window;
+    }
+
+    private static string ConfirmationsPath(Guid id) => $"{BasePath}/{id}/confirmations";
+
+    [Fact]
+    public async Task Confirm_TriggeredWindowOfOwnTenant_ReturnsWindowWithConfirmation()
+    {
+        var window = await SeedTriggeredAsync("tenant-a");
+
+        var response = await Writer("tenant-a").PostAsync(ConfirmationsPath(window.Id), null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(body.GetProperty("success").GetBoolean());
+        Assert.Equal(window.Id, body.GetProperty("data").GetProperty("id").GetGuid());
+        Assert.Equal("Triggered", body.GetProperty("data").GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.String, body.GetProperty("data").GetProperty("confirmedAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task Confirm_Twice_IsIdempotentAndKeepsFirstConfirmation()
+    {
+        var window = await SeedTriggeredAsync("tenant-a");
+
+        var first = await (await Writer("tenant-a").PostAsync(ConfirmationsPath(window.Id), null))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        var secondResponse = await Writer("tenant-a").PostAsync(ConfirmationsPath(window.Id), null);
+        var second = await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
+        Assert.Equal(first.GetProperty("data").GetProperty("confirmedAt").GetString(),
+            second.GetProperty("data").GetProperty("confirmedAt").GetString());
+        Assert.Single(_factory.Events.Events.OfType<AlertConfirmedEvent>(), e => e.AlertWindowId == window.Id);
+    }
+
+    [Fact]
+    public async Task Confirm_WindowOfAnotherTenant_ReturnsNotFoundProblem()
+    {
+        var window = await SeedTriggeredAsync("tenant-b");
+
+        var response = await Writer("tenant-a").PostAsync(ConfirmationsPath(window.Id), null);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("ALERT_WINDOW_NOT_FOUND", (await ProblemAsync(response)).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Confirm_OpenWindow_ReturnsConflictProblem()
+    {
+        var window = (await SeedAsync($"region-{Guid.NewGuid():N}", "tenant-a", 1)).Single();
+
+        var response = await Writer("tenant-a").PostAsync(ConfirmationsPath(window.Id), null);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("ALERT_WINDOW_NOT_TRIGGERED", (await ProblemAsync(response)).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Confirm_WithReadRoleOnly_Returns403()
+    {
+        var window = await SeedTriggeredAsync("tenant-a");
+
+        var response = await Reader("tenant-a").PostAsync(ConfirmationsPath(window.Id), null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Confirm_WithoutToken_Returns401()
+    {
+        var response = await _factory.CreateClientWithToken(null).PostAsync(ConfirmationsPath(Guid.NewGuid()), null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Search_WithWriteRoleOnly_Returns403()
+    {
+        var response = await Writer("tenant-a").GetAsync($"{BasePath}?region=north");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }
