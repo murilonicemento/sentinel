@@ -337,11 +337,13 @@ services:
       - Kafka__Topic=reporting-events
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
+      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
       - "7009:8080"
     depends_on:
+      - postgres
       - elasticsearch
       - redis
       - kafka

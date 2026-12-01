@@ -19,6 +19,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0010](ADR-0010-reporting-event-feed.md) | Alimentação do reporting em `reporting-events` | 2026-11-02 | Proposto | 0008, 0009 |
 | [0011](ADR-0011-tenant-administration-audit.md) | Auditoria de `TenantCreated` e `TenantUpdated` em `audit-events` | 2026-11-02 | Proposto | 0001, 0002, 0010 |
 | [0012](ADR-0012-remaining-pipeline-topics.md) | Destino dos tópicos restantes: depreciações até 2027-01-31 e tópicos de saída por decisão | 2026-11-02 | Proposto | 0007 a 0011 |
+| [0013](ADR-0013-reporting-persistence.md) | PostgreSQL como fonte de verdade do reporting; Elasticsearch e Redis derivados | 2026-11-28 | Proposto | 0003, 0010 |
 
 ## Status
 

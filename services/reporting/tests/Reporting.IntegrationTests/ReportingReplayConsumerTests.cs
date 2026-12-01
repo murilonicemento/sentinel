@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using Microsoft.Extensions.Configuration;
@@ -74,11 +75,25 @@ public sealed class ReportingReplayConsumerTests : IClassFixture<KafkaFixture>, 
         Assert.False(ReportingDeadLetterConsumerHostedService.ShouldReplay(deadLetter, ReplayTopic));
     }
 
+    [Fact]
+    public async Task AuditFailure_DoesNotStopTheConsumer()
+    {
+        var consumer = new RecordingConsumer();
+        await using var host = await StartAsync(consumer, new FailingAuditRepository());
+
+        await PublishAsync(MainTopic, Payload("evt-first"));
+        await PublishAsync(MainTopic, Payload("evt-second"));
+
+        Assert.Equal("evt-first", (await consumer.NextAsync(Timeout)).EventId);
+        Assert.Equal("evt-second", (await consumer.NextAsync(Timeout)).EventId);
+    }
+
     private static string Payload(string eventId) => $$"""
         {"eventId":"{{eventId}}","eventType":"alert","tenantId":"tenant-a","region":"sp","severity":"high","channel":"sms","riskScore":0.9,"status":"sent","timestamp":"2026-11-01T12:00:00Z","source":"tests"}
         """;
 
-    private async Task<RunningConsumer> StartAsync(RecordingConsumer eventConsumer)
+    private async Task<RunningConsumer> StartAsync(RecordingConsumer eventConsumer,
+        IReportingAuditRepository? auditRepository = null)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -94,7 +109,7 @@ public sealed class ReportingReplayConsumerTests : IClassFixture<KafkaFixture>, 
         var audits = new RecordingAuditRepository();
         var services = new ServiceCollection();
         services.AddSingleton<IReportingEventConsumer>(eventConsumer);
-        services.AddSingleton<IReportingAuditRepository>(audits);
+        services.AddSingleton(auditRepository ?? audits);
         var provider = services.BuildServiceProvider();
 
         var hostedService = new ReportingKafkaConsumerHostedService(configuration,
@@ -138,8 +153,8 @@ public sealed class ReportingReplayConsumerTests : IClassFixture<KafkaFixture>, 
 
     private sealed class RecordingConsumer(bool fail = false) : IReportingEventConsumer
     {
-        private readonly TaskCompletionSource<ReportingEventEnvelope> _processed =
-            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly Channel<ReportingEventEnvelope> _processed = Channel.CreateUnbounded<ReportingEventEnvelope>();
+        private readonly HashSet<string> _seen = [];
 
         public Task ProcessAsync(ReportingEventEnvelope envelope, CancellationToken cancellationToken = default)
         {
@@ -148,11 +163,24 @@ public sealed class ReportingReplayConsumerTests : IClassFixture<KafkaFixture>, 
                 throw new InvalidOperationException("Processing failed.");
             }
 
-            _processed.TrySetResult(envelope);
+            // A retried envelope is processed again; each event is reported once.
+            lock (_seen)
+            {
+                if (_seen.Add(envelope.EventId))
+                    _processed.Writer.TryWrite(envelope);
+            }
+
             return Task.CompletedTask;
         }
 
-        public Task<ReportingEventEnvelope> NextAsync(TimeSpan timeout) => _processed.Task.WaitAsync(timeout);
+        public Task<ReportingEventEnvelope> NextAsync(TimeSpan timeout) =>
+            _processed.Reader.ReadAsync().AsTask().WaitAsync(timeout);
+    }
+
+    private sealed class FailingAuditRepository : IReportingAuditRepository
+    {
+        public Task SaveAsync(ReportingEventProcessingAudit audit, CancellationToken cancellationToken = default) =>
+            Task.FromException(new InvalidOperationException("The audit store is unavailable."));
     }
 
     private sealed class RecordingAuditRepository : IReportingAuditRepository

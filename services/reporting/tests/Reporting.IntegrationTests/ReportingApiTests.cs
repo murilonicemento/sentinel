@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Hosting;
 using System.Net.Http.Json;
 using Reporting.Domain.Entities;
 
@@ -120,13 +121,26 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     [Theory]
     [InlineData("/health/ready")]
     [InlineData("/health")]
-    public async Task DependencyHealth_IsAnonymousAndReportsTheStores(string path)
+    public async Task DependencyHealth_WithPostgresUpAndDerivedStoresDown_IsDegradedButReady(string path)
     {
         using var client = _factory.CreateClientWithToken(null);
 
         var response = await client.GetAsync(path);
 
-        // Elasticsearch and Redis are not running in this test, so the dependency checks report 503, never 401.
+        // PostgreSQL runs in this test; Elasticsearch and Redis do not, and they are derived stores (ADR-0013).
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Degraded", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Readiness_WithPostgresDown_Returns503()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Reporting",
+            "Host=127.0.0.1;Port=1;Database=reporting;Username=postgres;Timeout=1"));
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health/ready");
+
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
     }
 }
