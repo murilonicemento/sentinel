@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\src\RiskEvaluation.Application\RiskEvaluation.Application.csproj" />
     <ProjectReference Include="..\..\src\RiskEvaluation.Domain\RiskEvaluation.Domain.csproj" />
     <ProjectReference Include="..\..\src\RiskEvaluation.Infrastructure\RiskEvaluation.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
   </ItemGroup>
 
 </Project>

@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Geospatial.Api\Geospatial.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
   </ItemGroup>
 
 </Project>

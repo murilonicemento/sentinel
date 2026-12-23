@@ -6,6 +6,8 @@ using AuditCompliance.Application.Records;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using AuditCompliance.Api.OpenApi;
+using Sentinel.Http;
 
 namespace AuditCompliance.Api.Controllers;
 
@@ -35,6 +37,7 @@ public class AuditExportsController : ControllerBase
     /// auditoria antes de ser aceita.
     /// </summary>
     [HttpPost]
+    [OpenApiRequestExample<AuditExportExample>]
     [Consumes("application/json")]
     [ProducesResponseType<ResponseBaseDTO<AuditExportDTO>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

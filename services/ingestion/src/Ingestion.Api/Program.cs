@@ -47,6 +47,7 @@ public class Program
         builder.Services
             .AddOpenApi(options =>
             {
+                options.AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor);
                 options.MarkDeprecatedOperations();
                 options.AddDocumentTransformer((document, context, cancellationToken) =>
                 {

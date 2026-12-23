@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\TenantsBilling.Application\TenantsBilling.Application.csproj" />
     <ProjectReference Include="..\..\src\TenantsBilling.Domain\TenantsBilling.Domain.csproj" />
     <ProjectReference Include="..\..\src\TenantsBilling.Infrastructure\TenantsBilling.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
   </ItemGroup>
 
 </Project>

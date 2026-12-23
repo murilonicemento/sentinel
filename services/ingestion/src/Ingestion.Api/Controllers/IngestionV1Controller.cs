@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.Http;
+using Ingestion.Api.OpenApi;
 
 namespace Ingestion.Api.Controllers;
 
@@ -67,6 +68,7 @@ public class IngestionV1Controller : ControllerBase
     }
 
     [HttpPost("data-sources")]
+    [OpenApiRequestExample<RegisterDataSourceExample>]
     [Authorize(Policy = IngestionPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<RegisterDatasourceResponseDTO>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -85,6 +87,7 @@ public class IngestionV1Controller : ControllerBase
 
     /// <summary>Registers a collection, routing it to the climatic or disaster domain of its data source.</summary>
     [HttpPost("sensor-collections")]
+    [OpenApiRequestExample<RegisterSensorCollectionExample>]
     [Authorize(Policy = IngestionPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<CollectionAcceptedDTO>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

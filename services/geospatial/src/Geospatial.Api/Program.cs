@@ -29,7 +29,8 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddGeospatialAuthentication(builder.Configuration);
 
 builder.Services
-    .AddOpenApi(options => options.MarkDeprecatedOperations())
+    .AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor))
     .AddInfrastructureWriteServiceCollection(builder.Configuration);
 
 builder.Services.AddProblemDetails(options =>

@@ -37,6 +37,9 @@ Diff pequeno e local (um arquivo, sem contrato) pode ser revisado diretamente, s
 - **Contratos e outros serviços**: mudou payload de evento, rota pública, código de erro, schema, cache key ou
   configuração consumida por outro serviço? Use o mapa de tópicos de `.claude/rules/backward-compatibility.md` e
   `git grep` nos outros serviços para achar consumidores. Mudança incompatível sem expand-and-contract é Crítica.
+  Rota ou DTO HTTP alterado precisa do diff correspondente em `docs/openapi/<serviço>.v1.json` (ADR-0018); nesse
+  diff, remoção de operação, status, parâmetro ou campo de resposta, campo que virou obrigatório ou tipo trocado é
+  quebra.
 - **Cópias sincronizadas**: alteração em `Api/Security` (JWT, `TenantAccessEvaluator`), `ApiProblems`,
   `ApiExceptionHandler` ou `TenantBillingGateway` precisa das cópias dos outros serviços.
 - **Libs (`libs/`, ADR-0017)**: uma mudança em `libs/src` afeta todos os serviços que a referenciam. Confira se

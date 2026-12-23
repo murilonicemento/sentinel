@@ -19,7 +19,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapperFilter>(); });
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

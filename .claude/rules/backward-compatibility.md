@@ -175,7 +175,7 @@ Create tests for the most important HTTP and event contracts first. There is no 
 
 ### API Compatibility Checks
 
-Keep OpenAPI specifications versioned in the repository and add a comparison tool to CI. The specific tool can be selected later based on the technology stack and build process.
+Each service's OpenAPI document is versioned in `docs/openapi/<service>.v1.json` and compared in its `OpenApiContractTests` integration test, which runs in the CI test job (ADR-0018). The test reports removed operations, success statuses, parameters, request bodies and response properties, newly required request parameters and properties, changed types and request enum values that are no longer accepted. Regenerating the file (`SENTINEL_UPDATE_OPENAPI=1`) accepts the change, so review its diff as a contract change. A dedicated tool such as oasdiff can replace the comparison later.
 
 ### Event Schema Compatibility Checks
 

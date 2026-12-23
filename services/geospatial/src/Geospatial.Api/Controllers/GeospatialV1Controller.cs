@@ -6,6 +6,7 @@ using Geospatial.Application.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.Http;
+using Geospatial.Api.OpenApi;
 
 namespace Geospatial.Api.Controllers;
 
@@ -40,6 +41,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/contains-point")]
+    [OpenApiRequestExample<ContainsPointExample>]
     [ProducesResponseType<ResponseBaseDTO<ContainsPointResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> ContainsPoint([FromBody] ContainsPointRequestDTO request,
@@ -51,6 +53,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/within-radius")]
+    [OpenApiRequestExample<WithinRadiusExample>]
     [ProducesResponseType<ResponseBaseDTO<WithinRadiusResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> WithinRadius([FromBody] WithinRadiusRequestDTO request,
@@ -62,6 +65,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/intersects")]
+    [OpenApiRequestExample<IntersectsExample>]
     [ProducesResponseType<ResponseBaseDTO<IntersectsResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> Intersects([FromBody] IntersectsRequestDTO request,

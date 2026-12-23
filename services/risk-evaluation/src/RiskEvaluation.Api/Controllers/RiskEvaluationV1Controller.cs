@@ -7,6 +7,7 @@ using RiskEvaluation.Application.Commands;
 using RiskEvaluation.Application.DTOs;
 using RiskEvaluation.Application.Queries;
 using Sentinel.Http;
+using RiskEvaluation.Api.OpenApi;
 
 namespace RiskEvaluation.Api.Controllers;
 
@@ -28,6 +29,7 @@ public class RiskEvaluationV1Controller : ControllerBase
     /// longitude -180..180); evaluations of sensor events keep the exact position internally (RE-18).
     /// </summary>
     [HttpPost("evaluations")]
+    [OpenApiRequestExample<EvaluateRiskExample>]
     [Authorize(Policy = RiskEvaluationPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<EvaluateRiskResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -95,6 +97,7 @@ public class RiskEvaluationV1Controller : ControllerBase
 
     /// <summary>Replaces the risk model used by every evaluation. Restricted to RiskEvaluation.Admin.</summary>
     [HttpPut("model")]
+    [OpenApiRequestExample<UpdateRiskModelExample>]
     [Authorize(Roles = RiskEvaluationRoles.Admin)]
     [ProducesResponseType<ResponseBaseDTO<UpdateRiskModelResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

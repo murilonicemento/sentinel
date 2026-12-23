@@ -16,6 +16,7 @@ using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Sentinel.Metering;
 using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,9 @@ builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapper
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
+// .NET 9 builds the OpenAPI schemas from these options, so they mirror the controllers' enum format.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -61,6 +65,7 @@ builder.Services.AddExceptionHandler<RequestCancelledExceptionHandler>();
 
 builder.Services.AddOpenApi(options =>
 {
+    options.AddSentinelExamples("audit-compliance", ApiProblems.DefaultCodeFor);
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Sentinel - Audit & Compliance API";
