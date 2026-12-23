@@ -13,6 +13,38 @@ public class TenantUsageTests
         hardLimitPercentage: 100);
 
     [Fact]
+    public void QuotaOf_GivesEachResourceItsOwnStatus()
+    {
+        // Soft limit at 80%, hard limit at 100%.
+        var plan = new Plan(Guid.NewGuid(), "Pro", 100, 10, 50, 20);
+        var usage = TenantUsage.Start(Guid.NewGuid(), "2026-12");
+        usage.Record(100, 8, 0, 3, plan, DateTime.UtcNow);
+
+        var quota = usage.QuotaOf(plan);
+
+        Assert.Equal(TenantQuotaStatus.HardLimit, quota.Events.Status);
+        Assert.Equal(TenantQuotaStatus.SoftLimit, quota.Alerts.Status);
+        Assert.Equal(TenantQuotaStatus.WithinLimit, quota.ApiRequests.Status);
+        Assert.Equal(TenantQuotaStatus.WithinLimit, quota.Channels.Status);
+        Assert.Equal(100, quota.Events.Used);
+        Assert.Equal(100, quota.Events.Limit);
+        Assert.Equal(80, quota.Alerts.Percentage);
+        Assert.Equal(TenantQuotaStatus.HardLimit, quota.Status);
+    }
+
+    [Fact]
+    public void QuotaOf_AnEmptyPeriod_IsWithinLimit()
+    {
+        var plan = new Plan(Guid.NewGuid(), "Pro", 100, 10, 50, 20);
+
+        var quota = TenantUsage.Start(Guid.NewGuid(), "2026-12").QuotaOf(plan);
+
+        Assert.Equal(TenantQuotaStatus.WithinLimit, quota.Status);
+        Assert.Equal(0, quota.Events.Used);
+        Assert.Equal(TenantQuotaStatus.WithinLimit, quota.Events.Status);
+    }
+
+    [Fact]
     public void Record_AccumulatesAndUsesTheHighestPercentageAmongResources()
     {
         var usage = TenantUsage.Start(Guid.NewGuid(), "2026-10");

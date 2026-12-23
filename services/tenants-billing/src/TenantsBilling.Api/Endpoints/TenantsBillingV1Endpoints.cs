@@ -76,6 +76,12 @@ public static class TenantsBillingV1Endpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/tenants/{tenantId:guid}/quota", GetTenantQuota)
+            .RequireAuthorization(TenantsBillingPolicies.Read)
+            .Produces<ResponseBaseDTO<TenantQuotaDTO>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapPost("/tenants/{tenantId:guid}/usage", RegisterUsage)
             .RequireAuthorization(TenantsBillingPolicies.Write)
             .Produces<ResponseBaseDTO<UsageResultDTO>>()
@@ -123,6 +129,19 @@ public static class TenantsBillingV1Endpoints
         return tenant is null
             ? ApiProblems.Result(httpContext, StatusCodes.Status404NotFound, "TENANT_NOT_FOUND", "Tenant not found.")
             : TypedResults.Ok(Envelope(StatusCodes.Status200OK, TenantDTO.From(tenant)));
+    }
+
+    private static async Task<IResult> GetTenantQuota(Guid tenantId, ClaimsPrincipal user, HttpContext httpContext,
+        TenantAccessEvaluator tenantAccess, TenantManagementService service, CancellationToken cancellationToken)
+    {
+        if (!tenantAccess.CanAccessTenant(user, tenantId))
+            return ApiProblems.Result(httpContext, StatusCodes.Status403Forbidden, "TENANT_ACCESS_DENIED",
+                "The authenticated identity is not authorized for the requested tenant.");
+
+        var quota = await service.GetQuotaAsync(tenantId, cancellationToken);
+        return quota is null
+            ? ApiProblems.Result(httpContext, StatusCodes.Status404NotFound, "TENANT_NOT_FOUND", "Tenant not found.")
+            : TypedResults.Ok(Envelope(StatusCodes.Status200OK, TenantQuotaDTO.From(tenantId, quota)));
     }
 
     private static async Task<IResult> ListTenants(int? page, int? pageSize, string? status, ClaimsPrincipal user,

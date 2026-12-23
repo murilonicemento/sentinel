@@ -130,6 +130,7 @@ public static class ServiceCollectionExtension
 
         services.AddServiceTokens(configuration);
 
+        services.AddSingleton(new TenantQuotaCache(TimeProvider.System));
         services
             .AddHttpClient<ITenantBillingGateway, TenantBillingGateway>(client =>
             {

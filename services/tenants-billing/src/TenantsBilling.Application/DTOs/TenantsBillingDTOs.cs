@@ -53,6 +53,22 @@ public sealed record UsageResultDTO(Guid TenantId, string QuotaStatus)
     public static UsageResultDTO From(Guid tenantId, TenantQuotaStatus status) => new(tenantId, status.ToString());
 }
 
+/// <summary>Consumption of the tenant's current billing period (<c>yyyy-MM</c>, in the tenant's time zone).</summary>
+public sealed record TenantQuotaDTO(Guid TenantId, string Period, string Status, ResourceQuotaDTO Events,
+    ResourceQuotaDTO Alerts, ResourceQuotaDTO ApiRequests, ResourceQuotaDTO Channels)
+{
+    public static TenantQuotaDTO From(Guid tenantId, TenantQuota quota) => new(tenantId, quota.Period,
+        quota.Status.ToString(), ResourceQuotaDTO.From(quota.Events), ResourceQuotaDTO.From(quota.Alerts),
+        ResourceQuotaDTO.From(quota.ApiRequests), ResourceQuotaDTO.From(quota.Channels));
+}
+
+/// <param name="Status"><c>WithinLimit</c>, <c>SoftLimit</c> or <c>HardLimit</c>, from this resource's percentage.</param>
+public sealed record ResourceQuotaDTO(long Used, int Limit, double Percentage, string Status)
+{
+    public static ResourceQuotaDTO From(ResourceQuota quota) =>
+        new(quota.Used, quota.Limit, quota.Percentage, quota.Status.ToString());
+}
+
 public sealed record PagedResultDTO<T>
 {
     public required IReadOnlyList<T> Items { get; init; }

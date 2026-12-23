@@ -3,10 +3,13 @@ namespace Ingestion.Application.Errors;
 public enum IngestionErrorKind
 {
     Conflict,
-    Unprocessable
+    Unprocessable,
+
+    /// <summary>The tenant's plan does not allow more of this resource in the current billing period (429).</summary>
+    QuotaExceeded
 }
 
-/// <summary>Expected business failure with a stable error code, mapped by /api/v1 to 409 or 422.</summary>
+/// <summary>Expected business failure with a stable error code, mapped by /api/v1 to 409, 422 or 429.</summary>
 public interface IIngestionError
 {
     IngestionErrorKind Kind { get; }
@@ -44,4 +47,5 @@ public static class IngestionErrorCodes
     public const string TenantInactive = "TENANT_INACTIVE";
     public const string DataSourceNotFound = "DATA_SOURCE_NOT_FOUND";
     public const string DataSourceAlreadyExists = "DATA_SOURCE_ALREADY_EXISTS";
+    public const string QuotaExceeded = "QUOTA_EXCEEDED";
 }

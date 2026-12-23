@@ -219,7 +219,7 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 
 ---
 
-## **11. Estado da implementação (verificado em 2026-11-27)**
+## **11. Estado da implementação (verificado em 2026-12-23)**
 
 **API.** Base `/api/v1/ingestion`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 
@@ -231,11 +231,14 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 | `POST /sensor-collections` | Write | registra uma coleta; o domínio (climático ou desastre) vem do tipo de medição da fonte |
 | `POST /climatic-collections`, `POST /disaster-collections` | Write | registra uma coleta de domínio fixo |
 
+As três rotas de coleta respondem 429 `QUOTA_EXCEEDED` quando os eventos do tenant estão no hard limit do plano (ADR-0015).
+
 As rotas antigas `/api/ingestion/*` estão depreciadas até 2027-01-23 (ADR-0007).
 
 **Fluxo de uma coleta.**
 
-1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta.
+1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O status do tenant no tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta.
+   Em seguida consulta a quota do tenant (`GET /api/v1/tenants-billing/tenants/{id}/quota`, guardada 30 s por tenant e por instância). Com `events.status` em `HardLimit`, a coleta é recusada antes de qualquer gravação; no polling, o resto das leituras da assinatura é descartado (`result="quota_exceeded"`). Se o tenants-billing não responder, a coleta é aceita (ADR-0015).
 2. Valida as unidades e, só nos envios HTTP, a frequência da fonte (ADR-0005).
 3. Reserva a chave de deduplicação no Redis.
 4. Grava o payload bruto no MinIO (`raw/{collectionId}.json`, bucket `sentinel-ingestion-service`).
@@ -250,4 +253,4 @@ Cada coleta que publica eventos grava também, na mesma transação, uma linha d
 
 **Persistência.** PostgreSQL `ingestion` (`tenant`, `data_source`, `event_type_permission`, `data_collection`, `sensor_sample`, `outbox`; esquema escrito à mão na seção `ingestion` do `2-schema.sql`), MongoDB (`climaticEvents` e `disasterEvents`, gravadas pelo fluxo e lidas pelo v1; `events` só atende as rotas antigas e nada grava nela), Redis (deduplicação) e MinIO (payload bruto).
 
-**Chamadas a outros serviços.** tenants-billing (`GET /api/v1/tenants-billing/tenants/{id}`, no cadastro da fonte de dados) e geospatial (`POST /api/v1/geospatial/operations/contains-point`, X-25).
+**Chamadas a outros serviços.** tenants-billing (`GET /api/v1/tenants-billing/tenants/{id}`, no cadastro da fonte de dados, e `GET /api/v1/tenants-billing/tenants/{id}/quota`, a cada coleta, com cache de 30 s) e geospatial (`POST /api/v1/geospatial/operations/contains-point`, X-25).

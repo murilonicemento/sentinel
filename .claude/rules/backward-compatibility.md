@@ -10,7 +10,7 @@ The tables below were verified against the code, `platform/docker-compose.yml` a
 
 ### Public APIs and External Integrations
 
-Every service exposes its public contract under `/api/v1/<service>`; the older routes are frozen and deprecated until 2027-01-23 (`docs/adr/ADR-0007-api-versioning-and-deprecation.md`). Internal callers of a deprecated route must move to v1 before the sunset; no known internal caller uses a deprecated route since ingestion and risk-catalog moved to geospatial's v1 operations (X-25).
+Every service exposes its public contract under `/api/v1/<service>`; the older routes are frozen and deprecated until 2027-01-23 (`docs/adr/ADR-0007-api-versioning-and-deprecation.md`). Internal callers of a deprecated route must move to v1 before the sunset; no known internal caller uses a deprecated route since ingestion and risk-catalog moved to geospatial's v1 operations (X-25). ingestion reads tenants-billing's `GET /api/v1/tenants-billing/tenants/{tenantId}/quota` before each collection and blocks on `data.events.status = HardLimit` (ADR-0015): keep that field and its values compatible.
 
 | Service               | API or Integration                                   | Purpose                                                       | Authentication / Configuration                                                                     |
 | --------------------- | ---------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |

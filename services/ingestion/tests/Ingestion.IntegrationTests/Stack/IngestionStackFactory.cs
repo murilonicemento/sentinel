@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
@@ -112,7 +113,7 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<ITenantBillingGateway>();
-            services.AddSingleton<ITenantBillingGateway, ActiveTenants>();
+            services.AddSingleton<ITenantBillingGateway>(new ActiveTenants(this));
             services.RemoveAll<IGeospatialValidationService>();
             services.AddSingleton<IGeospatialValidationService, ValidCoordinates>();
             services.AddHttpClient("Earthquake").ConfigurePrimaryHttpMessageHandler(() => new UsgsStub());
@@ -202,10 +203,16 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         }
     }
 
-    private sealed class ActiveTenants : ITenantBillingGateway
+    /// <summary>Tenants whose event quota the tenants-billing stand-in reports as exhausted.</summary>
+    public ConcurrentDictionary<Guid, bool> ExhaustedEventQuotas { get; } = new();
+
+    private sealed class ActiveTenants(IngestionStackFactory stack) : ITenantBillingGateway
     {
         public Task<bool> ValidateTenantAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
+
+        public Task<bool> IsEventQuotaExhaustedAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(stack.ExhaustedEventQuotas.ContainsKey(tenantId));
     }
 
     private sealed class ValidCoordinates : IGeospatialValidationService

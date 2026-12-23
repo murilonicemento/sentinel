@@ -70,11 +70,7 @@ public sealed class TenantUsage
             Percentage(ChannelUsage, plan.MaxChannelsPerMonth)
         }.Max();
 
-        var status = percentage >= plan.HardLimitPercentage
-            ? TenantQuotaStatus.HardLimit
-            : percentage >= plan.SoftLimitPercentage
-                ? TenantQuotaStatus.SoftLimit
-                : TenantQuotaStatus.WithinLimit;
+        var status = StatusFor(percentage, plan);
 
         // The status never goes back within a period: limits only reset with the next period.
         var escalated = status > QuotaStatus;
@@ -83,8 +79,41 @@ public sealed class TenantUsage
         return new UsageRecordResult(QuotaStatus, escalated, percentage);
     }
 
+    /// <summary>
+    /// Consumption of each resource in this period against <paramref name="plan"/>. A resource's status is computed
+    /// from its own percentage, so one exhausted resource can be told apart from the others; <see cref="TenantQuota.Status"/>
+    /// is the period's status, which never goes back.
+    /// </summary>
+    public TenantQuota QuotaOf(Plan plan) => new(
+        Period,
+        QuotaStatus,
+        Resource(EventsConsumed, plan.MaxEventsPerMonth, plan),
+        Resource(AlertsTriggered, plan.MaxAlertsPerMonth, plan),
+        Resource(ApiRequests, plan.MaxApiRequestsPerMonth, plan),
+        Resource(ChannelUsage, plan.MaxChannelsPerMonth, plan));
+
+    private static ResourceQuota Resource(long used, int limit, Plan plan)
+    {
+        var percentage = Percentage(used, limit);
+        return new ResourceQuota(used, limit, Math.Round(percentage, 2), StatusFor(percentage, plan));
+    }
+
+    private static TenantQuotaStatus StatusFor(double percentage, Plan plan) =>
+        percentage >= plan.HardLimitPercentage
+            ? TenantQuotaStatus.HardLimit
+            : percentage >= plan.SoftLimitPercentage
+                ? TenantQuotaStatus.SoftLimit
+                : TenantQuotaStatus.WithinLimit;
+
     private static double Percentage(long used, int limit) => used * 100d / limit;
 }
+
+/// <summary>Consumption of the four metered resources in one billing period.</summary>
+public sealed record TenantQuota(string Period, TenantQuotaStatus Status, ResourceQuota Events, ResourceQuota Alerts,
+    ResourceQuota ApiRequests, ResourceQuota Channels);
+
+/// <param name="Percentage">Used over limit, in percent, rounded to two decimals.</param>
+public sealed record ResourceQuota(long Used, int Limit, double Percentage, TenantQuotaStatus Status);
 
 /// <param name="Escalated">True when this record moved the period to a higher quota status.</param>
 public sealed record UsageRecordResult(TenantQuotaStatus Status, bool Escalated, double UsagePercentage);

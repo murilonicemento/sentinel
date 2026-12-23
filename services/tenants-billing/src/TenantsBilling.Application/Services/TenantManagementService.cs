@@ -148,6 +148,26 @@ public sealed class TenantManagementService
     public Task<Tenant?> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken = default)
         => _tenantRepository.GetByIdAsync(tenantId, cancellationToken);
 
+    /// <summary>
+    /// Consumption of each resource in the tenant's current billing period against its plan, or null when the tenant
+    /// does not exist. A period with no usage yet is within limit. ingestion refuses new collections while
+    /// <see cref="TenantQuota.Events"/> is at the hard limit.
+    /// </summary>
+    public async Task<TenantQuota?> GetQuotaAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        var tenant = await _tenantRepository.GetByIdAsync(tenantId, cancellationToken);
+        if (tenant is null) return null;
+
+        var plan = await _planRepository.GetByIdAsync(tenant.PlanId, cancellationToken)
+            ?? throw new TenantsBillingException(TenantsBillingErrorKind.Unprocessable, TenantsBillingErrorCodes.PlanNotFound,
+                "Plan not found.");
+
+        var period = BillingPeriod.For(_timeProvider.GetUtcNow(), tenant.TimeZone);
+        var usage = await _usageRepository.GetAsync(tenant.Id, period, cancellationToken)
+                    ?? TenantUsage.Start(tenant.Id, period);
+        return usage.QuotaOf(plan);
+    }
+
     public Task<PagedList<Tenant>> ListTenantsAsync(IReadOnlyCollection<Guid>? tenantIds, TenantStatus? status, int page,
         int pageSize, CancellationToken cancellationToken = default)
         => _tenantRepository.ListAsync(tenantIds, status, page, pageSize, cancellationToken);

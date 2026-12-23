@@ -5,7 +5,7 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 
 | Serviço | Especificação | Estado da implementação | Última verificação declarada |
 | --- | --- | --- | --- |
-| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-11-27 |
+| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-12-23 |
 | risk-catalog | [Risk-Catalog.md](Risk-Catalog.md) | §10 | 2026-12-23 |
 | geospatial | [Geospatial.md](Geospatial.md) | §11 | 2026-11-04 |
 | risk-evaluation | [Risk-Evaluation.md](Risk-Evaluation.md) | §15 | 2026-11-27 |

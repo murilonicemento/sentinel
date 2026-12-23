@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ingestion.Application.DTO;
+using Ingestion.Application.Errors;
 using Ingestion.Application.Events;
 using Ingestion.Application.Interfaces.Deduplicators;
 using Ingestion.Application.Interfaces.Providers;
@@ -27,6 +28,7 @@ public class SensorCollectionServiceTests
     private readonly Mock<IDataCollectionRepository> _collections = new();
     private readonly Mock<ISampleSensorRepository> _samples = new();
     private readonly InlineUnitOfWork _unitOfWork = new();
+    private readonly Mock<ITenantBillingGateway> _billing = new();
     private readonly DataSource _dataSource;
 
     public SensorCollectionServiceTests()
@@ -50,7 +52,7 @@ public class SensorCollectionServiceTests
             It.IsAny<CancellationToken>())).ReturnsAsync(true);
         return new SensorCollectionService(dataSources.Object, _collections.Object, _samples.Object, _unitOfWork,
             _deduplicator.Object, _storage.Object, _outbox.Object, _readModel.Object, geospatial.Object,
-            NullLogger<SensorCollectionService>.Instance);
+            _billing.Object, NullLogger<SensorCollectionService>.Instance);
     }
 
     private Task<Guid> ProcessAsync() => Service().ProcessSensorCollection(_dataSource.Id, TenantId, CollectedAt,
@@ -59,6 +61,39 @@ public class SensorCollectionServiceTests
             new SampleSensorDTO { SensorValue = 60, Unit = "mm", Latitude = -23.5, Longitude = -46.6 },
             new SampleSensorDTO { SensorValue = 70, Unit = "mm", Latitude = -22.9, Longitude = -43.2 }
         ], "Climatic", CancellationToken.None);
+
+    [Fact]
+    public async Task Collection_WhenTheEventQuotaIsExhausted_IsRefusedAndStoresNothing()
+    {
+        _billing.Setup(b => b.IsEventQuotaExhaustedAsync(TenantId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        var refused = await Assert.ThrowsAsync<IngestionRuleViolationException>(ProcessAsync);
+
+        Assert.Equal(IngestionErrorKind.QuotaExceeded, refused.Kind);
+        Assert.Equal(IngestionErrorCodes.QuotaExceeded, refused.Code);
+        _deduplicator.Verify(d => d.TryBeginAsync(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+        _outbox.Verify(o => o.RegisterAsync(It.IsAny<OutboxMessage>()), Times.Never);
+        _storage.Verify(s => s.UploadJsonAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task PolledReading_WhenTheEventQuotaIsExhausted_IsRefused()
+    {
+        _billing.Setup(b => b.IsEventQuotaExhaustedAsync(TenantId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<IngestionRuleViolationException>(() => Service().ProcessPolledCollectionAsync(
+            new SensorCollectionDTO
+            {
+                DataSourceId = _dataSource.Id,
+                TenantId = TenantId,
+                CollectedAt = CollectedAt,
+                Payload = "{\"raw\":true}",
+                SourceEventId = "us7000abcd",
+                Samples = [new SampleSensorDTO { SensorValue = 60, Unit = "mm", Latitude = -23.5, Longitude = -46.6 }]
+            }, CancellationToken.None));
+
+        _outbox.Verify(o => o.RegisterAsync(It.IsAny<OutboxMessage>()), Times.Never);
+    }
 
     [Fact]
     public async Task EventIds_AreDeterministicAndSharedByProjectionAndOutbox()
@@ -137,7 +172,7 @@ public class SensorCollectionServiceTests
         dataSources.Setup(r => r.GetByIdAndTenantId(_dataSource.Id, TenantId)).Returns(_dataSource);
         var service = new SensorCollectionService(dataSources.Object, _collections.Object, _samples.Object,
             _unitOfWork, _deduplicator.Object, _storage.Object, _outbox.Object, _readModel.Object, geospatial.Object,
-            NullLogger<SensorCollectionService>.Instance);
+            _billing.Object, NullLogger<SensorCollectionService>.Instance);
 
         await service.ProcessSensorCollection(_dataSource.Id, TenantId, CollectedAt, "{\"raw\":true}",
             [new SampleSensorDTO { SensorValue = 60, Unit = "mm", Latitude = 0, Longitude = 0 }], "Climatic",
