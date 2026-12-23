@@ -1,8 +1,8 @@
 # ADR-0005: Polling de fontes externas por assinatura e identidade de região
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-29
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (ING-21, ING-22, ING-23, RC-14), `ADR-0003` (deduplicação), `ADR-0004` (métricas)
 
 ## Contexto

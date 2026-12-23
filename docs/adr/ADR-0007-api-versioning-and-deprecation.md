@@ -1,8 +1,8 @@
 # ADR-0007: Versionamento das APIs e depreciação das rotas antigas
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-29 (registra a decisão D-4 aplicada na Fase 5, em 2026-10-25)
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (D-3, D-4, §4.2, X-02 a X-05, TB-05, TB-09, GW-01, RC-14), `.claude/rules/api-design.md`, `.claude/rules/backward-compatibility.md`
 
 ## Contexto

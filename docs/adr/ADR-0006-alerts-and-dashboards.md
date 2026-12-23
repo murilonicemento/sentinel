@@ -1,8 +1,8 @@
 # ADR-0006: Alertas e dashboards da plataforma
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-29
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `ADR-0004` (observabilidade), `ADR-0003` (consumo Kafka), `ADR-0005` (polling), X-21
 
 ## Contexto

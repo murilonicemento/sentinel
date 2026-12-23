@@ -1,8 +1,8 @@
 # ADR-0010: Alimentação do reporting (`reporting-events`)
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-11-02
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (X-24), `ADR-0008` (contratos do pipeline), `ADR-0009` (medição de uso), `docs/services/Reporting.md` §6.12
 
 ## Contexto

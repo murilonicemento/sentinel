@@ -1,8 +1,8 @@
 # ADR-0001: Implementação inicial do Audit & Compliance Service
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-24
-- **Responsável pela decisão:** a definir (responsável pelo serviço `audit-compliance`)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/services/Compliance-Audit.md` (especificação), `docs/audit-compliance-service-status.md` (estado da implementação)
 
 ## Contexto
@@ -121,3 +121,4 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
 
 - **Produtores de `audit-events` (2026-11-02, ADR-0011).** A consequência "nenhum serviço de origem publica em `audit-events` ainda" deixou de valer. O tenants-billing publica `TenantCreated` e `TenantUpdated`, com o `sub` do token como ator, direto no Kafka depois de gravar e sem outbox. Os demais serviços de origem ainda não publicam (`docs/audit-compliance-service-status.md`).
 - **Versionamento da rota (2026-10-29, ADR-0007).** A decisão 10 e o item 8 das decisões pendentes foram resolvidos pelo ADR-0007, que adotou `/api/v1/<serviço>` para todos os serviços. A rota base do audit-compliance continua `/api/v1/audit-compliance`. `docs/constitution.md` §7.1 ainda cita `/api/<nome-servico>` e precisa ser atualizada pelo responsável pela arquitetura.
+- **Aprovação (2026-12-23).** O ADR foi aceito e o responsável definido, o que resolve o item 1 das decisões pendentes. Os demais itens continuam em aberto.

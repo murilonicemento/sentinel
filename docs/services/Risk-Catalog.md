@@ -183,7 +183,7 @@ Por esse motivo, mudanças devem ser controladas, versionadas e auditáveis.
 
 ---
 
-## **10. Estado da implementação (verificado em 2026-10-29)**
+## **10. Estado da implementação (verificado em 2026-12-23)**
 
 **API.** Base `/api/v1/risk-catalog`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). Leitura com `RiskCatalog.Read`, escrita com `RiskCatalog.Write`.
 
@@ -195,7 +195,7 @@ Por esse motivo, mudanças devem ser controladas, versionadas e auditáveis.
 
 As rotas antigas `/api/event-types/*` e `/api/risk-model/*` estão depreciadas até 2027-01-23 (ADR-0007). Os códigos de erro do serviço estão no §4.2 do relatório.
 
-**Publicação.** `POST /catalog-publications` publica `{ Version, Notes, PublishedAt, PublishedBy }` em `risk-catalog-published`. O risk-evaluation reage copiando a versão pelas listagens.
+**Publicação.** `POST /catalog-publications` (`202`) publica `{ Version, Notes, PublishedAt, PublishedBy }` em `risk-catalog-published`. A identidade precisa ter um tenant na claim `tenant_id` (senão, `403 TENANT_CONTEXT_REQUIRED`), e `PublishedBy` recebe esse tenant, não o usuário. O risk-evaluation reage copiando a versão pelas listagens.
 
 **Validação geográfica.** Ao criar um parâmetro regional, o serviço chama o geospatial: `contains-point` para o centro e `intersects` para o polígono, contra os limites do Brasil. Usa as rotas v1 (`/api/v1/geospatial/operations/*`, X-25).
 

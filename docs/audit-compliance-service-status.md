@@ -2,6 +2,7 @@
 
 Serviço: `services/audit-compliance` (projetos `AuditCompliance.*`, registrados na `Sentinel.sln`).
 Especificação: `docs/services/Compliance-Audit.md`. Decisões: `docs/adr/ADR-0001-audit-compliance-service.md`.
+Estado verificado no código em 2026-12-23.
 
 ## Implementado
 
@@ -16,7 +17,7 @@ Especificação: `docs/services/Compliance-Audit.md`. Decisões: `docs/adr/ADR-0
 | API | Consulta paginada e filtrada, detalhe por id, exportações assíncronas CSV/JSON com download auditado. |
 | Segurança | JWT Bearer, papéis `Audit.*`, validação de `X-Tenant-Id` contra as claims `tenant_id` e rate limiting por identidade (`429` com `Retry-After`). |
 | Erros | RFC 9457 Problem Details com as extensões `code` e `traceId`. |
-| Observabilidade | Serilog (console e Loki), métricas OpenTelemetry em `/metrics`, tracing com propagação de `traceparent` vindo do Kafka, health checks `/health/live`, `/health/ready` e `/health`. |
+| Observabilidade | Serilog (console e Loki), métricas OpenTelemetry em `/metrics`, traces exportados por OTLP ao Tempo (ADR-0004) com propagação de `traceparent` vindo do Kafka, health checks `/health/live`, `/health/ready` e `/health`. Alerta "audit-compliance: mensagens no DLQ" e painéis de dead-letter e falhas de processamento no dashboard de mensageria (ADR-0006). |
 | Plataforma | Serviço no `docker-compose` (porta 7007), tópicos no `kafka-init`, usuário, papel e índices em `platform/init-db/mongodb`, job no Prometheus e rotas no `api-gateway`. |
 
 ## Não implementado / pendente
@@ -25,9 +26,8 @@ Especificação: `docs/services/Compliance-Audit.md`. Decisões: `docs/adr/ADR-0
 - Retenção, arquivamento e eliminação de registros (aguardam definição de política).
 - Encadeamento de hashes, assinaturas ou armazenamento imutável contra adulteração privilegiada.
 - Autenticação dos produtores no Kafka (SASL/ACL).
-- Dashboards Grafana e regras de alerta para as métricas `audit_*`.
+- Dashboard próprio do serviço com ingestão, lag e exportações (hoje só o DLQ e as falhas aparecem, no dashboard de mensageria).
 - Exemplos de requisição e resposta no OpenAPI. Os status codes estão documentados via `ProducesResponseType`, mas sem exemplos.
-- Exportação de traces: as fontes estão registradas, mas não há exporter OTLP configurado (mesma situação dos demais serviços).
 - Testes de carga e de compatibilidade de contrato automatizados.
 
 ## Contrato do evento (v1)
