@@ -23,13 +23,12 @@ Estado verificado no código em 2026-12-23.
 
 ## Não implementado / pendente
 
-- **Só o tenants-billing publica eventos de auditoria** (`TenantCreated` e `TenantUpdated`, ADR-0011), direto no Kafka depois de gravar, sem outbox. Os outros serviços ainda não publicam.
+- **Só o tenants-billing publica eventos de auditoria** (`TenantCreated` e `TenantUpdated`, ADR-0011), pelo outbox transacional desde o ADR-0014 (a mudança e a linha de `outbox_messages` são gravadas juntas). Os outros serviços ainda não publicam.
 - Retenção, arquivamento e eliminação de registros (aguardam definição de política).
 - Encadeamento de hashes, assinaturas ou armazenamento imutável contra adulteração privilegiada.
 - Autenticação dos produtores no Kafka (SASL/ACL).
 - Dashboard próprio do serviço com ingestão, lag e exportações (hoje só o DLQ e as falhas aparecem, no dashboard de mensageria).
-- Exemplos de requisição e resposta no OpenAPI. Os status codes estão documentados via `ProducesResponseType`, mas sem exemplos.
-- Testes de carga e de compatibilidade de contrato automatizados.
+- Testes de carga. O contrato HTTP é verificado contra `docs/openapi/audit-compliance.v1.json` (ADR-0018); os contratos de evento ainda não têm checagem automática de compatibilidade.
 
 ## Contrato do evento (v1)
 

@@ -21,8 +21,12 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
+// .NET 9 builds the OpenAPI schemas from these options, so they mirror the controllers' enum format.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

@@ -1,0 +1,1596 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Sentinel - Audit \u0026 Compliance API",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/audit-compliance/exports": {
+      "post": {
+        "tags": [
+          "AuditExports"
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditExportRequestDTO"
+              },
+              "example": {
+                "format": "csv",
+                "from": "2026-01-01T00:00:00Z",
+                "to": "2026-01-31T23:59:59Z",
+                "eventType": "TenantUpdated",
+                "sourceService": "tenants-billing"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditExportRequestDTO"
+              },
+              "example": {
+                "format": "csv",
+                "from": "2026-01-01T00:00:00Z",
+                "to": "2026-01-31T23:59:59Z",
+                "eventType": "TenantUpdated",
+                "sourceService": "tenants-billing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/audit-compliance/exports",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:authentication-required",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports",
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:internal-error",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports",
+                  "code": "INTERNAL_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-compliance/exports/{id}": {
+      "get": {
+        "tags": [
+          "AuditExports"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditExportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "format": "string",
+                    "status": "string",
+                    "requestedAt": "2026-01-15T12:00:00Z",
+                    "completedAt": "2026-01-15T12:00:00Z",
+                    "expiresAt": "2026-01-15T12:00:00Z",
+                    "recordCount": 1,
+                    "failureCode": "string",
+                    "from": "2026-01-15T12:00:00Z",
+                    "to": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:authentication-required",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}",
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-compliance/exports/{id}/download": {
+      "get": {
+        "tags": [
+          "AuditExports"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileStreamResult"
+                },
+                "example": {
+                  "fileStream": "string",
+                  "contentType": "string",
+                  "fileDownloadName": "string",
+                  "lastModified": "2026-01-15T12:00:00Z",
+                  "entityTag": {
+                    "tag": {
+                      "buffer": "string",
+                      "offset": 1,
+                      "length": 1,
+                      "value": "string",
+                      "hasValue": true
+                    },
+                    "isWeak": true
+                  },
+                  "enableRangeProcessing": true
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileStreamResult"
+                },
+                "example": {
+                  "fileStream": "string",
+                  "contentType": "string",
+                  "fileDownloadName": "string",
+                  "lastModified": "2026-01-15T12:00:00Z",
+                  "entityTag": {
+                    "tag": {
+                      "buffer": "string",
+                      "offset": 1,
+                      "length": 1,
+                      "value": "string",
+                      "hasValue": true
+                    },
+                    "isWeak": true
+                  },
+                  "enableRangeProcessing": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:authentication-required",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:internal-error",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "INTERNAL_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:internal-error",
+                  "title": "Gone",
+                  "status": 410,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "INTERNAL_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/exports/{id}/download",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-compliance/records": {
+      "get": {
+        "tags": [
+          "AuditRecords"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceService",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "correlationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfAuditRecordSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "eventId": "string",
+                        "eventType": "string",
+                        "eventVersion": 1,
+                        "action": "string",
+                        "actor": {
+                          "type": "string",
+                          "id": "string"
+                        },
+                        "sourceService": "string",
+                        "occurredAt": "2026-01-15T12:00:00Z",
+                        "recordedAt": "2026-01-15T12:00:00Z",
+                        "correlationId": "string",
+                        "causationId": "string",
+                        "resource": {
+                          "type": "string",
+                          "id": "string"
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfAuditRecordSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "eventId": "string",
+                        "eventType": "string",
+                        "eventVersion": 1,
+                        "action": "string",
+                        "actor": {
+                          "type": "string",
+                          "id": "string"
+                        },
+                        "sourceService": "string",
+                        "occurredAt": "2026-01-15T12:00:00Z",
+                        "recordedAt": "2026-01-15T12:00:00Z",
+                        "correlationId": "string",
+                        "causationId": "string",
+                        "resource": {
+                          "type": "string",
+                          "id": "string"
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfAuditRecordSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "eventId": "string",
+                        "eventType": "string",
+                        "eventVersion": 1,
+                        "action": "string",
+                        "actor": {
+                          "type": "string",
+                          "id": "string"
+                        },
+                        "sourceService": "string",
+                        "occurredAt": "2026-01-15T12:00:00Z",
+                        "recordedAt": "2026-01-15T12:00:00Z",
+                        "correlationId": "string",
+                        "causationId": "string",
+                        "resource": {
+                          "type": "string",
+                          "id": "string"
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/audit-compliance/records",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:authentication-required",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records",
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-compliance/records/{id}": {
+      "get": {
+        "tags": [
+          "AuditRecords"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditRecordDetailDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "record": {
+                      "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "eventId": "string",
+                      "eventType": "string",
+                      "eventVersion": 1,
+                      "action": "string",
+                      "actor": {
+                        "type": "string",
+                        "id": "string"
+                      },
+                      "sourceService": "string",
+                      "occurredAt": "2026-01-15T12:00:00Z",
+                      "recordedAt": "2026-01-15T12:00:00Z",
+                      "correlationId": "string",
+                      "causationId": "string",
+                      "resource": {
+                        "type": "string",
+                        "id": "string"
+                      }
+                    },
+                    "metadata": {},
+                    "beforeState": {},
+                    "afterState": {},
+                    "statesRedacted": true,
+                    "integrityHash": "string",
+                    "integrityVerified": true,
+                    "schemaVersion": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditRecordDetailDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "record": {
+                      "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "eventId": "string",
+                      "eventType": "string",
+                      "eventVersion": 1,
+                      "action": "string",
+                      "actor": {
+                        "type": "string",
+                        "id": "string"
+                      },
+                      "sourceService": "string",
+                      "occurredAt": "2026-01-15T12:00:00Z",
+                      "recordedAt": "2026-01-15T12:00:00Z",
+                      "correlationId": "string",
+                      "causationId": "string",
+                      "resource": {
+                        "type": "string",
+                        "id": "string"
+                      }
+                    },
+                    "metadata": {},
+                    "beforeState": {},
+                    "afterState": {},
+                    "statesRedacted": true,
+                    "integrityHash": "string",
+                    "integrityVerified": true,
+                    "schemaVersion": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAuditRecordDetailDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "record": {
+                      "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                      "eventId": "string",
+                      "eventType": "string",
+                      "eventVersion": 1,
+                      "action": "string",
+                      "actor": {
+                        "type": "string",
+                        "id": "string"
+                      },
+                      "sourceService": "string",
+                      "occurredAt": "2026-01-15T12:00:00Z",
+                      "recordedAt": "2026-01-15T12:00:00Z",
+                      "correlationId": "string",
+                      "causationId": "string",
+                      "resource": {
+                        "type": "string",
+                        "id": "string"
+                      }
+                    },
+                    "metadata": {},
+                    "beforeState": {},
+                    "afterState": {},
+                    "statesRedacted": true,
+                    "integrityHash": "string",
+                    "integrityVerified": true,
+                    "schemaVersion": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/audit-compliance/records/{id}",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:authentication-required",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records/{id}",
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records/{id}",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records/{id}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:audit-compliance:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/audit-compliance/records/{id}",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActorDTO": {
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "AuditExportDTO": {
+        "required": [
+          "format",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "recordCount": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "nullable": true
+      },
+      "AuditExportRequestDTO": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventType": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceService": {
+            "type": "string",
+            "nullable": true
+          },
+          "resourceType": {
+            "type": "string",
+            "nullable": true
+          },
+          "resourceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AuditRecordDetailDTO": {
+        "required": [
+          "record"
+        ],
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/AuditRecordSummaryDTO"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/NullableOfJsonElement"
+          },
+          "beforeState": {
+            "$ref": "#/components/schemas/NullableOfJsonElement"
+          },
+          "afterState": {
+            "$ref": "#/components/schemas/NullableOfJsonElement"
+          },
+          "statesRedacted": {
+            "type": "boolean"
+          },
+          "integrityHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "integrityVerified": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "AuditRecordSummaryDTO": {
+        "required": [
+          "eventId",
+          "eventType",
+          "sourceService"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "eventVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "action": {
+            "type": "string",
+            "nullable": true
+          },
+          "actor": {
+            "$ref": "#/components/schemas/ActorDTO"
+          },
+          "sourceService": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "causationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "resource": {
+            "$ref": "#/components/schemas/ResourceDTO"
+          }
+        }
+      },
+      "EntityTagHeaderValue": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "$ref": "#/components/schemas/StringSegment"
+          },
+          "isWeak": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "FileStreamResult": {
+        "type": "object",
+        "properties": {
+          "fileStream": {
+            "$ref": "#/components/schemas/Stream"
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileDownloadName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "entityTag": {
+            "$ref": "#/components/schemas/EntityTagHeaderValue"
+          },
+          "enableRangeProcessing": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NullableOfJsonElement": {
+        "nullable": true
+      },
+      "PagedResultDTOOfAuditRecordSummaryDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecordSummaryDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResourceDTO": {
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "ResponseBaseDTOOfAuditExportDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuditExportDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfAuditRecordDetailDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuditRecordDetailDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfAuditRecordSummaryDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfAuditRecordSummaryDTO"
+          }
+        }
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
+      },
+      "StringSegment": {
+        "type": "object",
+        "properties": {
+          "buffer": {
+            "type": "string",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "length": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasValue": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "AuditExports"
+    },
+    {
+      "name": "AuditRecords"
+    }
+  ]
+}

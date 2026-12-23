@@ -22,6 +22,7 @@ builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapper
 builder.Services
     .AddOpenApi(options =>
     {
+        options.AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor);
         options.MarkDeprecatedOperations();
         options.AddDocumentTransformer((document, context, cancellationToken) =>
         {

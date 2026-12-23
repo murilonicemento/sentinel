@@ -20,7 +20,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     options.InvalidModelStateResponseFactory = context =>
         ApiProblems.IsVersionedApi(context.HttpContext) ? ModelValidationProblems.For(context) : defaultFactory(context);
 });
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

@@ -5,6 +5,7 @@ using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Services.Interfaces;
 using static RiskCatalog.Api.Controllers.V1.CatalogV1Responses;
 using Sentinel.Http;
+using RiskCatalog.Api.OpenApi;
 
 namespace RiskCatalog.Api.Controllers.V1;
 
@@ -73,6 +74,7 @@ public class EventTypesV1Controller : ControllerBase
     }
 
     [HttpPost("event-types")]
+    [OpenApiRequestExample<CreateEventTypeExample>]
     [Authorize(Policy = RiskCatalogPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<CreatedResourceDTO>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

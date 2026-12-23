@@ -8,6 +8,7 @@ using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.Http;
+using ChannelsService.Api.OpenApi;
 
 namespace ChannelsService.Api.Controllers;
 
@@ -75,6 +76,7 @@ public class ChannelsV1Controller : ControllerBase
     /// to the dead-letter topic and 502 is returned.
     /// </summary>
     [HttpPost("notifications")]
+    [OpenApiRequestExample<SendNotificationExample>]
     [Authorize(Policy = ChannelsServicePolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<DeliveryResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

@@ -47,9 +47,14 @@ argument-hint: <serviço> <MÉTODO> <recurso>
 1. Caso de uso em Application (serviço de aplicação ou handler MediatR, conforme o serviço; skill
    `cqrs-implementation`). O controller só traduz HTTP ↔ caso de uso: sem regra de negócio, sem repositório.
 2. Controller com `[ProducesResponseType]` de cada status (sucesso e `application/problem+json`) e XML doc
-   `<summary>`; OpenAPI/Scalar é gerado a partir disso.
-3. Se a rota passar pelo gateway, atualize `services/api-gateway/ApiGateway.Api/ocelot.json`.
-4. Atualize `docs/services/<Serviço>.md` e `docs/compliance/services-validation.md` §4.2 com rota e códigos.
+   `<summary>`; OpenAPI/Scalar é gerado a partir disso. Os exemplos vêm de `AddSentinelExamples` (ADR-0018): num
+   corpo de criação ou alteração, escreva o exemplo em `Api/OpenApi/RequestExamples.cs` e marque a action com
+   `[OpenApiRequestExample<T>]`; um código de erro diferente do padrão do status vai em `[OpenApiProblemCode]`.
+3. Regenere o contrato com `SENTINEL_UPDATE_OPENAPI=1 dotnet test services/<serviço>/tests/<Pascal>.IntegrationTests
+   --filter "FullyQualifiedName~OpenApi.OpenApiContractTests"` e confira o diff de `docs/openapi/<serviço>.v1.json`:
+   só adições, salvo quebra aprovada (`api-design.md`).
+4. Se a rota passar pelo gateway, atualize `services/api-gateway/ApiGateway.Api/ocelot.json`.
+5. Atualize `docs/services/<Serviço>.md` e `docs/compliance/services-validation.md` §4.2 com rota e códigos.
 
 ## 5. Testes (obrigatórios)
 

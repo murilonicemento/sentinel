@@ -100,3 +100,9 @@ compartilhadas como trabalho planejado.
   mesmo PR. Não há mudança de contrato, configuração ou esquema: chaves de configuração, tópicos, métricas e payloads
   continuam iguais, e os testes existentes dos serviços valem como verificação.
 - O rollback de um bloco é reverter o PR.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **OpenAPI (2026-12-23, ADR-0018).** `Sentinel.Http.AspNetCore` ganhou `OpenApiExamples` (exemplos no documento de cada API), e foi criada `libs/src/Sentinel.OpenApi.Testing`, com testes em `libs/tests/Sentinel.Http.Tests`. Uma lib com sufixo `.Testing` só é referenciada por projetos de teste; o hook não distingue esse sufixo.

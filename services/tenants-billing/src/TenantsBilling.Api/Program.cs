@@ -9,11 +9,13 @@ using TenantsBilling.Infrastructure;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
 using Sentinel.Metering;
 using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddSentinelObservability("tenants-billing");
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => Deprecation.MarkDeprecatedOperations(options)
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

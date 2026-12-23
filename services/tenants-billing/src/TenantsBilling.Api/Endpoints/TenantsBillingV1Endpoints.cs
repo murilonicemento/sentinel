@@ -4,6 +4,8 @@ using TenantsBilling.Api.Security;
 using TenantsBilling.Application.DTOs;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Domain.Enums;
+using TenantsBilling.Api.OpenApi;
+using Sentinel.Http;
 
 namespace TenantsBilling.Api.Endpoints;
 
@@ -47,6 +49,7 @@ public static class TenantsBillingV1Endpoints
         var group = app.MapGroup(BasePath).WithTags("Tenants & Billing v1");
 
         group.MapPost("/tenants", CreateTenant)
+            .WithMetadata(new OpenApiRequestExampleAttribute<CreateTenantExample>())
             .RequireAuthorization(TenantsBillingPolicies.Write)
             .Produces<ResponseBaseDTO<TenantDTO>>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -61,6 +64,7 @@ public static class TenantsBillingV1Endpoints
                 "and then id. Optional status filter: Active, Suspended, Canceled or Pending.");
 
         group.MapPatch("/tenants/{tenantId:guid}/status", ChangeTenantStatus)
+            .WithMetadata(new OpenApiRequestExampleAttribute<ChangeTenantStatusExample>())
             .RequireAuthorization(TenantsBillingPolicies.Admin)
             .Produces<ResponseBaseDTO<TenantDTO>>()
             .ProducesValidationProblem()
@@ -90,6 +94,7 @@ public static class TenantsBillingV1Endpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/plans", CreatePlan)
+            .WithMetadata(new OpenApiRequestExampleAttribute<CreatePlanExample>())
             .RequireAuthorization(TenantsBillingPolicies.Write)
             .Produces<ResponseBaseDTO<PlanDTO>>(StatusCodes.Status201Created)
             .ProducesValidationProblem();

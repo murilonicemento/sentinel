@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\src\RiskCatalog.Application\RiskCatalog.Application.csproj" />
     <ProjectReference Include="..\..\src\RiskCatalog.Domain\RiskCatalog.Domain.csproj" />
     <ProjectReference Include="..\..\src\RiskCatalog.Infrastructure\RiskCatalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

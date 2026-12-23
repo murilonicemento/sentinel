@@ -1,0 +1,2414 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Reporting.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/reporting/tenants/{tenantId}/summary": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummary"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "totalAlerts": 1,
+                  "successfulDeliveries": 1,
+                  "averageRiskScore": 1.5
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummary"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "totalAlerts": 1,
+                  "successfulDeliveries": 1,
+                  "averageRiskScore": 1.5
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummary"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "totalAlerts": 1,
+                  "successfulDeliveries": 1,
+                  "averageRiskScore": 1.5
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/tenants/{tenantId}/analytics": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReport"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "alertCount": 1,
+                  "successfulDeliveries": 1,
+                  "failedDeliveries": 1,
+                  "regionBreakdown": [
+                    {
+                      "region": "string",
+                      "count": 1
+                    }
+                  ],
+                  "channelBreakdown": [
+                    {
+                      "channel": "string",
+                      "count": 1
+                    }
+                  ],
+                  "averageRiskScore": 1.5,
+                  "deliveryRate": 1.5,
+                  "failureRate": 1.5,
+                  "maxRiskScore": 1.5,
+                  "severityBreakdown": [
+                    {
+                      "severity": "string",
+                      "count": 1
+                    }
+                  ],
+                  "timeSeriesBreakdown": [
+                    {
+                      "period": "string",
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReport"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "alertCount": 1,
+                  "successfulDeliveries": 1,
+                  "failedDeliveries": 1,
+                  "regionBreakdown": [
+                    {
+                      "region": "string",
+                      "count": 1
+                    }
+                  ],
+                  "channelBreakdown": [
+                    {
+                      "channel": "string",
+                      "count": 1
+                    }
+                  ],
+                  "averageRiskScore": 1.5,
+                  "deliveryRate": 1.5,
+                  "failureRate": 1.5,
+                  "maxRiskScore": 1.5,
+                  "severityBreakdown": [
+                    {
+                      "severity": "string",
+                      "count": 1
+                    }
+                  ],
+                  "timeSeriesBreakdown": [
+                    {
+                      "period": "string",
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReport"
+                },
+                "example": {
+                  "tenantId": "tenant-a",
+                  "processedEvents": 1,
+                  "alertCount": 1,
+                  "successfulDeliveries": 1,
+                  "failedDeliveries": 1,
+                  "regionBreakdown": [
+                    {
+                      "region": "string",
+                      "count": 1
+                    }
+                  ],
+                  "channelBreakdown": [
+                    {
+                      "channel": "string",
+                      "count": 1
+                    }
+                  ],
+                  "averageRiskScore": 1.5,
+                  "deliveryRate": 1.5,
+                  "failureRate": 1.5,
+                  "maxRiskScore": 1.5,
+                  "severityBreakdown": [
+                    {
+                      "severity": "string",
+                      "count": 1
+                    }
+                  ],
+                  "timeSeriesBreakdown": [
+                    {
+                      "period": "string",
+                      "count": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/tenants/{tenantId}/export": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "csv"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/health": {
+      "get": {
+        "tags": [
+          "Reporting"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHealthSnapshot"
+                },
+                "example": {
+                  "serviceName": "string",
+                  "status": "string",
+                  "timestamp": "2026-01-15T12:00:00Z",
+                  "processedEvents": 1,
+                  "rejectedEvents": 1,
+                  "cacheHits": 1
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHealthSnapshot"
+                },
+                "example": {
+                  "serviceName": "string",
+                  "status": "string",
+                  "timestamp": "2026-01-15T12:00:00Z",
+                  "processedEvents": 1,
+                  "rejectedEvents": 1,
+                  "cacheHits": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHealthSnapshot"
+                },
+                "example": {
+                  "serviceName": "string",
+                  "status": "string",
+                  "timestamp": "2026-01-15T12:00:00Z",
+                  "processedEvents": 1,
+                  "rejectedEvents": 1,
+                  "cacheHits": 1
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/events": {
+      "post": {
+        "tags": [
+          "Reporting"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEvent"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEvent"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEvent"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/events/envelope": {
+      "post": {
+        "tags": [
+          "Reporting"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventEnvelope"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventEnvelope"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventEnvelope"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/reporting/events/replay": {
+      "post": {
+        "tags": [
+          "Reporting"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/v1/reporting/tenants/{tenantId}/summary": {
+      "get": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDashboardSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "totalAlerts": 1,
+                    "successfulDeliveries": 1,
+                    "averageRiskScore": 1.5
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDashboardSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "totalAlerts": 1,
+                    "successfulDeliveries": 1,
+                    "averageRiskScore": 1.5
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDashboardSummaryDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "totalAlerts": 1,
+                    "successfulDeliveries": 1,
+                    "averageRiskScore": 1.5
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/summary",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/tenants/{tenantId}/analytics": {
+      "get": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "EventType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Severity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "StartDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "EndDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAnalyticsReportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "alertCount": 1,
+                    "successfulDeliveries": 1,
+                    "failedDeliveries": 1,
+                    "averageRiskScore": 1.5,
+                    "maxRiskScore": 1.5,
+                    "deliveryRate": 1.5,
+                    "failureRate": 1.5,
+                    "regions": [
+                      {
+                        "key": "string",
+                        "count": 1
+                      }
+                    ],
+                    "channels": [
+                      {}
+                    ],
+                    "severities": [
+                      {}
+                    ],
+                    "timeSeries": [
+                      {}
+                    ]
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAnalyticsReportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "alertCount": 1,
+                    "successfulDeliveries": 1,
+                    "failedDeliveries": 1,
+                    "averageRiskScore": 1.5,
+                    "maxRiskScore": 1.5,
+                    "deliveryRate": 1.5,
+                    "failureRate": 1.5,
+                    "regions": [
+                      {
+                        "key": "string",
+                        "count": 1
+                      }
+                    ],
+                    "channels": [
+                      {}
+                    ],
+                    "severities": [
+                      {}
+                    ],
+                    "timeSeries": [
+                      {}
+                    ]
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAnalyticsReportDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "tenant-a",
+                    "processedEvents": 1,
+                    "alertCount": 1,
+                    "successfulDeliveries": 1,
+                    "failedDeliveries": 1,
+                    "averageRiskScore": 1.5,
+                    "maxRiskScore": 1.5,
+                    "deliveryRate": 1.5,
+                    "failureRate": 1.5,
+                    "regions": [
+                      {
+                        "key": "string",
+                        "count": 1
+                      }
+                    ],
+                    "channels": [
+                      {}
+                    ],
+                    "severities": [
+                      {}
+                    ],
+                    "timeSeries": [
+                      {}
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/analytics",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/analytics",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/tenants/{tenantId}/exports": {
+      "get": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "EventType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Severity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "StartDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "EndDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                },
+                "example": {
+                  "fileContents": "string",
+                  "contentType": "string",
+                  "fileDownloadName": "string",
+                  "lastModified": "2026-01-15T12:00:00Z",
+                  "entityTag": {
+                    "tag": {
+                      "buffer": "string",
+                      "offset": 1,
+                      "length": 1,
+                      "value": "string",
+                      "hasValue": true
+                    },
+                    "isWeak": true
+                  },
+                  "enableRangeProcessing": true
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                },
+                "example": {
+                  "fileContents": "string",
+                  "contentType": "string",
+                  "fileDownloadName": "string",
+                  "lastModified": "2026-01-15T12:00:00Z",
+                  "entityTag": {
+                    "tag": {
+                      "buffer": "string",
+                      "offset": 1,
+                      "length": 1,
+                      "value": "string",
+                      "hasValue": true
+                    },
+                    "isWeak": true
+                  },
+                  "enableRangeProcessing": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/exports",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/exports",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/tenants/{tenantId}/processing-status": {
+      "get": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfProcessingStatusDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "status": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "processedEvents": 1,
+                    "rejectedEvents": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfProcessingStatusDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "status": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "processedEvents": 1,
+                    "rejectedEvents": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfProcessingStatusDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "status": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "processedEvents": 1,
+                    "rejectedEvents": 1
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/tenants/{tenantId}/processing-status",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/events": {
+      "post": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "eventType": "AlertTriggered",
+                "tenantId": "tenant-a",
+                "region": "SP-CAPITAL",
+                "severity": "High",
+                "channel": "none",
+                "riskScore": 0.82,
+                "status": "Triggered",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "eventType": "AlertTriggered",
+                "tenantId": "tenant-a",
+                "region": "SP-CAPITAL",
+                "severity": "High",
+                "channel": "none",
+                "riskScore": 0.82,
+                "status": "Triggered",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEventRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "eventType": "AlertTriggered",
+                "tenantId": "tenant-a",
+                "region": "SP-CAPITAL",
+                "severity": "High",
+                "channel": "none",
+                "riskScore": 0.82,
+                "status": "Triggered",
+                "timestamp": "2026-01-15T12:00:00Z"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/reporting/events",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/events",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/events/envelope": {
+      "post": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEnvelopeRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEnvelopeRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportingEnvelopeRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "eventType": "string",
+                "tenantId": "tenant-a",
+                "region": "string",
+                "severity": "string",
+                "channel": "string",
+                "riskScore": 1.5,
+                "status": "string",
+                "timestamp": "2026-01-15T12:00:00Z",
+                "source": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfAcceptedEventDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/reporting/events/envelope",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/reporting/events/envelope",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reporting/events/replay": {
+      "post": {
+        "tags": [
+          "ReportingV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest2"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest2"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest2"
+              },
+              "example": {
+                "sourceTopic": "string",
+                "payload": "string",
+                "requestedBy": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReplayResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "topic": "string",
+                    "partition": 1,
+                    "offset": 1,
+                    "sourceTopic": "string",
+                    "requestedBy": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReplayResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "topic": "string",
+                    "partition": 1,
+                    "offset": 1,
+                    "sourceTopic": "string",
+                    "requestedBy": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReplayResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "topic": "string",
+                    "partition": 1,
+                    "offset": 1,
+                    "sourceTopic": "string",
+                    "requestedBy": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:reporting:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/reporting/events/replay",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptedEventDTO": {
+        "required": [
+          "eventId"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "AnalyticsReport": {
+        "required": [
+          "tenantId",
+          "processedEvents",
+          "alertCount",
+          "successfulDeliveries",
+          "failedDeliveries",
+          "regionBreakdown",
+          "channelBreakdown",
+          "averageRiskScore"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alertCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "successfulDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failedDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "regionBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionMetric"
+            }
+          },
+          "channelBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelMetric"
+            }
+          },
+          "averageRiskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "maxRiskScore": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "severityBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeverityMetric"
+            },
+            "default": null
+          },
+          "timeSeriesBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSeriesMetric"
+            },
+            "default": null
+          }
+        }
+      },
+      "AnalyticsReportDTO": {
+        "required": [
+          "tenantId",
+          "processedEvents",
+          "alertCount",
+          "successfulDeliveries",
+          "failedDeliveries",
+          "averageRiskScore",
+          "maxRiskScore",
+          "deliveryRate",
+          "failureRate",
+          "regions",
+          "channels",
+          "severities",
+          "timeSeries"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alertCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "successfulDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failedDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRiskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxRiskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricCountDTO"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {}
+          },
+          "severities": {
+            "type": "array",
+            "items": {}
+          },
+          "timeSeries": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "nullable": true
+      },
+      "ChannelMetric": {
+        "required": [
+          "channel",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DashboardSummary": {
+        "required": [
+          "tenantId",
+          "processedEvents",
+          "totalAlerts",
+          "successfulDeliveries",
+          "averageRiskScore"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalAlerts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "successfulDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRiskScore": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "DashboardSummaryDTO": {
+        "required": [
+          "tenantId",
+          "processedEvents",
+          "totalAlerts",
+          "successfulDeliveries",
+          "averageRiskScore"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalAlerts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "successfulDeliveries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRiskScore": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "nullable": true
+      },
+      "EntityTagHeaderValue": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "$ref": "#/components/schemas/StringSegment"
+          },
+          "isWeak": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "FileContentResult": {
+        "type": "object",
+        "properties": {
+          "fileContents": {
+            "type": "string",
+            "format": "byte"
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileDownloadName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "entityTag": {
+            "$ref": "#/components/schemas/EntityTagHeaderValue"
+          },
+          "enableRangeProcessing": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MetricCountDTO": {
+        "required": [
+          "key",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ProcessingStatusDTO": {
+        "required": [
+          "status",
+          "timestamp",
+          "processedEvents",
+          "rejectedEvents"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejectedEvents": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "RegionMetric": {
+        "required": [
+          "region",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReplayRequest": {
+        "required": [
+          "sourceTopic",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceTopic": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          }
+        }
+      },
+      "ReplayRequest2": {
+        "required": [
+          "sourceTopic",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceTopic": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ReplayResultDTO": {
+        "required": [
+          "topic",
+          "partition",
+          "offset",
+          "sourceTopic",
+          "requestedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "partition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sourceTopic": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "ReportingEnvelopeRequest": {
+        "required": [
+          "eventId",
+          "eventType",
+          "tenantId",
+          "timestamp",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportingEvent": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportingEventEnvelope": {
+        "required": [
+          "eventId",
+          "eventType",
+          "tenantId",
+          "region",
+          "severity",
+          "channel",
+          "riskScore",
+          "status",
+          "timestamp",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportingEventRequest": {
+        "required": [
+          "eventId",
+          "eventType",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "riskScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseBaseDTOOfAcceptedEventDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AcceptedEventDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfAnalyticsReportDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AnalyticsReportDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfDashboardSummaryDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DashboardSummaryDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfProcessingStatusDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProcessingStatusDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfReplayResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReplayResultDTO"
+          }
+        }
+      },
+      "ServiceHealthSnapshot": {
+        "required": [
+          "serviceName",
+          "status",
+          "timestamp",
+          "processedEvents",
+          "rejectedEvents",
+          "cacheHits"
+        ],
+        "type": "object",
+        "properties": {
+          "serviceName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejectedEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cacheHits": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SeverityMetric": {
+        "required": [
+          "severity",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StringSegment": {
+        "type": "object",
+        "properties": {
+          "buffer": {
+            "type": "string",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "length": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasValue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TimeSeriesMetric": {
+        "required": [
+          "period",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Reporting"
+    },
+    {
+      "name": "ReportingV1"
+    }
+  ]
+}

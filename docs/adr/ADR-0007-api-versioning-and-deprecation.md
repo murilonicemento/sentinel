@@ -73,3 +73,4 @@ Uma mudança incompatível em uma rota v1 exige aprovação explícita e registr
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
 - **`DeprecatedRoute` em `libs/` (2026-12-23, ADR-0017).** O atributo e as datas de anúncio e sunset estão uma vez só em `libs/src/Sentinel.Http.AspNetCore` (`Sentinel.Http.DeprecatedRouteAttribute`), usado pelas sete Apis com rotas depreciadas.
+- **Contrato verificado (2026-12-23, ADR-0018).** O documento OpenAPI de cada serviço está versionado em `docs/openapi/<serviço>.v1.json`, e um teste por serviço falha se uma rota fora de `/api/v1` não estiver marcada como depreciada ou se o contrato v1 mudar de forma incompatível sem o arquivo ser atualizado.

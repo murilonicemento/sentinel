@@ -6,6 +6,7 @@ using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Services.Interfaces;
 using static RiskCatalog.Api.Controllers.V1.CatalogV1Responses;
 using Sentinel.Http;
+using RiskCatalog.Api.OpenApi;
 
 namespace RiskCatalog.Api.Controllers.V1;
 
@@ -74,6 +75,7 @@ public class RiskModelV1Controller : ControllerBase
     }
 
     [HttpPost("risk-matrices")]
+    [OpenApiRequestExample<RiskMatrixExample>]
     [Authorize(Policy = RiskCatalogPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<CreatedResourceDTO>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
@@ -102,6 +104,7 @@ public class RiskModelV1Controller : ControllerBase
     }
 
     [HttpPost("regional-risk-parameters")]
+    [OpenApiRequestExample<RegionalRiskParameterExample>]
     [Authorize(Policy = RiskCatalogPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<CreatedResourceDTO>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

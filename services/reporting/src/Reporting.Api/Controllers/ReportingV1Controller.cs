@@ -9,6 +9,7 @@ using Reporting.Application.Models;
 using Reporting.Application.Services;
 using Reporting.Domain.Entities;
 using Sentinel.Http;
+using Reporting.Api.OpenApi;
 
 namespace Reporting.Api.Controllers;
 
@@ -148,6 +149,7 @@ public class ReportingV1Controller : ControllerBase
     }
 
     [HttpPost("events")]
+    [OpenApiRequestExample<ReportingEventExample>]
     [Authorize(Policy = ReportingPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<AcceptedEventDTO>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
