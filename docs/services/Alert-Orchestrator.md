@@ -139,7 +139,9 @@ Cada evento é processado uma vez, com a reserva atômica `alert-orchestrator:id
 | `alert-orchestrator-events` | `AlertWindowOpened`, `AlertTriggered`, `AlertConfirmed`, `AlertEscalated`, `AlertClosed`, `AlertWindowExpired` |
 | `alert-commands` | `TriggerAlertCommand` (disparo e cada escalonamento), com o `TenantId` da janela; consumido pelo channels |
 | `reporting-events` (`Kafka:Topics:Reporting`) | `AlertTriggered` a cada janela disparada (`Severity` `HIGH`, `Channel` `none`, `EventId` `alert-triggered:{janela}`); janela sem tenant não gera evento (ADR-0010) |
-| `tenant-usage-events` (`Kafka:Topics:TenantUsage`) | `TenantUsageEvent` com `AlertsTriggered: 1` a cada janela disparada, `EventId` derivado da janela; escalonamentos não contam de novo. Janela sem tenant em forma de GUID não gera uso (ADR-0009) |
+| `tenant-usage-events` (`Kafka:Topics:TenantUsage`) | `TenantUsageEvent` com `AlertsTriggered: 1` a cada janela disparada, `EventId` derivado da janela; escalonamentos não contam de novo. Janela sem tenant em forma de GUID não gera uso (ADR-0009). Também `ApiRequests` das requisições à API, somado por tenant a cada minuto (ADR-0016, abaixo) |
+
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/alert-orchestrator` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.
 
 **Persistência.** PostgreSQL `alert_orchestrator` (`alert_windows`, `alert_signals`, `outbox_messages`; migrations EF Core, seção do `2-schema.sql`) e Redis (idempotência e cooldown). Com `Database:UsePostgreSql` / `Cache:UseRedis` desligados, os repositórios ficam em memória.
 

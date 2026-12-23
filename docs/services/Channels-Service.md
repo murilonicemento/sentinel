@@ -36,7 +36,7 @@ As rotas antigas `/api/notifications` e `/api/dlq/reprocess` estão depreciadas 
 | `alert-commands` (`Kafka:AlertCommandsTopic`) | consumido | `TriggerAlertCommand` do alert-orchestrator, transformado em `NotificationEvent` (ADR-0008) |
 | `notification-events-dlq` | publicado | notificação que nenhum canal entregou, com o erro |
 | `channels-dead-letter` | publicado | mensagem que o consumidor não conseguiu processar (ADR-0003) |
-| `tenant-usage-events` (`Kafka:TenantUsageTopic`) | publicado | `TenantUsageEvent` com `ChannelUsage: 1` por canal entregue (ADR-0009) |
+| `tenant-usage-events` (`Kafka:TenantUsageTopic`) | publicado | `TenantUsageEvent` com `ChannelUsage: 1` por canal entregue (ADR-0009) e, a cada minuto, `ApiRequests` das requisições à API (ADR-0016) |
 | `reporting-events` (`Kafka:ReportingTopic`) | publicado | `NotificationSent` por canal entregue e `NotificationFailed` por canal que falhou, com região e score do `Metadata` da notificação (ADR-0010) |
 
 Cada `TriggerAlertCommand` vira uma notificação com `EventId` `alert:{janela}:{nível}`: uma reentrega do mesmo comando não reenvia pelos canais que já entregaram, e cada escalonamento é entregue de novo. A prioridade é `High` no nível 1 e `Critical` a partir do 2. Título e corpo vêm do comando ou de um texto padrão com tipo de risco, região, score e nível; os canais vêm do comando ou, sem eles, da configuração do tenant. Comando sem tenant ou sem janela vai para `channels-dead-letter`.
@@ -132,12 +132,15 @@ Cada provedor tem `Resilience` própria: `TimeoutSeconds` e circuit breaker (`Ci
 - `Redis:Configuration`, `Redis:TenantSettingsCacheTtlSeconds`
 - `ChannelsService:DefaultTenantSettings`, `ChannelsService:Tenants:{tenantId}`, `ChannelsService:Providers:*`
 - `Jwt:*`, `ServiceToken:*` (papel `TenantsBilling.Read`) e `Services:TenantsBillingBaseUrl`
+- `ApiRequestMetering:Topic` (obrigatório) e `ApiRequestMetering:FlushIntervalSeconds`
 
 Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose os sobrescreve.
 
 ## Estado da implementação (verificado em 2026-11-04)
 
 As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1 e as depreciadas, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
+
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/channels` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.
 
 ## Próximos passos
 

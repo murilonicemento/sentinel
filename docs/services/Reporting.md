@@ -240,6 +240,8 @@ As rotas antigas `/api/reporting/*` estão depreciadas até 2027-01-23 (ADR-0007
 
 Desde 2026-11-02 (ADR-0010), o alert-orchestrator publica `AlertTriggered` a cada janela disparada e o channels publica `NotificationSent` ou `NotificationFailed` para cada canal tentado. Os dois usam `EventId` determinístico, e o reporting grava cada `event_id` uma vez. `Channel` aceita `sms`, `email`, `push`, `webhook`, `whatsapp`, `mqtt`, `siren` e, para eventos que não são entrega, `none`; uma notificação com `none` é rejeitada. `RiskUpdated` e os eventos de sensor da seção 6.8 não são publicados.
 
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/reporting` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo. Por isso o reporting também publica em `tenant-usage-events`.
+
 **Persistência.**
 
 - PostgreSQL, banco `reporting`, é a fonte de verdade (ADR-0013). `reporting_events` guarda cada evento uma vez por `event_id` (`ON CONFLICT DO NOTHING`) e atende as leituras; `reporting_event_audits` registra cada processamento de mensagem, com tópico, partição e offset. O schema está escrito à mão e idempotente na seção `reporting` de `platform/init-db/postgres/2-schema.sql`; o serviço não cria tabelas.

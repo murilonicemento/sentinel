@@ -18,6 +18,7 @@ Estado verificado no código em 2026-12-23.
 | Segurança | JWT Bearer, papéis `Audit.*`, validação de `X-Tenant-Id` contra as claims `tenant_id` e rate limiting por identidade (`429` com `Retry-After`). |
 | Erros | RFC 9457 Problem Details com as extensões `code` e `traceId`. |
 | Observabilidade | Serilog (console e Loki), métricas OpenTelemetry em `/metrics`, traces exportados por OTLP ao Tempo (ADR-0004) com propagação de `traceparent` vindo do Kafka, health checks `/health/live`, `/health/ready` e `/health`. Alerta "audit-compliance: mensagens no DLQ" e painéis de dead-letter e falhas de processamento no dashboard de mensageria (ADR-0006). |
+| Medição de requisições | Cada requisição de usuário bem-sucedida a `/api/v1/audit-compliance` conta para o tenant do `X-Tenant-Id` validado e sai em `tenant-usage-events`, somada por tenant a cada minuto (ADR-0016). |
 | Plataforma | Serviço no `docker-compose` (porta 7007), tópicos no `kafka-init`, usuário, papel e índices em `platform/init-db/mongodb`, job no Prometheus e rotas no `api-gateway`. |
 
 ## Não implementado / pendente
@@ -100,6 +101,8 @@ Códigos de erro (`code`): `VALIDATION_ERROR`, `AUTHENTICATION_REQUIRED`, `ACCES
 | `Kafka:MaxProcessingAttempts` | não | 3 | Aceita de 1 a 3. |
 | `Kafka:InitialRetryDelayMilliseconds` | não | 500 | |
 | `Kafka:StorageUnavailablePauseSeconds` | não | 30 | |
+| `ApiRequestMetering:Topic` | sim | `tenant-usage-events` | Requisições de API por tenant (ADR-0016). |
+| `ApiRequestMetering:FlushIntervalSeconds` | não | 60 | Intervalo de publicação da contagem. |
 | `AuditQuery:MaxQueryRangeDays` / `MaxExportRangeDays` | não | 90 / 366 | |
 | `Exports:WorkerEnabled` | não | `true` | |
 | `Exports:MaxRecords` | não | 10000 | |
