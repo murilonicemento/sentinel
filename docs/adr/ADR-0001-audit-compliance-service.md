@@ -123,3 +123,8 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
 - **Versionamento da rota (2026-10-29, ADR-0007).** A decisão 10 e o item 8 das decisões pendentes foram resolvidos pelo ADR-0007, que adotou `/api/v1/<serviço>` para todos os serviços. A rota base do audit-compliance continua `/api/v1/audit-compliance`. `docs/constitution.md` §7.1 ainda cita `/api/<nome-servico>` e precisa ser atualizada pelo responsável pela arquitetura.
 - **Aprovação (2026-12-23).** O ADR foi aceito e o responsável definido, o que resolve o item 1 das decisões pendentes. Os demais itens continuam em aberto.
 - **Outbox no tenants-billing (2026-12-23, ADR-0014).** Com PostgreSQL, `TenantCreated` e `TenantUpdated` passam pelo outbox transacional do tenants-billing: a mudança e a linha de `outbox_messages` são gravadas juntas, e não há mais perda possível entre gravar e publicar.
+- **Mais produtores e escopo de plataforma (2026-12-23, ADR-0019).** O catálogo ganhou `PlanCreated`,
+  `RiskCatalogChanged`, `RiskCatalogPublished`, `RiskModelUpdated`, `DataSourceRegistered`, `AlertConfirmed` e
+  `DeadLetterReprocessed`, publicados por outros sete serviços. Os registros sem tenant passaram a ser consultáveis e
+  exportáveis com `X-Tenant-Id: platform`, só pelo papel `Audit.Admin` (403 `PLATFORM_ACCESS_DENIED` para os demais); a
+  consulta de um tenant continua sem vê-los.

@@ -106,3 +106,8 @@ compartilhadas como trabalho planejado.
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
 - **OpenAPI (2026-12-23, ADR-0018).** `Sentinel.Http.AspNetCore` ganhou `OpenApiExamples` (exemplos no documento de cada API), e foi criada `libs/src/Sentinel.OpenApi.Testing`, com testes em `libs/tests/Sentinel.Http.Tests`. Uma lib com sufixo `.Testing` só é referenciada por projetos de teste; o hook não distingue esse sufixo.
+- **Auditoria (2026-12-23, ADR-0019).** Foram criadas `Sentinel.Auditing.Abstractions` (envelope v1 de `audit-events`,
+  `IAuditEventPublisher`, `ICurrentActor`), `Sentinel.Auditing` (publicador Kafka e serialização para os outboxes) e
+  `Sentinel.Auditing.AspNetCore` (`HttpCurrentActor`), com testes em `libs/tests/Sentinel.Auditing.Tests`. O envelope é
+  um contrato de plataforma, como o `DeadLetterEnvelope` de `Sentinel.Messaging`; os eventos de cada serviço continuam
+  no serviço.
