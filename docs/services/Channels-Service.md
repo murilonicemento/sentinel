@@ -84,7 +84,7 @@ Cada canal entregue gera um uso com `EventId` derivado do tenant, da notificaç�
 4. Determinar os canais candidatos:
    - se `notification.Channels` estiver preenchido, usa essa lista filtrada pelos canais habilitados;
    - caso contrário, usa os canais habilitados do tenant;
-   - se o tenant tiver `FallbackOrder` e a notificação tiver `fallbackEnabled`, usa a ordem de `FallbackOrder`, e um candidato que não esteja nela fica de fora;
+   - se o tenant tiver `FallbackOrder` e a notificação tiver `fallbackEnabled`, usa a ordem de `FallbackOrder`, e os candidatos que não estão nela vêm depois, por `PriorityOrder` (desde 2026-12-23; antes ficavam de fora, e o MQTT da configuração padrão nunca era usado);
    - caso contrário, ordena por `PriorityOrder`.
 5. Para cada canal, na ordem:
    - pular o canal que já entregou esta notificação (uma reentrega não reenvia um SMS já enviado);
@@ -141,7 +141,3 @@ Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose 
 As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1 e as depreciadas, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
 
 **Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/channels` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.
-
-## Próximos passos
-
-- Revisar se um canal habilitado fora de `FallbackOrder` deve mesmo ficar de fora quando o fallback está ligado.
