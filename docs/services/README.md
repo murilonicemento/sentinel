@@ -18,7 +18,10 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 
 A data é a da última verificação completa da seção contra o código. Depois dessas datas, o código só mudou em duas
 correções que ajustaram a própria seção no mesmo commit: geospatial (GEO-15, 2026-11-27, remoção de código sem uso) e
-reporting (ADR-0013, 2026-11-30, persistência). Situação conferida com `git log` por serviço em 2026-12-23.
+reporting (ADR-0013, 2026-11-30, persistência). Em 2026-12-23 a medição de requisições de API (ADR-0016) mudou
+ingestion, alert-orchestrator, channels, reporting, tenants-billing e audit-compliance, e cada seção ganhou um parágrafo
+sobre ela; isso não refaz a verificação completa das seções de channels e reporting. Situação conferida com `git log`
+por serviço em 2026-12-23.
 
 ## Estrutura recomendada para uma especificação nova
 
