@@ -124,13 +124,19 @@ public class TenantManagementServiceTests
     {
         var repository = new InMemoryPlanRepository();
         var publisher = new FakeTenantEventPublisher();
-        var service = new PlanManagementService(repository, publisher, new InMemoryUnitOfWork());
+        var audit = new RecordingAuditPublisher();
+        var service = new PlanManagementService(repository, publisher, new InMemoryUnitOfWork(), audit,
+            new FixedActor());
 
         var plan = await service.CreatePlanAsync(new CreatePlanCommand("Enterprise", 2000, 500, 150, 30));
 
         Assert.Equal("Enterprise", plan.Name);
         Assert.NotEqual(Guid.Empty, plan.Id);
         Assert.Equal(2, publisher.Events.Count);
+        var created = Assert.Single(audit.Published);
+        Assert.Equal("PlanCreated", created.EventType);
+        Assert.Null(created.TenantId);
+        Assert.Equal(plan.Id.ToString(), created.Resource.Id);
     }
 
     private sealed class FakeTenantEventPublisher : ITenantEventPublisher

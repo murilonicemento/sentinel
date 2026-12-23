@@ -10,6 +10,7 @@ using RiskEvaluation.Application.Interfaces.Messaging;
 using RiskEvaluation.Domain.Entities;
 using RiskEvaluation.Domain.Interfaces;
 using RiskEvaluation.Domain.Repositories;
+using Sentinel.Auditing;
 
 namespace RiskEvaluation.IntegrationTests.Support;
 
@@ -46,10 +47,14 @@ public sealed class RiskEvaluationApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(Mock.Of<IEventPublisher>());
             services.RemoveAll<IRiskUpdatedPublisher>();
             services.AddSingleton(Mock.Of<IRiskUpdatedPublisher>());
+            services.RemoveAll<IAuditEventPublisher>();
+            services.AddSingleton<IAuditEventPublisher>(Audit);
         });
     }
 
     public InMemoryRiskEvaluationRepository Evaluations { get; } = new();
+
+    public RecordingAuditPublisher Audit { get; } = new();
 
     public HttpClient CreateClientWithToken(string? token)
     {
@@ -82,4 +87,15 @@ public sealed class InMemoryRiskEvaluationRepository : IRiskEvaluationRepository
     }
 
     public Task UpdateAsync(RiskEvaluationEntity evaluation) => Task.CompletedTask;
+}
+
+public sealed class RecordingAuditPublisher : IAuditEventPublisher
+{
+    public System.Collections.Concurrent.ConcurrentQueue<AuditEventEnvelope> Published { get; } = new();
+
+    public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default)
+    {
+        Published.Enqueue(auditEvent);
+        return Task.CompletedTask;
+    }
 }

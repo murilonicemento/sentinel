@@ -6,6 +6,7 @@ using TenantsBilling.Domain.Enums;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Domain.Repositories;
 using TenantsBilling.Domain.Services;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.Application.Services;
 
@@ -62,7 +63,7 @@ public sealed class TenantManagementService
             await _tenantRepository.AddAsync(tenant, ct);
             await _eventPublisher.PublishAsync("TenantCreated",
                 new { tenant.Id, tenant.Name, tenant.PlanId, tenant.Region, tenant.TimeZone }, ct);
-            await _auditPublisher.PublishAsync(AuditEventEnvelope.TenantCreated(tenant, _currentActor.Get()), ct);
+            await _auditPublisher.PublishAsync(TenantAuditEvents.TenantCreated(tenant, _currentActor.Get()), ct);
             return tenant;
         }, cancellationToken);
     }
@@ -211,7 +212,7 @@ public sealed class TenantManagementService
 
             await _eventPublisher.PublishAsync(eventType, new { tenant.Id, tenant.Name, tenant.Status }, ct);
             await _auditPublisher.PublishAsync(
-                AuditEventEnvelope.TenantStatusChanged(tenant, current, _currentActor.Get()), ct);
+                TenantAuditEvents.TenantStatusChanged(tenant, current, _currentActor.Get()), ct);
             return tenant;
         }, cancellationToken);
     }

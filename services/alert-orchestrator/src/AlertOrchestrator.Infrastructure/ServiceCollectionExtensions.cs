@@ -24,6 +24,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using Sentinel.Messaging.Reliability;
+using Sentinel.Auditing;
 using Sentinel.Security;
 
 namespace AlertOrchestrator.Infrastructure;
@@ -110,6 +111,8 @@ public static class ServiceCollectionExtensions
                 new OutboxTenantUsagePublisher(sp.GetRequiredService<OutboxWriter>(), options.TenantUsageTopic));
             services.AddScoped<IReportingEventPublisher>(sp =>
                 new OutboxReportingEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.ReportingTopic));
+            services.AddScoped<IAuditEventPublisher>(sp =>
+                new OutboxAuditEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.AuditTopic));
 
             services.AddSingleton<IOutboxTransport>(_ => new KafkaOutboxTransport(options.KafkaBootstrapServers));
             services.AddHostedService(sp => new OutboxRelayHostedService(
@@ -138,6 +141,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IReportingEventPublisher>(sp => new KafkaReportingEventPublisher(
                 options.KafkaBootstrapServers, options.ReportingTopic,
                 sp.GetRequiredService<ILogger<KafkaReportingEventPublisher>>()));
+            services.AddSingleton<IAuditEventPublisher>(_ =>
+                new KafkaAuditEventPublisher(options.KafkaBootstrapServers, options.AuditTopic));
         }
 
         services.AddScoped<TriggeredAlertReporter>();

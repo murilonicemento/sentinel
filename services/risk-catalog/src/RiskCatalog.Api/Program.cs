@@ -8,8 +8,10 @@ using RiskCatalog.Api.Filters;
 using RiskCatalog.Api.Middlewares;
 using RiskCatalog.Api.Security;
 using RiskCatalog.Application;
+using RiskCatalog.Application.Auditing;
 using RiskCatalog.Infrastructure;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
 using Sentinel.Observability;
 using Sentinel.Http;
 
@@ -105,6 +107,12 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRiskCatalogAuthentication(builder.Configuration);
+
+// The actor of audited actions is the validated token's subject; a token from another issuer is a service's
+// (ADR-0002, ADR-0019).
+var userIssuer = builder.Configuration["Jwt:Issuer"];
+builder.Services.AddHttpCurrentActor(CatalogAuditor.Source,
+    (_, user) => user.FindFirst(SentinelClaims.Issuer)?.Value is { } issuer && issuer != userIssuer);
 
 var app = builder.Build();
 

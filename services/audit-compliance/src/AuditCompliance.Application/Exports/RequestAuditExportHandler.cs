@@ -13,7 +13,8 @@ namespace AuditCompliance.Application.Exports;
 
 public sealed record RequestAuditExportCommand
 {
-    public Guid TenantId { get; init; }
+    /// <summary>The tenant, or <c>null</c> for the platform scope.</summary>
+    public Guid? TenantId { get; init; }
     public required string RequestedBy { get; init; }
     public string? Format { get; init; }
     public required AuditFilterInput Filter { get; init; }

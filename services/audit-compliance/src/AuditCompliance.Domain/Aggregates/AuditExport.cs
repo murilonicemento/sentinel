@@ -19,7 +19,7 @@ public sealed class AuditExport
     }
 
     public Guid Id { get; private init; }
-    public Guid TenantId => Filter.TenantId;
+    public Guid? TenantId => Filter.TenantId;
     public AuditRecordFilter Filter { get; }
     public ExportFormatEnum Format { get; private init; }
     public string RequestedBy { get; }

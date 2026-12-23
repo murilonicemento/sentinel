@@ -8,6 +8,8 @@ using ChannelsService.Infrastructure;
 using ChannelsService.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
+using ChannelsService.Application.Services;
+using Sentinel.Auditing;
 using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Http;
@@ -89,6 +91,10 @@ if (!string.IsNullOrWhiteSpace(redisConnection))
 
 // Kafka feeds the consumer, not the HTTP API, so it is reported on /health but does not gate readiness.
 healthChecks.AddCheck<KafkaHealthCheck>("kafka", tags: ["kafka", "messaging"]);
+
+// The actor of audited actions is the validated token's subject (ADR-0019).
+builder.Services.AddHttpCurrentActor(DeadLetterReprocessor.AuditSource,
+    (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
 
 // API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
 builder.Services.AddHttpContextAccessor();

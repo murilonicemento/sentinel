@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Sentinel.Auditing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -74,7 +75,10 @@ public static class InfrastructureServiceCollectionExtension
 
                 return new ProducerBuilder<Null, string>(config).Build();
             })
-            .AddScoped<IPublisher, KafkaPublisher>();
+            .AddScoped<IPublisher, KafkaPublisher>()
+            // audit-events, published after each change of the catalog (ADR-0019).
+            .AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(kafkaConnectionString,
+                configuration["Kafka:AuditTopic"] ?? "audit-events"));
     }
 
     private static IServiceCollection AddRepositories(this IServiceCollection services) =>

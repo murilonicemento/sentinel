@@ -23,7 +23,7 @@ public sealed record AuditFilterInput
 
 public static class AuditFilterValidator
 {
-    public static Result<AuditRecordFilter> Validate(Guid tenantId, AuditFilterInput input, int maxRangeDays,
+    public static Result<AuditRecordFilter> Validate(Guid? tenantId, AuditFilterInput input, int maxRangeDays,
         IDictionary<string, string[]>? fieldErrors = null)
     {
         var errors = fieldErrors ?? new Dictionary<string, string[]>();

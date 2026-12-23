@@ -3,13 +3,14 @@ using TenantsBilling.Api.Contracts;
 using Scalar.AspNetCore;
 using TenantsBilling.Api.Endpoints;
 using TenantsBilling.Api.Security;
-using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Infrastructure;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
 using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Http;
+using Sentinel.Auditing;
+using TenantsBilling.Application.Auditing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,7 +48,8 @@ builder.Services.AddTenantsBillingInfrastructure(
     });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentActor, HttpCurrentActor>();
+builder.Services.AddHttpCurrentActor(TenantAuditEvents.Source,
+    (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
 
 builder.Services.AddScoped<TenantManagementService>();
 builder.Services.AddScoped<PlanManagementService>();

@@ -3,6 +3,7 @@ using ChannelsService.Api.Contracts;
 using ChannelsService.Api.Security;
 using ChannelsService.Application.DTOs;
 using ChannelsService.Application.Interfaces;
+using ChannelsService.Application.Services;
 using ChannelsService.Domain.Enums;
 using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
@@ -56,18 +57,18 @@ public class ChannelsV1Controller : ControllerBase
 
     private readonly INotificationDispatchService _dispatchService;
     private readonly IDeliveryAttemptQueryService _attemptQueryService;
-    private readonly INotificationPublisher _notificationPublisher;
+    private readonly DeadLetterReprocessor _reprocessor;
     private readonly TenantAccessEvaluator _tenantAccess;
 
     public ChannelsV1Controller(
         INotificationDispatchService dispatchService,
         IDeliveryAttemptQueryService attemptQueryService,
-        INotificationPublisher notificationPublisher,
+        DeadLetterReprocessor reprocessor,
         TenantAccessEvaluator tenantAccess)
     {
         _dispatchService = dispatchService;
         _attemptQueryService = attemptQueryService;
-        _notificationPublisher = notificationPublisher;
+        _reprocessor = reprocessor;
         _tenantAccess = tenantAccess;
     }
 
@@ -127,7 +128,7 @@ public class ChannelsV1Controller : ControllerBase
     {
         if (!_tenantAccess.CanAccessTenant(User, request.TenantId)) return TenantAccessDenied();
 
-        await _notificationPublisher.PublishAsync(request.ToEvent(), cancellationToken);
+        await _reprocessor.ReprocessAsync(request.ToEvent(), cancellationToken);
         return Accepted(Envelope(StatusCodes.Status202Accepted, new ReprocessResultDTO(request.EventId)));
     }
 

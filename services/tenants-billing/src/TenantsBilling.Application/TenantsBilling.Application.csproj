@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TenantsBilling.Domain\TenantsBilling.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.Abstractions\Sentinel.Auditing.Abstractions.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -55,4 +55,21 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task UpdateModel_AsAdmin_IsAuditedAsAPlatformRecordOfTheCaller()
+    {
+        var version = $"audit-{Guid.NewGuid():N}";
+
+        var response = await _factory.CreateClientWithToken(TestTokens.User(["RiskEvaluation.Admin"]))
+            .PutAsJsonAsync("/api/v1/risk-evaluation/model",
+                new { version, parameters = new Dictionary<string, double> { ["weight"] = 0.5 }, formula = "a*b" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var audit = Assert.Single(_factory.Audit.Published, item => item.Resource.Id == version);
+        Assert.Equal("RiskModelUpdated", audit.EventType);
+        Assert.Equal("risk-model.update", audit.Action);
+        Assert.Null(audit.TenantId);
+        Assert.Equal("User", audit.Actor.Type);
+    }
 }

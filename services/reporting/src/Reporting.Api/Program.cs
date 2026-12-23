@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Reporting.Api.Contracts;
 using Reporting.Api.Security;
 using Reporting.Application;
+using Reporting.Application.Services;
 using Reporting.Infrastructure;
 using Reporting.Infrastructure.HealthChecks;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
 using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Http;
@@ -32,6 +34,10 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddReportingAuthentication(builder.Configuration);
+
+// The actor of audited actions is the validated token's subject (ADR-0019).
+builder.Services.AddHttpCurrentActor(ReportingReplayService.AuditSource,
+    (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
 builder.Services.AddHealthChecks().AddReportingReadinessChecks(ObservabilityExtensions.ReadinessTag);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);

@@ -3,11 +3,13 @@ using System.Text.Json.Serialization;
 using AlertOrchestrator.Api.Contracts;
 using AlertOrchestrator.Api.Middlewares;
 using AlertOrchestrator.Api.Security;
+using AlertOrchestrator.Application.Auditing;
 using AlertOrchestrator.Application.Events;
 using AlertOrchestrator.Infrastructure;
 using AlertOrchestrator.Infrastructure.Options;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
 using Sentinel.Metering;
 using Sentinel.Security;
 using Sentinel.Observability;
@@ -88,6 +90,7 @@ var infrastructureOptions = new AlertOrchestratorInfrastructureOptions
     DeadLetterTopic = kafkaTopicsConfig.GetValue("DeadLetter", "alert-orchestrator-dead-letter"),
     TenantUsageTopic = kafkaTopicsConfig.GetValue("TenantUsage", "tenant-usage-events"),
     ReportingTopic = kafkaTopicsConfig.GetValue("Reporting", "reporting-events"),
+    AuditTopic = kafkaTopicsConfig.GetValue("Audit", "audit-events"),
     UsePostgreSql = databaseConfig.GetValue("UsePostgreSql", false),
     PostgreSqlConnectionString = databaseConfig.GetValue("PostgreSqlConnectionString", string.Empty),
     UseRedis = cacheConfig.GetValue("UseRedis", false),
@@ -111,6 +114,10 @@ if (infrastructureOptions.UsePostgreSql)
 if (infrastructureOptions.UseRedis)
     readiness.AddRedis(infrastructureOptions.RedisConnectionString, name: "redis",
         tags: [ObservabilityExtensions.ReadinessTag], timeout: TimeSpan.FromSeconds(3));
+
+// The actor of audited actions is the validated token's subject (ADR-0019).
+builder.Services.AddHttpCurrentActor(AlertAuditEvents.Source,
+    (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
 
 // API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
 builder.Services.AddHttpContextAccessor();

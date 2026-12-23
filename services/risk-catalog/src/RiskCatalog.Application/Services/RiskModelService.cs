@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using RiskCatalog.Application.Auditing;
+using Sentinel.Auditing;
 using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Errors;
 using RiskCatalog.Application.Events;
@@ -22,6 +24,7 @@ public class RiskModelService : IRiskModelService
     private readonly IPublisher _publisher;
     private readonly IGeospatialValidationService _geospatialValidationService;
     private readonly ILogger<RiskModelService> _logger;
+    private readonly CatalogAuditor _auditor;
     private const string RiskMatrixCachePrefix = "risk-matrix";
     private const string IDFCurveCachePrefix = "idf-curve";
     private const string RegionalParameterCachePrefix = "regional-parameter";
@@ -35,8 +38,10 @@ public class RiskModelService : IRiskModelService
         ICacheService cacheService,
         IPublisher publisher,
         IGeospatialValidationService geospatialValidationService,
-        ILogger<RiskModelService> logger)
+        ILogger<RiskModelService> logger,
+        CatalogAuditor auditor)
     {
+        _auditor = auditor;
         _eventTypeRepository = eventTypeRepository;
         _riskMatrixRepository = riskMatrixRepository;
         _IDFCurveRepository = idfCurveRepository;
@@ -276,6 +281,17 @@ public class RiskModelService : IRiskModelService
         {
             var cachePattern = $"{RiskMatrixCachePrefix}:{riskMatrixDto.EventTypeCode}:{riskMatrixDto.SeverityLevel}:*";
             await _cacheService.RemoveByPatternAsync(cachePattern, cancellationToken);
+            await _auditor.ChangedAsync("risk-matrix.create", "RiskMatrix",
+                CatalogAuditor.ResourceId(riskMatrix.Id,
+                    $"{riskMatrixDto.EventTypeCode}:{riskMatrixDto.SeverityLevel}:v{riskMatrix.Version}"),
+                null,
+                new
+                {
+                    riskMatrixDto.EventTypeCode,
+                    SeverityLevel = riskMatrix.SeverityLevel.ToString(),
+                    RiskLevel = riskMatrix.RiskLevel.ToString(),
+                    riskMatrix.Version
+                }, cancellationToken);
 
             _logger.LogInformation(
                 "Risk matrix created successfully. EventTypeCode: {eventTypeCode}, SeverityLevel: {severityLevel}, RiskLevel: {riskLevel}, Version: {version}",
@@ -353,6 +369,18 @@ public class RiskModelService : IRiskModelService
         {
             var cachePattern = $"{IDFCurveCachePrefix}:{idfCurvesDto.EventTypeCode}:*";
             await _cacheService.RemoveByPatternAsync(cachePattern, cancellationToken);
+            await _auditor.ChangedAsync("idf-curve.create", "IdfCurve",
+                CatalogAuditor.ResourceId(idfCurve.Id,
+                    $"{idfCurvesDto.EventTypeCode}:{idfCurve.DurationMinutes}:{idfCurve.ReturnPeriodYears}:v{idfCurve.Version}"),
+                null,
+                new
+                {
+                    idfCurvesDto.EventTypeCode,
+                    idfCurve.DurationMinutes,
+                    idfCurve.Intensity,
+                    idfCurve.ReturnPeriodYears,
+                    idfCurve.Version
+                }, cancellationToken);
 
             _logger.LogInformation(
                 "IDF curve created successfully. EventTypeCode: {eventTypeCode}, DurationMinutes: {durationMinutes}, ReturnPeriodYears: {returnPeriodYears}, Version: {version}",
@@ -458,6 +486,18 @@ public class RiskModelService : IRiskModelService
             var regionalParameterCreated = regionalParameter;
             var cacheKey = $"{RegionalParameterCachePrefix}:{regionalParameterCreated.Id}";
             await _cacheService.RemoveAsync(cacheKey, cancellationToken);
+            await _auditor.ChangedAsync("regional-parameter.create", "RegionalParameter", regionalParameter.Id.ToString(),
+                null,
+                new
+                {
+                    regionalParameter.RegionCode,
+                    regionalParameter.AdjustmentFactor,
+                    regionalParameter.Description,
+                    regionalParameter.CenterLatitude,
+                    regionalParameter.CenterLongitude,
+                    regionalParameter.CoverageRadiusKm,
+                    HasRegionBounds = regionalParameter.RegionBoundsJson is not null
+                }, cancellationToken);
 
             _logger.LogInformation(
                 "Regional risk parameters created successfully. RegionId: {regionId}, AdjustmentFactor: {adjustmentFactor}",
@@ -514,6 +554,8 @@ public class RiskModelService : IRiskModelService
         });
 
         await _publisher.PublishAsync(RiskCatalogPublishedTopic, eventPayload, cancellationToken);
+        await _auditor.PublishedAsync(publishedEvent.Version, publishedEvent.Notes, tenantId,
+            AuditEventEnvelope.Utc(publishedEvent.PublishedAt), cancellationToken);
 
         await _cacheService.RemoveByPatternAsync($"{RiskMatrixCachePrefix}:*", cancellationToken);
         await _cacheService.RemoveByPatternAsync($"{IDFCurveCachePrefix}:*", cancellationToken);

@@ -9,7 +9,7 @@ using AuditCompliance.Domain.ValueObjects;
 
 namespace AuditCompliance.Application.Exports;
 
-public sealed record DownloadAuditExportQuery(Guid TenantId, Guid ExportId, string RequestedBy, string? CorrelationId);
+public sealed record DownloadAuditExportQuery(Guid? TenantId, Guid ExportId, string RequestedBy, string? CorrelationId);
 
 public sealed class DownloadAuditExportHandler
 {

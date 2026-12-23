@@ -4,7 +4,7 @@ using AuditCompliance.Domain.Repositories;
 
 namespace AuditCompliance.Application.Exports;
 
-public sealed record GetAuditExportQuery(Guid TenantId, Guid ExportId);
+public sealed record GetAuditExportQuery(Guid? TenantId, Guid ExportId);
 
 public sealed class GetAuditExportHandler
 {

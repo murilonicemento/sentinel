@@ -9,6 +9,7 @@ using AlertOrchestrator.Domain.Interfaces.Repositories;
 using AlertOrchestrator.Domain.ValueObjects;
 using AlertOrchestrator.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
+using Sentinel.Auditing;
 
 namespace AlertOrchestrator.IntegrationTests;
 
@@ -191,6 +192,10 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
         Assert.Equal(window.Id, body.GetProperty("data").GetProperty("id").GetGuid());
         Assert.Equal("Triggered", body.GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.String, body.GetProperty("data").GetProperty("confirmedAt").ValueKind);
+        var audit = Assert.Single(_factory.Audit.Published, e => e.Resource.Id == window.Id.ToString());
+        Assert.Equal("AlertConfirmed", audit.EventType);
+        Assert.Equal("alert.confirm", audit.Action);
+        Assert.Equal(AuditActor.UserType, audit.Actor.Type);
     }
 
     [Fact]

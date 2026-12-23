@@ -1,6 +1,6 @@
 using System.Text.Json;
-using TenantsBilling.Application.Auditing;
 using TenantsBilling.Domain.Events;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.Infrastructure.Messaging.Outbox;
 
@@ -20,7 +20,7 @@ public sealed class OutboxAuditEventPublisher(OutboxWriter outbox, string topic)
 {
     public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default)
     {
-        outbox.Stage(topic, auditEvent.TenantId, JsonSerializer.Serialize(auditEvent));
+        outbox.Stage(topic, auditEvent.TenantId, AuditEventSerializer.Serialize(auditEvent));
         return Task.CompletedTask;
     }
 }

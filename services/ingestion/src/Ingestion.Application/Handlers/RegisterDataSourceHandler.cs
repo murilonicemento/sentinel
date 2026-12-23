@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Ingestion.Application.Auditing;
 using Ingestion.Application.Commands;
 using Ingestion.Application.Errors;
 using Ingestion.Application.Interfaces.Repositories;
@@ -6,7 +8,9 @@ using Ingestion.Domain.AggregateRoots;
 using Ingestion.Domain.Aggregates;
 using Ingestion.Domain.Interfaces.Repositories;
 using Ingestion.Domain.ValueObjects;
+using Ingestion.Domain.Outbox;
 using MediatR;
+using Sentinel.Auditing;
 
 namespace Ingestion.Application.Handlers;
 
@@ -17,11 +21,18 @@ public class RegisterDataSourceHandler : IRequestHandler<RegisterDataSourceComma
     private readonly IEventTypePermissionRepository _eventTypePermissionRepository;
     private readonly ITenantBillingGateway _tenantBillingGateway;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IOutboxRepository _outboxRepository;
+    private readonly ICurrentActor _currentActor;
+    private readonly TimeProvider _timeProvider;
 
     public RegisterDataSourceHandler(ITenantRepository tenantRepository, IDataSourceRepository dataSourceRepository,
         IEventTypePermissionRepository eventTypePermissionRepository, ITenantBillingGateway tenantBillingGateway,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IOutboxRepository outboxRepository, ICurrentActor currentActor,
+        TimeProvider? timeProvider = null)
     {
+        _outboxRepository = outboxRepository;
+        _currentActor = currentActor;
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _tenantRepository = tenantRepository;
         _dataSourceRepository = dataSourceRepository;
         _eventTypePermissionRepository = eventTypePermissionRepository;
@@ -69,15 +80,24 @@ public class RegisterDataSourceHandler : IRequestHandler<RegisterDataSourceComma
                 EventType = eventTypePermission.EventType
             }).ToList();
 
-        // The data source and its event permissions are written together, never one without the other.
+        var audit = IngestionAuditEvents.DataSourceRegistered(dataSource, eventPermissions, _timeProvider.GetUtcNow(),
+            _currentActor.Get());
+
+        // The data source, its event permissions and its audit event are written together, never one without the
+        // others (transactional outbox, ADR-0014, ADR-0019).
         (Guid dataSourceId, Guid tenantId) registered = default;
         await _unitOfWork.ExecuteAsync(async _ =>
         {
             registered = await _dataSourceRepository.RegisterAsync(dataSource);
             if (!await _eventTypePermissionRepository.RegisterManyAsync(eventPermissions))
                 throw new Exception("Unexpected exception occurred.");
+            await _outboxRepository.RegisterAsync(new OutboxMessage(Guid.NewGuid(), dataSourceId,
+                IngestionAuditEvents.Topic, SerializeAudit(audit)));
         }, cancellationToken);
 
         return registered;
     }
+
+    // Same JSON as the Kafka publisher of Sentinel.Auditing (default options, PascalCase).
+    private static string SerializeAudit(AuditEventEnvelope audit) => JsonSerializer.Serialize(audit);
 }

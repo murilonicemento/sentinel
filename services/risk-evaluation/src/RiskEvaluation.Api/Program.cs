@@ -1,5 +1,6 @@
 using System.Net;
 using RiskEvaluation.Application;
+using RiskEvaluation.Application.Handlers;
 using RiskEvaluation.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -12,6 +13,7 @@ using RiskEvaluation.Api.Security;
 using RiskEvaluation.Infrastructure.HealthChecks;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
 using Sentinel.Observability;
 using Sentinel.Http;
 
@@ -31,6 +33,12 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRiskEvaluationAuthentication(builder.Configuration);
+
+// The actor of audited actions is the validated token's subject; a token from another issuer is a service's
+// (ADR-0002, ADR-0019).
+var userIssuer = builder.Configuration["Jwt:Issuer"];
+builder.Services.AddHttpCurrentActor(UpdateRiskModelCommandHandler.AuditSource,
+    (_, user) => user.FindFirst(SentinelClaims.Issuer)?.Value is { } issuer && issuer != userIssuer);
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>

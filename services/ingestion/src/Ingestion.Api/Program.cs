@@ -4,6 +4,7 @@ using Ingestion.Api.Filters;
 using Ingestion.Api.Middlewares;
 using Ingestion.Api.Security;
 using Ingestion.Application;
+using Ingestion.Application.Auditing;
 using Ingestion.Infrastructure.Read;
 using Ingestion.Infrastructure.Read.HealthChecks;
 using Ingestion.Infrastructure.Write;
@@ -18,6 +19,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
 using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Http;
@@ -132,6 +134,10 @@ public class Program
         });
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
         builder.Services.AddIngestionAuthentication(builder.Configuration);
+
+        // The actor of audited actions is the validated token's subject (ADR-0019).
+        builder.Services.AddHttpCurrentActor(IngestionAuditEvents.Source,
+            (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
 
         // API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
         builder.Services.AddHttpContextAccessor();

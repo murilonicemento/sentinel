@@ -12,4 +12,8 @@
     <ProjectReference Include="..\RiskEvaluation.Domain\RiskEvaluation.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.Abstractions\Sentinel.Auditing.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>

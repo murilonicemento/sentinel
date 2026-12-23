@@ -22,6 +22,7 @@ public class RiskModelServiceTests
     private readonly Mock<IGeospatialValidationService> _geospatialValidationServiceMock;
     private readonly Mock<ILogger<RiskModelService>> _loggerMock;
     private readonly RiskModelService _riskModelService;
+    private readonly RecordingAuditPublisher _audit = new();
 
     public RiskModelServiceTests()
     {
@@ -42,7 +43,8 @@ public class RiskModelServiceTests
             _cacheServiceMock.Object,
             _publisherMock.Object,
             _geospatialValidationServiceMock.Object,
-            _loggerMock.Object);
+            _loggerMock.Object,
+            TestAuditing.Auditor(_audit));
     }
 
     #region GetRiskMatrixForEventTypeAsync Tests
@@ -577,6 +579,7 @@ public class RiskModelServiceTests
         var result = await _riskModelService.CreateRiskMatrixAsync(riskMatrixDto);
 
         result.Should().BeFalse();
+        _audit.Published.Should().BeEmpty();
     }
 
     #endregion
@@ -854,6 +857,11 @@ public class RiskModelServiceTests
         var result = await _riskModelService.PublishCatalogVersionAsync(catalogPublishDto, tenantId);
 
         result.Should().BeTrue();
+        var audit = _audit.Published.Should().ContainSingle().Subject;
+        audit.EventType.Should().Be("RiskCatalogPublished");
+        audit.Action.Should().Be("catalog.publish");
+        audit.TenantId.Should().BeNull();
+        audit.Resource.Should().Be(new Sentinel.Auditing.AuditResource("CatalogVersion", "1"));
 
         _publisherMock.Verify(
             x => x.PublishAsync(

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Sentinel.Auditing;
 
 namespace ChannelsService.UnitTests;
 
@@ -70,7 +71,9 @@ public sealed class TenantAuthorizationTests
     public async Task ReprocessDeadLetter_ForTenantNotInClaims_ReturnsForbidAndDoesNotPublish()
     {
         var publisher = new RecordingNotificationPublisher();
-        var controller = new DeadLetterController(publisher, TenantAccess)
+        var audit = new RecordingAuditPublisher();
+        var controller = new DeadLetterController(
+            new DeadLetterReprocessor(publisher, audit, new FixedActor()), TenantAccess)
         {
             ControllerContext = ContextFor(UserIssuer, "tenant-a")
         };
@@ -80,6 +83,7 @@ public sealed class TenantAuthorizationTests
 
         Assert.IsType<ForbidResult>(result);
         Assert.Empty(publisher.Published);
+        Assert.Empty(audit.Published);
     }
 
     [Fact]
@@ -118,6 +122,22 @@ public sealed class TenantAuthorizationTests
         public Task<PagedResultDTO<DeliveryAttemptDTO>> GetPageByEventAsync(string eventId, TenantAccessScope scope,
             int page, int pageSize, CancellationToken cancellationToken) =>
             Task.FromResult(new PagedResultDTO<DeliveryAttemptDTO> { Items = [], Page = page, PageSize = pageSize });
+    }
+
+    private sealed class RecordingAuditPublisher : IAuditEventPublisher
+    {
+        public List<AuditEventEnvelope> Published { get; } = [];
+
+        public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default)
+        {
+            Published.Add(auditEvent);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FixedActor : ICurrentActor
+    {
+        public AuditActor Get() => new(AuditActor.UserType, "operator-1");
     }
 
     private sealed class RecordingNotificationPublisher : INotificationPublisher

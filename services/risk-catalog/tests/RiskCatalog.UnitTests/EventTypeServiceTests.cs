@@ -17,6 +17,7 @@ public class EventTypeServiceTests
     private readonly Mock<ICacheService> _cacheServiceMock;
     private readonly Mock<ILogger<EventTypeService>> _loggerMock;
     private readonly EventTypeService _eventTypeService;
+    private readonly RecordingAuditPublisher _audit = new();
 
     public EventTypeServiceTests()
     {
@@ -29,7 +30,8 @@ public class EventTypeServiceTests
             _eventTypeRepositoryMock.Object,
             _severityRepositoryMock.Object,
             _cacheServiceMock.Object,
-            _loggerMock.Object);
+            _loggerMock.Object,
+            TestAuditing.Auditor(_audit));
     }
 
     #region GetEventTypesAsync Tests
@@ -410,6 +412,13 @@ public class EventTypeServiceTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Exactly(2));
+
+        var audit = _audit.Published.Should().ContainSingle().Subject;
+        audit.EventType.Should().Be("RiskCatalogChanged");
+        audit.Action.Should().Be("event-type.create");
+        audit.TenantId.Should().BeNull();
+        audit.Actor.Id.Should().Be("catalog-admin");
+        audit.Resource.Type.Should().Be("EventType");
     }
 
     [Fact]
@@ -474,6 +483,7 @@ public class EventTypeServiceTests
         var result = await _eventTypeService.CreateEventTypeAsync(createEventTypeDto);
 
         result.Should().BeFalse();
+        _audit.Published.Should().BeEmpty();
     }
 
     #endregion
@@ -591,6 +601,9 @@ public class EventTypeServiceTests
         var result = await _eventTypeService.UpdateEventTypeStatusAsync(eventTypeId, isActive);
 
         result.Should().BeTrue();
+        var audit = _audit.Published.Should().ContainSingle().Subject;
+        audit.Action.Should().Be("event-type.status.change");
+        audit.Resource.Id.Should().Be(eventTypeId.ToString());
         _eventTypeRepositoryMock.Verify(
             x => x.UpdateEventTypeStatus(
                 eventTypeId,

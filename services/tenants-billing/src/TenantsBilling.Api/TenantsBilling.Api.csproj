@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Observability.AspNetCore\Sentinel.Observability.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Http.AspNetCore\Sentinel.Http.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.AspNetCore\Sentinel.Auditing.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

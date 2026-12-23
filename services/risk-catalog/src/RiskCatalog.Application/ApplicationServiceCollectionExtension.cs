@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using RiskCatalog.Application.Auditing;
 using RiskCatalog.Application.Services;
 using RiskCatalog.Application.Services.Interfaces;
 
@@ -11,5 +12,6 @@ public static class ApplicationServiceCollectionExtension
             .AddScoped<IRiskModelService, RiskModelService>()
             .AddScoped<IEventTypeService, EventTypeService>()
             .AddScoped<CatalogListingService>()
+            .AddScoped<CatalogAuditor>()
             .AddScoped<IGeospatialValidationService, GeospatialValidationService>();
 }
