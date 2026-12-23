@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Reporting.Application.Interfaces;
 using Reporting.Application.Models;
 using Reporting.Infrastructure.HostedServices;
+using Sentinel.Messaging;
 
 namespace Reporting.Infrastructure.Messaging;
 

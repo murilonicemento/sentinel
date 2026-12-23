@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Reporting.Infrastructure.Messaging;
+using Sentinel.Messaging;
 
 namespace Reporting.Infrastructure.HostedServices;
 

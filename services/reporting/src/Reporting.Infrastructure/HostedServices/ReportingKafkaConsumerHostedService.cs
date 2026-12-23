@@ -10,6 +10,7 @@ using Reporting.Application.Interfaces;
 using Reporting.Domain.Entities;
 using Reporting.Domain.Interfaces;
 using Reporting.Infrastructure.Messaging;
+using Sentinel.Messaging;
 
 namespace Reporting.Infrastructure.HostedServices;
 

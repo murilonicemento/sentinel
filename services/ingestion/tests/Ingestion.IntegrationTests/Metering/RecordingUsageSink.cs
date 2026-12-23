@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Ingestion.Infrastructure.Write.Metering;
+using Sentinel.Metering;
 
 namespace Ingestion.IntegrationTests.Metering;
 

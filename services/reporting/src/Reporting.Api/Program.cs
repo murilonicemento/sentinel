@@ -6,8 +6,7 @@ using Reporting.Application;
 using Reporting.Infrastructure;
 using Reporting.Infrastructure.HealthChecks;
 using Scalar.AspNetCore;
-using Reporting.Api.Metering;
-using Reporting.Infrastructure.Metering;
+using Sentinel.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 

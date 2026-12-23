@@ -54,3 +54,9 @@ o tenant pedido contra as claims `tenant_id` do token (`TenantAccessEvaluator`; 
 - Aditiva. O tenants-billing atual já soma `ApiRequests` do payload. Qualquer ordem de implantação.
 - Cada serviço lê `ApiRequestMetering:Topic` (obrigatório, `tenant-usage-events` no `appsettings.json`) e
   `ApiRequestMetering:FlushIntervalSeconds`.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **`Metering/` em `libs/` (2026-12-23, ADR-0017).** A decisão 5 deixou de valer: `IApiRequestMeter` está em `libs/src/Sentinel.Metering.Abstractions`, o `ApiRequestMeter` e o sink Kafka em `Sentinel.Metering`, e `ApiRequestAttribution` e o middleware em `Sentinel.Metering.AspNetCore`. Os seis serviços os referenciam, e não há mais cópias.

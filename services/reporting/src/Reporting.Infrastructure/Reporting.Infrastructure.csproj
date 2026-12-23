@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Reporting.Application\Reporting.Application.csproj" />
     <ProjectReference Include="..\Reporting.Domain\Reporting.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
   </ItemGroup>
 
   <ItemGroup>

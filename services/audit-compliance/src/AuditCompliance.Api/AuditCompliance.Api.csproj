@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AuditCompliance.Application\AuditCompliance.Application.csproj" />
     <ProjectReference Include="..\AuditCompliance.Infrastructure\AuditCompliance.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

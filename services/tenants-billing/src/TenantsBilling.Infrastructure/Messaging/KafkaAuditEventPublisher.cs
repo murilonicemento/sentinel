@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Confluent.Kafka;
 using TenantsBilling.Application.Auditing;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.Messaging;
 

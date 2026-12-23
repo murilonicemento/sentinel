@@ -10,8 +10,7 @@ using AlertOrchestrator.Infrastructure.Options;
 using AlertOrchestrator.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
-using AlertOrchestrator.Api.Metering;
-using AlertOrchestrator.Infrastructure.Metering;
+using Sentinel.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.Messaging.Reliability;
 

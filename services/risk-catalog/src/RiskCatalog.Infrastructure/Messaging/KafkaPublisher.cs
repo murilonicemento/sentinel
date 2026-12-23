@@ -1,6 +1,7 @@
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
 using RiskCatalog.Application.Interfaces;
+using Sentinel.Messaging;
 
 namespace RiskCatalog.Infrastructure.Messaging;
 

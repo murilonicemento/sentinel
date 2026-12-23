@@ -3,6 +3,7 @@ using AlertOrchestrator.Application.Events;
 using AlertOrchestrator.Application.Interfaces.Messaging;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Publishers;
 

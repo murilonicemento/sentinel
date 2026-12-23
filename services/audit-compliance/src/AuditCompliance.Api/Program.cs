@@ -15,8 +15,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
-using AuditCompliance.Api.Metering;
-using AuditCompliance.Infrastructure.Metering;
+using Sentinel.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 

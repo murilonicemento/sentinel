@@ -88,7 +88,7 @@ Producers and consumers were verified in the code. A topic with no producer or n
 
 ### Shared Libraries
 
-No shared libraries exist. Copied code (security, observability, the reliability kit, `TenantBillingGateway`, `DeprecatedRouteAttribute`) must be kept in sync across services.
+The technical libraries in `libs/` (ADR-0017) are shared by `ProjectReference`: `Sentinel.Messaging` (`KafkaTracing`, the `Sentinel.Messaging` activity source) and `Sentinel.Metering` (+ `.Abstractions`, `.AspNetCore`; the `ApiRequestMetering:*` settings and the `TenantUsageEvent` sample). A change to a lib reaches every service that uses it in the same deployment, so treat its configuration keys, activity source and payloads as compatibility-sensitive. Code that is not in `libs/` yet (security, observability, the reliability kit, `TenantBillingGateway`, `DeprecatedRouteAttribute`) is still copied and must be kept in sync across services.
 
 ## Rules
 

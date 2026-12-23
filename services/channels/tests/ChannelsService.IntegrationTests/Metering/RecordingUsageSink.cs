@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using ChannelsService.Infrastructure.Metering;
+using Sentinel.Metering;
 
 namespace ChannelsService.IntegrationTests.Metering;
 

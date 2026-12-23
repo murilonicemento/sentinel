@@ -99,6 +99,9 @@ O CI (`.github/workflows/ci.yml`) roda em pushes e pull requests para `develop` 
 
 ```text
 sentinel/
+├─ libs/                      # bibliotecas técnicas compartilhadas (ADR-0017)
+│  ├─ src/Sentinel.<Área>
+│  └─ tests/Sentinel.<Área>.Tests
 ├─ services/<serviço>/
 │  ├─ src/<Serviço>.{Api,Application,Domain,Infrastructure}
 │  ├─ tests/<Serviço>.{UnitTests,IntegrationTests}
@@ -120,7 +123,7 @@ sentinel/
 └─ Sentinel.sln
 ```
 
-O `ingestion` é a exceção do CQRS completo: tem `Infrastructure.Write` (PostgreSQL, outbox, Kafka, MinIO, Redis) e `Infrastructure.Read` (MongoDB). Os serviços não compartilham código nem bancos de dados.
+O `ingestion` é a exceção do CQRS completo: tem `Infrastructure.Write` (PostgreSQL, outbox, Kafka, MinIO, Redis) e `Infrastructure.Read` (MongoDB). Os serviços não compartilham bancos de dados nem código de domínio; o código técnico comum fica em `libs/` (ADR-0017).
 
 ## Documentação
 
@@ -140,7 +143,7 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 | Situação | Itens |
 |---|---|
 | Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); medição de requisições de API por tenant (ADR-0016); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
-| Planejado | Deploy em Kubernetes (Helm, autoescala); bibliotecas compartilhadas (hoje cada serviço tem sua cópia do código comum); provedor de identidade; remoção dos tópicos depreciados após 2027-01-31 (ADR-0012) |
+| Planejado | Deploy em Kubernetes (Helm, autoescala); migração do restante do código comum para `libs/` (ADR-0017; `Metering` e `KafkaTracing` já migrados); provedor de identidade; remoção dos tópicos depreciados após 2027-01-31 (ADR-0012) |
 
 ## Licença
 

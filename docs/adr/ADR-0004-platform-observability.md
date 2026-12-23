@@ -118,3 +118,9 @@ Alternativas consideradas:
 - ~~Ligar o trace da requisição ao do outbox do ingestion (X-19)~~ resolvido em 2026-10-28: coluna aditiva `outbox.trace_parent`; o relay publica como filho do trace da requisição.
 - Alertas e dashboards por serviço, com limiares derivados de baseline (X-21).
 - Amostragem, retenção e armazenamento de traces e logs fora do ambiente local.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **`KafkaTracing` em `libs/` (2026-12-23, ADR-0017).** As nove cópias de `Messaging/KafkaTracing` deram lugar a `libs/src/Sentinel.Messaging`, com o mesmo `ActivitySource` (`Sentinel.Messaging`). `ObservabilityExtensions` continua com uma cópia por Api.

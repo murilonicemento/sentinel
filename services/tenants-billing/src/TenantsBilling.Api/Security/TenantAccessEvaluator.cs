@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using TenantsBilling.Api.Metering;
+using Sentinel.Metering;
 
 namespace TenantsBilling.Api.Security;
 

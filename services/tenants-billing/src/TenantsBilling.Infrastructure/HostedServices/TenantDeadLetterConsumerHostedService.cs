@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.HostedServices;
 

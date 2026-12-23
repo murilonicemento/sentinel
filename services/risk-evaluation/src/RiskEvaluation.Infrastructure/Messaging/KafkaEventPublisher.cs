@@ -3,6 +3,7 @@ using Confluent.Kafka;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using RiskEvaluation.Application.Interfaces.Messaging;
+using Sentinel.Messaging;
 
 namespace RiskEvaluation.Infrastructure.Messaging;
 

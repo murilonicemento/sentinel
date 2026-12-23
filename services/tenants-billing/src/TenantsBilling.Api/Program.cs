@@ -8,8 +8,7 @@ using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Infrastructure;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
-using TenantsBilling.Api.Metering;
-using TenantsBilling.Infrastructure.Metering;
+using Sentinel.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 

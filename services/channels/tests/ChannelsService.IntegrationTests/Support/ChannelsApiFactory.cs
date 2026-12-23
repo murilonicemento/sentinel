@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using ChannelsService.Infrastructure.Metering;
+using Sentinel.Metering;
 using ChannelsService.IntegrationTests.Metering;
 
 namespace ChannelsService.IntegrationTests.Support;

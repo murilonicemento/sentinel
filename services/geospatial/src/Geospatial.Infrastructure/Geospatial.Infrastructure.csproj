@@ -24,6 +24,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Geospatial.Application\Geospatial.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Persistence\" />

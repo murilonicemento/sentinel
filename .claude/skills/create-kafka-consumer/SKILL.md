@@ -20,8 +20,9 @@ argument-hint: <serviço> <tópico> <Evento>
 ## 2. Implementação (copie do serviço que já consome)
 
 Use como modelo `services/alert-orchestrator/src/AlertOrchestrator.Infrastructure/Messaging/` e
-`ServiceCollectionExtensions.cs`. Se o serviço ainda não consome nada, copie `Messaging/Reliability/` inteiro e
-`Messaging/KafkaTracing`, ajustando namespaces e o `TransientFailureClassifier` às exceções do serviço.
+`ServiceCollectionExtensions.cs`. Se o serviço ainda não consome nada, copie `Messaging/Reliability/` inteiro,
+ajustando namespaces e o `TransientFailureClassifier` às exceções do serviço, e referencie
+`libs/src/Sentinel.Messaging` na Infrastructure para o `KafkaTracing` (ADR-0017).
 
 - Consumer derivado do `KafkaEventConsumer<TEvent>` do serviço (ou do loop equivalente), com `IsValid` que
   rejeita eventos sem os campos obrigatórios (ex.: `EventId` vazio, `TenantId` ausente). Inválido = falha

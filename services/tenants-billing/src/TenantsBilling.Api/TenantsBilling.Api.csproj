@@ -30,6 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TenantsBilling.Application\TenantsBilling.Application.csproj" />
     <ProjectReference Include="..\TenantsBilling.Infrastructure\TenantsBilling.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

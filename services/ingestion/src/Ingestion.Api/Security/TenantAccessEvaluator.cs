@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using Ingestion.Api.Metering;
+using Sentinel.Metering;
 
 namespace Ingestion.Api.Security;
 

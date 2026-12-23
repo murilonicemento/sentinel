@@ -28,7 +28,8 @@ trilha de auditoria. Inspirado em **DDD, CQRS, Clean Architecture e Microsservi�
 ## 3. Visão Geral da Arquitetura
 
 A arquitetura é baseada em **microsserviços**, cada um responsável por um **bounded context**, com banco de dados
-próprio e sem código compartilhado. O diagrama está em `docs/diagrams/arch.mmd`.
+próprio. Os serviços compartilham só bibliotecas técnicas em `libs/` (ADR-0017), nunca domínio, contratos ou
+persistência. O diagrama está em `docs/diagrams/arch.mmd`.
 
 - Comunicação: **eventos no Kafka** entre os serviços e **APIs HTTP síncronas** (`/api/v1/<serviço>`) quando é
   preciso resposta imediata, com token de serviço (ADR-0002).
@@ -156,7 +157,8 @@ Concluídos desde o rascunho: contratos de eventos (ADR-0008 a ADR-0012), CI com
 retry e DLQ no Kafka (ADR-0003), monitoramento e alertas (ADR-0006).
 
 1. Deploy em Kubernetes (Helm, autoescala).
-2. Bibliotecas compartilhadas para o código hoje copiado entre serviços.
+2. Bibliotecas compartilhadas para o código hoje copiado entre serviços: decididas no ADR-0017 (`libs/`), com
+   `Metering` e `KafkaTracing` migrados; os demais blocos migram um PR por vez.
 3. Transactional Outbox nos demais produtores de eventos.
 4. Provedor de identidade definitivo (ADR-0002).
 5. Remoção dos tópicos depreciados após 2027-01-31 (ADR-0012).

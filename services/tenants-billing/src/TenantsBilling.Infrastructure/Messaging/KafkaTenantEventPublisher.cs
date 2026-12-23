@@ -1,5 +1,6 @@
 using Confluent.Kafka;
 using TenantsBilling.Domain.Events;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.Messaging;
 

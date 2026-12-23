@@ -1,5 +1,5 @@
 using AuditCompliance.Api.Errors;
-using AuditCompliance.Api.Metering;
+using Sentinel.Metering;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace AuditCompliance.Api.Security;

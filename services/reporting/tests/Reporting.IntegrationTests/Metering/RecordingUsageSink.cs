@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Reporting.Infrastructure.Metering;
+using Sentinel.Metering;
 
 namespace Reporting.IntegrationTests.Metering;
 

@@ -34,6 +34,7 @@
     <ProjectReference Include="..\Ingestion.Application\Ingestion.Application.csproj" />
     <ProjectReference Include="..\Ingestion.Infrastructure.Write\Ingestion.Infrastructure.Write.csproj" />
     <ProjectReference Include="..\Ingestion.Infrastructure.Read\Ingestion.Infrastructure.Read.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

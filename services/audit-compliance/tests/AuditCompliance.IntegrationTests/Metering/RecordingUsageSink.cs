@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using AuditCompliance.Infrastructure.Metering;
+using Sentinel.Metering;
 
 namespace AuditCompliance.IntegrationTests.Metering;
 

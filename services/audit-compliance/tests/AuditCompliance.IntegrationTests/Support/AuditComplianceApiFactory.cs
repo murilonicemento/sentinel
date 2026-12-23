@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.MongoDb;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using AuditCompliance.Infrastructure.Metering;
+using Sentinel.Metering;
 using AuditCompliance.IntegrationTests.Metering;
 
 namespace AuditCompliance.IntegrationTests.Support;

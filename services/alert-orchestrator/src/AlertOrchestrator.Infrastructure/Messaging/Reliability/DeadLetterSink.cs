@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
+using Sentinel.Messaging;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Reliability;
 

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using ChannelsService.Api.Metering;
+using Sentinel.Metering;
 
 namespace ChannelsService.Api.Security;
 

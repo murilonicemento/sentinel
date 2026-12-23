@@ -43,7 +43,8 @@ Não escreva exploits funcionais; descreva a classe do problema e o cenário.
   --include-transitive` e relate o resultado real.
 
 Cópias de Security/Observability existem em cada serviço; uma correção em um deles normalmente precisa ser
-replicada. Aponte as cópias divergentes.
+replicada. Aponte as cópias divergentes. O que já está em `libs/` (ADR-0017, hoje `Sentinel.Messaging` e
+`Sentinel.Metering`) é um só código: uma correção ali vale para todos os serviços que o usam.
 
 ## Resultado
 

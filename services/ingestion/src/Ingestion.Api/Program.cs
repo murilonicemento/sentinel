@@ -19,8 +19,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Scalar.AspNetCore;
-using Ingestion.Api.Metering;
-using Ingestion.Infrastructure.Write.Metering;
+using Sentinel.Metering;
 
 namespace Ingestion.Api;
 

@@ -9,8 +9,7 @@ using ChannelsService.Infrastructure;
 using ChannelsService.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
-using ChannelsService.Api.Metering;
-using ChannelsService.Infrastructure.Metering;
+using Sentinel.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -33,6 +33,7 @@ A estrutura principal do repositório deve seguir este padrão:
 - `Directory.Build.props`: configurações compartilhadas de build, quando forem necessárias (o repositório ainda não possui esse arquivo).
 - `Directory.Packages.props`: gerenciamento centralizado de versões de pacotes NuGet, quando aplicável.
 - `services/`: diretório contendo todos os microsserviços.
+- `libs/`: bibliotecas técnicas compartilhadas pelos serviços (`libs/src/Sentinel.<Área>` e `libs/tests/Sentinel.<Área>.Tests`), sem código de domínio (ADR-0017).
 - `platform/`: infraestrutura local e componentes de suporte à plataforma.
 - `docs/`: documentação do projeto.
 - `.claude/`: regras, hooks, subagents, skills e configurações utilizadas pelo Claude Code (`docs/claude-code/README.md`).
@@ -259,7 +260,7 @@ Evitar:
 - Colocar lógica de domínio em DTOs.
 - Criar dependências circulares entre projetos.
 - Compartilhar entidades de domínio entre microsserviços.
-- Criar bibliotecas compartilhadas que acoplem indevidamente os serviços.
+- Criar bibliotecas compartilhadas que acoplem indevidamente os serviços. Só código técnico vai para `libs/` (transporte, observabilidade, confiabilidade, metering, autenticação entre serviços, utilitários HTTP); entidades, regras de negócio, códigos de erro, papéis, esquemas e contratos de eventos ficam em cada serviço (ADR-0017).
 
 ### 5.3. Isolamento dos microsserviços
 
@@ -270,6 +271,8 @@ Cada serviço deve ser independente em relação a:
 - Sua persistência.
 - Sua lógica de negócio.
 - Suas políticas de acesso aos dados.
+
+Os serviços compartilham só as bibliotecas técnicas de `libs/` (ADR-0017); domínio, contratos, persistência e regras nunca são compartilhados.
 
 Não compartilhar banco de dados entre microsserviços.
 
@@ -338,6 +341,14 @@ Servico.UnitTests
 A referência à Infrastructure pela API deve ser limitada à composição e à configuração de dependências, quando necessária.
 
 Os testes de integração podem referenciar os projetos e componentes necessários para validar o comportamento integrado do serviço.
+
+Um serviço nunca referencia projetos de outro serviço. As bibliotecas de `libs/src` são a única exceção, e a camada é indicada pelo nome (ADR-0017):
+
+- `Sentinel.<Área>.Abstractions`: sem dependências de infraestrutura ou web; pode ser referenciada por Application, Infrastructure e Api.
+- `Sentinel.<Área>`: implementações (Kafka, OpenTelemetry, HTTP); pode ser referenciada por Infrastructure e Api.
+- `Sentinel.<Área>.AspNetCore`: pipeline HTTP; pode ser referenciada só pela Api.
+
+Domain não referencia bibliotecas. Uma biblioteca não referencia serviços; entre bibliotecas, só na mesma direção. O hook `validate-architecture` verifica essas regras.
 
 ## 7. API Design
 

@@ -1,5 +1,5 @@
 using System.Net;
-using ChannelsService.Infrastructure.Metering;
+using Sentinel.Metering;
 using ChannelsService.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
 

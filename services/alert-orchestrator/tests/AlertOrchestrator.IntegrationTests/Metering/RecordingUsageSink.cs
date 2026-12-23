@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using AlertOrchestrator.Infrastructure.Metering;
+using Sentinel.Metering;
 
 namespace AlertOrchestrator.IntegrationTests.Metering;
 

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.Messaging;
 
