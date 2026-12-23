@@ -654,9 +654,9 @@ A qualidade da auditoria depende da confiabilidade dos serviços emissores, dos 
 
 O objetivo é permitir que uma operação relevante possa ser investigada com clareza, identificando o que aconteceu, quando aconteceu, qual ator esteve envolvido e quais recursos foram afetados, sem transformar a auditoria em uma dependência indevida dos fluxos de negócio.
 
-## 21. Estado da Implementação
+## 21. Estado da Implementação (verificado em 2026-12-23)
 
-A primeira versão está implementada em `services/audit-compliance`. As decisões tomadas para as pendências da seção 17 estão registradas em `docs/adr/ADR-0001-audit-compliance-service.md`, com status Proposto. O estado detalhado, os contratos, a configuração e os procedimentos operacionais estão em `docs/audit-compliance-service-status.md`.
+A primeira versão está implementada em `services/audit-compliance`. As decisões tomadas para as pendências da seção 17 estão registradas em `docs/adr/ADR-0001-audit-compliance-service.md`, aceito em 2026-12-23. O estado detalhado, os contratos, a configuração e os procedimentos operacionais estão em `docs/audit-compliance-service-status.md`.
 
 Diferenças em relação às propostas deste documento:
 

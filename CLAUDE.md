@@ -67,7 +67,7 @@ The repository must have a single .NET solution: `Sentinel.sln`, located at the 
 
 ### Service layout and dependency rules
 
-Every service lives in `services/<kebab-name>/` and follows the same layout:
+Every service lives in `services/<kebab-name>/` and follows the same layout (except api-gateway, a single Ocelot project at `services/api-gateway/ApiGateway.Api` with no layers, GW-04):
 
 ```bash
 src/<Pascal>.Api  →  <Pascal>.Application  →  <Pascal>.Domain

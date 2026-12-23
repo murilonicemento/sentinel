@@ -1,8 +1,8 @@
 # ADR-0004: Observabilidade da plataforma
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-27
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (achados X-08, X-09, X-10, X-19, X-20, X-21, GW-03, ING-08, RC-09, GEO-05, RE-09, AO-07, CH-09, REP-06, TB-06), `ADR-0003` (consumidores Kafka)
 
 ## Contexto

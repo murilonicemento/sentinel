@@ -272,7 +272,7 @@ O serviço deve expor métricas e logs com tenant awareness.
 7. A mudança de plano ou suspensão é publicada como evento
 8. Outros serviços ajustam automaticamente seu comportamento
 
-## 15. Estado da implementação (verificado em 2026-11-02)
+## 15. Estado da implementação (verificado em 2026-12-23)
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/tenants-billing` faz hoje.
 
