@@ -1,8 +1,8 @@
 # ADR-0008: Contratos do pipeline de eventos (sensor → risco → alerta → entrega)
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-11-01
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (X-24, RE-18), `ADR-0003` (consumo Kafka), `ADR-0005` (identidade de região), `.claude/rules/backward-compatibility.md` (Events and Messages)
 
 ## Contexto

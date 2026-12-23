@@ -1,8 +1,8 @@
 # ADR-0013: PostgreSQL como fonte de verdade do reporting
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-11-28
-- **Responsável pela decisão:** a definir (responsável pelo serviço `reporting`)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/services/Reporting.md` §6.12, `docs/compliance/services-validation.md` (REP-10), ADR-0003 (consumo confiável), ADR-0010 (alimentação do reporting)
 
 ## Contexto

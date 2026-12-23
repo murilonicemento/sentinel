@@ -1,8 +1,8 @@
 # ADR-0012: Destino dos tópicos restantes do pipeline (X-24)
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-11-02
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (X-24), `ADR-0007` (depreciação), `ADR-0008` (contratos do pipeline), `ADR-0009`, `ADR-0010`, `ADR-0011`
 
 ## Contexto

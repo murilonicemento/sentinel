@@ -166,4 +166,4 @@ retry e DLQ no Kafka (ADR-0003), monitoramento e alertas (ADR-0006).
 
 **Autor**: Murilo
 **Data**: 2025-08-24 (revisado em 2026-11-04)
-**Status**: Draft
+**Status**: Aprovado em 2026-12-23 (responsável: Murilo, `murilonicemento`)

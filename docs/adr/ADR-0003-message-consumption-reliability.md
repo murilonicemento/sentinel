@@ -1,8 +1,8 @@
 # ADR-0003: Consumo confiável de mensagens Kafka
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-23
 - **Data:** 2026-10-26
-- **Responsável pela decisão:** a definir (responsáveis pela plataforma)
+- **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (achados RE-01, AO-01, AO-04, CH-01, CH-04, TB-07, ING-07, ING-13, GEO-12), `ADR-0001` (consumidor do audit-compliance, modelo adotado aqui)
 
 ## Contexto
