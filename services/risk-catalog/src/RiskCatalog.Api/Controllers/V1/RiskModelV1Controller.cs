@@ -5,6 +5,7 @@ using RiskCatalog.Api.Security;
 using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Services.Interfaces;
 using static RiskCatalog.Api.Controllers.V1.CatalogV1Responses;
+using Sentinel.Http;
 
 namespace RiskCatalog.Api.Controllers.V1;
 

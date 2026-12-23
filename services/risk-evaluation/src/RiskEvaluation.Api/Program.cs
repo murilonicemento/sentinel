@@ -8,11 +8,12 @@ using MongoDB.Bson.Serialization.Serializers;
 using RiskEvaluation.Api.Contracts;
 using RiskEvaluation.Api.Filters;
 using RiskEvaluation.Api.Middlewares;
-using RiskEvaluation.Api.Observability;
 using RiskEvaluation.Api.Security;
 using RiskEvaluation.Infrastructure.HealthChecks;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Scalar.AspNetCore;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

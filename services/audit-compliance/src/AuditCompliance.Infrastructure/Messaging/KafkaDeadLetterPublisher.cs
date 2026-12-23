@@ -2,6 +2,7 @@ using System.Text.Json;
 using AuditCompliance.Infrastructure.Options;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
+using Sentinel.Messaging;
 
 namespace AuditCompliance.Infrastructure.Messaging;
 

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using Ingestion.Infrastructure.Write.Metering;
+using Sentinel.Metering;
 using Ingestion.IntegrationTests.Stack;
 using Xunit;
 

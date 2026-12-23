@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using Reporting.Api.Metering;
+using Sentinel.Metering;
 
 namespace Reporting.Api.Security;
 

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Reporting.Api.Contracts;
 using Reporting.Api.Security;
 using Reporting.Application.Interfaces;
 using Reporting.Application.Services;
 using Reporting.Domain.Entities;
+using Sentinel.Http;
 
 namespace Reporting.Api.Controllers;
 

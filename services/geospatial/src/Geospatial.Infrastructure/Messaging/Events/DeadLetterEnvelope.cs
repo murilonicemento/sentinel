@@ -1,4 +1,5 @@
-﻿namespace Geospatial.Infrastructure.Messaging.Events;
+﻿using Sentinel.Messaging.Reliability;
+namespace Geospatial.Infrastructure.Messaging.Events;
 
 public record DeadLetterEnvelope
 {

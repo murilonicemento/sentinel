@@ -3,11 +3,11 @@ using Ingestion.Application.Interfaces.Publishers;
 using Ingestion.Application.Interfaces.Repositories;
 using Ingestion.Domain.Interfaces.Repositories;
 using Ingestion.Domain.Outbox;
-using Ingestion.Infrastructure.Write.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace Ingestion.Infrastructure.Write.HostedServices;
 

@@ -6,11 +6,12 @@ using Microsoft.OpenApi.Models;
 using RiskCatalog.Api.Contracts;
 using RiskCatalog.Api.Filters;
 using RiskCatalog.Api.Middlewares;
-using RiskCatalog.Api.Observability;
 using RiskCatalog.Api.Security;
 using RiskCatalog.Application;
 using RiskCatalog.Infrastructure;
 using Scalar.AspNetCore;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -2,6 +2,7 @@ using Confluent.Kafka;
 using Ingestion.Application.Events;
 using Ingestion.Application.Interfaces.Publishers;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace Ingestion.Infrastructure.Write.Messaging.Publishers;
 

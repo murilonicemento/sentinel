@@ -1,6 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY --from=repo-root Directory.Packages.props /
+# Shared technical libraries (ADR-0017), at the path the ProjectReferences resolve to from /src.
+COPY --from=repo-root libs /libs
 
 COPY src/AuditCompliance.Api/AuditCompliance.Api.csproj src/AuditCompliance.Api/
 COPY src/AuditCompliance.Application/AuditCompliance.Application.csproj src/AuditCompliance.Application/

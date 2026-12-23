@@ -10,6 +10,7 @@ using Geospatial.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.UnitTests.Infrastructure;
 
@@ -31,6 +32,7 @@ public class SensorEventDetectedConsumerTests
         var consumer = new SensorEventDetectedConsumer(
             kafkaConsumer.Object,
             new ReliableMessageProcessor(Mock.Of<IDeadLetterSink>(), "geospatial-service-consumer", reliability,
+                TransientFailureClassifier.IsTransient,
                 NullLogger.Instance),
             reliability,
             Mock.Of<IGeospatialEventRepository>(),
@@ -85,7 +87,8 @@ public class SensorEventDetectedConsumerTests
 
         var consumer = new SensorEventDetectedConsumer(kafkaConsumer.Object,
             new ReliableMessageProcessor(new GeospatialDeadLetterSink(producer.Object, "geospatial-dead-letter"),
-                "geospatial-service-consumer", FastRetries, NullLogger.Instance),
+                "geospatial-service-consumer", FastRetries,
+                    TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, repository.Object,
             Options.Create(new KafkaConsumerOptions
             { Topics = ["disaster-event-detected", "climatic-event-detected"], DeadLetterTopic = "geospatial-dead-letter" }),

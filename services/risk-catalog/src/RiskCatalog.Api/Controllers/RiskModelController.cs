@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RiskCatalog.Api.Contracts;
 using RiskCatalog.Api.Security;
 using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Services;
 using RiskCatalog.Application.Services.Interfaces;
+using Sentinel.Http;
 
 namespace RiskCatalog.Api.Controllers;
 

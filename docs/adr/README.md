@@ -23,6 +23,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0014](ADR-0014-transactional-outbox-producers.md) | Transactional outbox nos produtores com EF Core (alert-orchestrator e tenants-billing; channels dispensado) | 2026-12-23 | Aceito | 0003, 0008 a 0011 |
 | [0015](ADR-0015-ingestion-quota-enforcement.md) | Bloqueio por quota só na ingestão, pelo recurso de eventos | 2026-12-23 | Aceito | 0002, 0009, 0014 |
 | [0016](ADR-0016-api-request-metering.md) | Medição de requisições de API por tenant em cada API | 2026-12-23 | Aceito | 0002, 0009, 0015 |
+| [0017](ADR-0017-shared-technical-libraries.md) | Bibliotecas técnicas compartilhadas em `libs/`, por ProjectReference, só com código técnico e regras de camada | 2026-12-23 | Aceito | 0003, 0004, 0016 |
 
 ## Status
 

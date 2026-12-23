@@ -5,6 +5,7 @@ using Geospatial.Application.Interfaces.UseCases;
 using Geospatial.Application.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Geospatial.Api.Controllers;
 

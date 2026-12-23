@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging.Reliability;
 
 namespace TenantsBilling.Infrastructure.HostedServices;
 
@@ -51,7 +52,7 @@ public sealed class TenantUsageEventConsumerHostedService : BackgroundService
             .Build();
         _processorFactory = () => new ReliableMessageProcessor(
             new TenantUsageDeadLetterSink(bootstrapServers, deadLetterTopic, _options.MaxProcessingAttempts),
-            groupId, _options, logger);
+            groupId, _options, TransientFailureClassifier.IsTransient, logger);
     }
 
     /// <summary>Used by tests to drive the loop with a fake consumer and dead-letter sink.</summary>

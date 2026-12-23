@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Moq;
-using Ingestion.Infrastructure.Write.Metering;
+using Sentinel.Metering;
 using Ingestion.IntegrationTests.Metering;
 
 namespace Ingestion.IntegrationTests.V1;

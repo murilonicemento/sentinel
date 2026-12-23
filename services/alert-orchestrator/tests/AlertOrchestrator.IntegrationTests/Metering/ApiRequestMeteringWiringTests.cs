@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using AlertOrchestrator.Infrastructure.Metering;
+using Sentinel.Metering;
 using AlertOrchestrator.IntegrationTests.Support;
 
 namespace AlertOrchestrator.IntegrationTests.Metering;

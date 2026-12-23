@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using TenantsBilling.Infrastructure.Metering;
+using Sentinel.Metering;
 
 namespace TenantsBilling.IntegrationTests.Metering;
 

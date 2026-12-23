@@ -8,13 +8,13 @@ using ChannelsService.Infrastructure.Options;
 using ChannelsService.Infrastructure.Persistence;
 using ChannelsService.Infrastructure.Persistence.Repositories;
 using ChannelsService.Infrastructure.Providers;
-using ChannelsService.Infrastructure.Security;
 using ChannelsService.Infrastructure.Services;
 using ChannelsService.Infrastructure.Settings;
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Sentinel.Security;
 
 namespace ChannelsService.Infrastructure;
 

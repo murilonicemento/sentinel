@@ -2,16 +2,16 @@ using System.Net;
 using System.Text.Json.Serialization;
 using AlertOrchestrator.Api.Contracts;
 using AlertOrchestrator.Api.Middlewares;
-using AlertOrchestrator.Api.Observability;
 using AlertOrchestrator.Api.Security;
 using AlertOrchestrator.Application.Events;
 using AlertOrchestrator.Infrastructure;
 using AlertOrchestrator.Infrastructure.Options;
-using AlertOrchestrator.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
-using AlertOrchestrator.Api.Metering;
-using AlertOrchestrator.Infrastructure.Metering;
+using Sentinel.Metering;
+using Sentinel.Security;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

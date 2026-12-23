@@ -10,21 +10,15 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
-    <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" />
-    <PackageReference Include="Serilog.AspNetCore" />
-    <PackageReference Include="Serilog.Sinks.Console" />
-    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
-    <PackageReference Include="Serilog.Sinks.Grafana.Loki" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Reporting.Application\Reporting.Application.csproj" />
     <ProjectReference Include="..\Reporting.Infrastructure\Reporting.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Observability.AspNetCore\Sentinel.Observability.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Http.AspNetCore\Sentinel.Http.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

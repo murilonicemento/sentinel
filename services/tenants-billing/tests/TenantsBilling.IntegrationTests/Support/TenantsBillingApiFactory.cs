@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 using System.Collections.Concurrent;
 using TenantsBilling.Application.Auditing;
 using TenantsBilling.Domain.Events;
-using TenantsBilling.Infrastructure.Metering;
+using Sentinel.Metering;
 using TenantsBilling.IntegrationTests.Metering;
 
 namespace TenantsBilling.IntegrationTests.Support;

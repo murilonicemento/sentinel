@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using Reporting.Infrastructure.Metering;
+using Sentinel.Metering;
 using Reporting.IntegrationTests.Support;
 
 namespace Reporting.IntegrationTests.Metering;

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Reporting.Infrastructure.Metering;
+using Sentinel.Metering;
 using Reporting.IntegrationTests.Metering;
 
 namespace Reporting.IntegrationTests.Support;

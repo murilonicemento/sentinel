@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using TenantsBilling.Infrastructure.Metering;
+using Sentinel.Metering;
 using TenantsBilling.IntegrationTests.Support;
 
 namespace TenantsBilling.IntegrationTests.Metering;

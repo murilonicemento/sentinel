@@ -1,10 +1,10 @@
-using ChannelsService.Api.Contracts;
 using ChannelsService.Api.Security;
 using ChannelsService.Application.Interfaces;
 using ChannelsService.Domain.Entities;
 using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace ChannelsService.Api.Controllers;
 

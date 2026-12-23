@@ -2,14 +2,13 @@ using System.Security.Claims;
 using TenantsBilling.Api.Contracts;
 using Scalar.AspNetCore;
 using TenantsBilling.Api.Endpoints;
-using TenantsBilling.Api.Observability;
 using TenantsBilling.Api.Security;
 using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Infrastructure;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
-using TenantsBilling.Api.Metering;
-using TenantsBilling.Infrastructure.Metering;
+using Sentinel.Metering;
+using Sentinel.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 

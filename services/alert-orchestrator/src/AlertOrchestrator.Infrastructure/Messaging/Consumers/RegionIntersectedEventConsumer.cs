@@ -1,7 +1,7 @@
 using AlertOrchestrator.Application.Events;
-using AlertOrchestrator.Infrastructure.Messaging.Reliability;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging.Reliability;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Consumers;
 

@@ -37,8 +37,10 @@ Diff pequeno e local (um arquivo, sem contrato) pode ser revisado diretamente, s
 - **Contratos e outros serviços**: mudou payload de evento, rota pública, código de erro, schema, cache key ou
   configuração consumida por outro serviço? Use o mapa de tópicos de `.claude/rules/backward-compatibility.md` e
   `git grep` nos outros serviços para achar consumidores. Mudança incompatível sem expand-and-contract é Crítica.
-- **Cópias sincronizadas**: alteração em `Security/`, `Observability/`, `Messaging/Reliability`,
-  `KafkaTracing`, `TenantBillingGateway` ou `DeprecatedRouteAttribute` precisa das cópias dos outros serviços.
+- **Cópias sincronizadas**: alteração em `Api/Security` (JWT, `TenantAccessEvaluator`), `ApiProblems`,
+  `ApiExceptionHandler` ou `TenantBillingGateway` precisa das cópias dos outros serviços.
+- **Libs (`libs/`, ADR-0017)**: uma mudança em `libs/src` afeta todos os serviços que a referenciam. Confira se
+  esses serviços foram atualizados e testados no mesmo diff, e se a lib continua só com código técnico.
 - **Testes**: comportamento novo ou corrigido tem teste que falharia sem a mudança?
 - **Documentação**: `docs/services/*.md`, ADRs, `services-validation.md` atualizados quando o comportamento muda.
 - **Plataforma**: tópico novo no `kafka-init`, variável nova em `platform/.env.example`, serviço novo no

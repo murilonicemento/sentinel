@@ -6,6 +6,7 @@ using RiskEvaluation.Api.Security;
 using RiskEvaluation.Application.Commands;
 using RiskEvaluation.Application.DTOs;
 using RiskEvaluation.Application.Queries;
+using Sentinel.Http;
 
 namespace RiskEvaluation.Api.Controllers;
 

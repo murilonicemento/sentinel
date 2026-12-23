@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
-using AlertOrchestrator.Api.Metering;
+using Sentinel.Metering;
 
 namespace AlertOrchestrator.Api.Security;
 

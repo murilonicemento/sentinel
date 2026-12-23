@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Reporting.Api.Contracts;
-using Reporting.Api.Observability;
 using Reporting.Api.Security;
 using Reporting.Application;
 using Reporting.Infrastructure;
 using Reporting.Infrastructure.HealthChecks;
 using Scalar.AspNetCore;
-using Reporting.Api.Metering;
-using Reporting.Infrastructure.Metering;
+using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

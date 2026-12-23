@@ -7,6 +7,7 @@ using ChannelsService.Domain.Enums;
 using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace ChannelsService.Api.Controllers;
 

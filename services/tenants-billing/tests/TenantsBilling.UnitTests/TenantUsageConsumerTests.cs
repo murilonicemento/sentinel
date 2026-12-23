@@ -12,6 +12,7 @@ using TenantsBilling.Domain.Repositories;
 using TenantsBilling.Infrastructure.HostedServices;
 using TenantsBilling.Infrastructure.InMemory;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging.Reliability;
 
 namespace TenantsBilling.UnitTests;
 
@@ -66,7 +67,8 @@ public sealed class TenantUsageConsumerTests
             .AddScoped<TenantManagementService>()
             .BuildServiceProvider();
         var hosted = new TenantUsageEventConsumerHostedService(consumer.Object, UsageTopic, ReplayTopic,
-            new ReliableMessageProcessor(_sink, "tenants-billing-consumer-group", FastRetries, NullLogger.Instance),
+            new ReliableMessageProcessor(_sink, "tenants-billing-consumer-group", FastRetries,
+                TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, services.GetRequiredService<IServiceScopeFactory>(),
             NullLogger<TenantUsageEventConsumerHostedService>.Instance);
 

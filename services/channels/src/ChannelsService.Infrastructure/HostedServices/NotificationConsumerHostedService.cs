@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging.Reliability;
 
 namespace ChannelsService.Infrastructure.HostedServices;
 
@@ -57,7 +58,7 @@ public sealed class NotificationConsumerHostedService : BackgroundService
             .SetErrorHandler((_, error) => _logger.LogError("Kafka consumer error: {Reason}", error.Reason))
             .Build();
         _processorFactory = () => new ReliableMessageProcessor(new KafkaDeadLetterSink(bootstrapServers, deadLetterTopic),
-            groupId, _options, logger);
+            groupId, _options, TransientFailureClassifier.IsTransient, logger);
     }
 
     /// <summary>Used by tests to drive the loop with a fake consumer and dead-letter sink.</summary>

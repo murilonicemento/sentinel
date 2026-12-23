@@ -7,6 +7,7 @@ using ChannelsService.Domain.Events;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure.Messaging;
 

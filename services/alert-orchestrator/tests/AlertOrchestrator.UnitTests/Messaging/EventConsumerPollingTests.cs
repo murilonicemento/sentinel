@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Sentinel.Messaging.Reliability;
 
 namespace AlertOrchestrator.UnitTests.Messaging;
 
@@ -29,7 +30,8 @@ public class EventConsumerPollingTests
     private readonly RecordingDeadLetterSink _deadLetters = new();
 
     private ReliableMessageProcessor Processor() =>
-        new(_deadLetters, "alert-orchestrator-group", FastRetries, NullLogger.Instance);
+        new(_deadLetters, "alert-orchestrator-group", FastRetries, TransientFailureClassifier.IsTransient,
+            NullLogger.Instance);
 
     private RiskUpdatedEventConsumer CreateRiskUpdatedConsumer()
     {

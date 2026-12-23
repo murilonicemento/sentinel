@@ -2,15 +2,15 @@ using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json.Serialization;
 using ChannelsService.Api.Contracts;
-using ChannelsService.Api.Observability;
 using ChannelsService.Api.Security;
 using ChannelsService.Application;
 using ChannelsService.Infrastructure;
 using ChannelsService.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
-using ChannelsService.Api.Metering;
-using ChannelsService.Infrastructure.Metering;
+using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

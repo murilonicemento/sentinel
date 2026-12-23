@@ -59,3 +59,9 @@ channels usa os registros de `delivery_attempts`: canais já entregues para o me
 
 - ~~Contrato de `risk-catalog-published` (RE-13)~~ resolvido em 2026-10-27: o consumidor passou a ler o contrato do produtor (`Version` numérico, `Notes`, `PublishedAt`, `PublishedBy`).
 - Procedimento de replay para os novos DLQs (somente tenants-billing e reporting têm replay automatizado).
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Kit em `libs/` (2026-12-23, ADR-0017).** `ReliableConsumerLoop`, `ReliableMessageProcessor`, `IDeadLetterSink`/`KafkaDeadLetterSink`, `DeadLetterEnvelope`, `MessageHandlingResult`, `ConsumerReliabilityOptions` e `MessagingMetrics` estão em `libs/src/Sentinel.Messaging` (namespace `Sentinel.Messaging.Reliability`), sem as cinco cópias. O `TransientFailureClassifier` continua em cada serviço e é passado ao `ReliableMessageProcessor`. A política (commit após tratar, 3 tentativas, dead-letter) não mudou.

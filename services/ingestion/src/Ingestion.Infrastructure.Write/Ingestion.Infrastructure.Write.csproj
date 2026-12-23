@@ -26,6 +26,9 @@
     <ItemGroup>
         <ProjectReference Include="..\Ingestion.Application\Ingestion.Application.csproj" />
         <ProjectReference Include="..\Ingestion.Domain\Ingestion.Domain.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -1,4 +1,3 @@
-using Geospatial.Api.Contracts;
 using Geospatial.Api.Security;
 using Geospatial.Application.DTOs;
 using Geospatial.Application.Interfaces.UseCases;
@@ -6,6 +5,7 @@ using Geospatial.Application.Mappers;
 using Geospatial.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Geospatial.Api.Controllers;
 

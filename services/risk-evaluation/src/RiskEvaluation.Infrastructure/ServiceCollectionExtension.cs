@@ -12,12 +12,13 @@ using RiskEvaluation.Infrastructure.Persistence;
 using MediatR;
 using RiskEvaluation.Application.Interfaces.Messaging;
 using StackExchange.Redis;
-using RiskEvaluation.Infrastructure.Security;
 using RiskEvaluation.Infrastructure.HttpClients;
 using RiskEvaluation.Application.Interfaces.HttpClients;
 using RiskEvaluation.Infrastructure.Messaging.Reliability;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Confluent.Kafka;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Security;
 
 namespace RiskEvaluation.Infrastructure;
 
@@ -114,6 +115,7 @@ public static class ServiceCollectionExtension
             new RiskEvaluationConsumerTopics(),
             sp.GetRequiredService<IConsumedMessageGuard>(),
             new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(), groupId, reliabilityOptions,
+                TransientFailureClassifier.IsTransient,
                 sp.GetRequiredService<ILogger<ReliableMessageProcessor>>()),
             reliabilityOptions,
             sp.GetRequiredService<IServiceScopeFactory>(),

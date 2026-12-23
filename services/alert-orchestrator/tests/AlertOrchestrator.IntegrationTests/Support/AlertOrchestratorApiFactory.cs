@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using AlertOrchestrator.Infrastructure.Metering;
+using Sentinel.Metering;
 using AlertOrchestrator.IntegrationTests.Metering;
 
 namespace AlertOrchestrator.IntegrationTests.Support;

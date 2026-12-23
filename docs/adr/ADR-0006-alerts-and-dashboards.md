@@ -62,3 +62,9 @@ Os rótulos são de baixa cardinalidade (serviço, tópico, resultado, fonte). N
 - Uma dependência fora do ar aparece como consumidor pausado e 5xx. Uma configuração errada de polling aparece como leituras rejeitadas.
 - As cópias de `MessagingMetrics` precisam ficar em sincronia, como o resto do kit.
 - Regras e dashboards são arquivos versionados. Edições feitas pela interface do Grafana não persistem, e mudanças devem voltar para o repositório.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **`MessagingMetrics` em `libs/` (2026-12-23, ADR-0017).** O meter `Sentinel.Messaging` e as métricas `sentinel_messages_handled_total` e `sentinel_message_retries_total` vêm de `libs/src/Sentinel.Messaging` (`Sentinel.Messaging.Reliability.MessagingMetrics`), usada também pelo reporting. Não há mais cópias a sincronizar; nomes e labels não mudaram.

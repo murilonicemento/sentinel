@@ -15,7 +15,6 @@ using Ingestion.Infrastructure.Write.Persistence;
 using Ingestion.Infrastructure.Write.Persistence.DbContext;
 using Ingestion.Infrastructure.Write.Persistence.Repositories;
 using Ingestion.Infrastructure.Write.Providers;
-using Ingestion.Infrastructure.Write.Security;
 using Ingestion.Infrastructure.Write.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +27,7 @@ using Polly;
 using Polly.Extensions.Http;
 using Polly.Retry;
 using StackExchange.Redis;
+using Sentinel.Security;
 
 namespace Ingestion.Infrastructure.Write;
 

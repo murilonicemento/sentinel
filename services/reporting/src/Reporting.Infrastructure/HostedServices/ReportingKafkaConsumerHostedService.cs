@@ -9,7 +9,8 @@ using Microsoft.Extensions.Logging;
 using Reporting.Application.Interfaces;
 using Reporting.Domain.Entities;
 using Reporting.Domain.Interfaces;
-using Reporting.Infrastructure.Messaging;
+using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace Reporting.Infrastructure.HostedServices;
 
