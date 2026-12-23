@@ -65,6 +65,52 @@ public sealed class FallbackExecutorTests
 
         var result = executor.GetFallbackOrder(notification, settings);
 
-        Assert.Equal(new[] { ChannelTypeEnum.Push, ChannelTypeEnum.Sms }, result);
+        Assert.Equal(new[] { ChannelTypeEnum.Push, ChannelTypeEnum.Sms, ChannelTypeEnum.Email }, result);
+    }
+
+    [Fact]
+    public void GetFallbackOrder_AppendsEnabledChannelsMissingFromFallbackOrderByPriority()
+    {
+        var notification = new NotificationEvent { TenantId = "tenant-3", FallbackEnabled = true };
+        var settings = new TenantChannelDTO
+        {
+            TenantId = "tenant-3",
+            EnabledChannels = new List<ChannelTypeEnum>
+                { ChannelTypeEnum.Mqtt, ChannelTypeEnum.Sms, ChannelTypeEnum.Email, ChannelTypeEnum.Push },
+            PriorityOrder = new Dictionary<ChannelTypeEnum, int>
+            {
+                [ChannelTypeEnum.Sms] = 1,
+                [ChannelTypeEnum.Email] = 2,
+                [ChannelTypeEnum.Push] = 3,
+                [ChannelTypeEnum.Mqtt] = 4
+            },
+            FallbackOrder = new List<ChannelTypeEnum> { ChannelTypeEnum.Push, ChannelTypeEnum.Sms }
+        };
+
+        var result = new FallbackExecutor().GetFallbackOrder(notification, settings);
+
+        Assert.Equal(new[] { ChannelTypeEnum.Push, ChannelTypeEnum.Sms, ChannelTypeEnum.Email, ChannelTypeEnum.Mqtt },
+            result);
+    }
+
+    [Fact]
+    public void GetFallbackOrder_KeepsARequestedChannelThatIsNotInFallbackOrder()
+    {
+        var notification = new NotificationEvent
+        {
+            TenantId = "tenant-4",
+            Channels = new List<ChannelTypeEnum> { ChannelTypeEnum.Mqtt },
+            FallbackEnabled = true
+        };
+        var settings = new TenantChannelDTO
+        {
+            TenantId = "tenant-4",
+            EnabledChannels = new List<ChannelTypeEnum> { ChannelTypeEnum.Sms, ChannelTypeEnum.Mqtt },
+            FallbackOrder = new List<ChannelTypeEnum> { ChannelTypeEnum.Sms }
+        };
+
+        var result = new FallbackExecutor().GetFallbackOrder(notification, settings);
+
+        Assert.Equal(new[] { ChannelTypeEnum.Mqtt }, result);
     }
 }
