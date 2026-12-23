@@ -6,6 +6,8 @@ using Reporting.Application;
 using Reporting.Infrastructure;
 using Reporting.Infrastructure.HealthChecks;
 using Scalar.AspNetCore;
+using Reporting.Api.Metering;
+using Reporting.Infrastructure.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +35,15 @@ builder.Services.AddHealthChecks().AddReportingReadinessChecks(ObservabilityExte
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+// API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddApiRequestMetering(
+    builder.Configuration["Kafka:BootstrapServers"]
+        ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+    builder.Configuration["ApiRequestMetering:Topic"]
+        ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
 var app = builder.Build();
 
 app.UseSentinelRequestLogging();
@@ -48,6 +59,7 @@ app.UseWhen(ApiProblems.IsVersionedApi, versioned => versioned.UseStatusCodePage
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ApiRequestMeteringMiddleware>();
 app.MapControllers();
 app.MapSentinelOperationalEndpoints();
 

@@ -299,7 +299,7 @@ As rotas antigas `/api/v1/tenants/*` e `/api/v1/plans` estão depreciadas até 2
 
 | Tópico | Papel | Conteúdo |
 |---|---|---|
-| `tenant-usage-events` | consumido | `TenantUsageEvent { TenantId, EventsConsumed, AlertsTriggered, ApiRequests, ChannelUsage, EventId }`. Publicado por ingestion (eventos de cada coleta), alert-orchestrator (janela disparada) e channels (canal entregue), com `EventId` determinístico (ADR-0009). Nenhum serviço reporta `ApiRequests`. Um tenant desconhecido vai ao DLQ |
+| `tenant-usage-events` | consumido | `TenantUsageEvent { TenantId, EventsConsumed, AlertsTriggered, ApiRequests, ChannelUsage, EventId }`. Publicado por ingestion (eventos de cada coleta), alert-orchestrator (janela disparada) e channels (canal entregue), com `EventId` determinístico (ADR-0009). `ApiRequests` vem de ingestion, alert-orchestrator, channels, reporting, audit-compliance e do próprio tenants-billing, somado por tenant a cada minuto (ADR-0016). Um tenant desconhecido vai ao DLQ |
 | `tenant-usage-events-dlq` | publicado e consumido | falhas do consumo de uso; o consumidor do DLQ republica as recuperáveis no replay |
 | `tenant-usage-events-replay` | consumido | lido pelo consumidor de uso junto com o tópico principal |
 | `audit-events` (`Kafka:AuditTopic`) | publicado | envelope v1 do audit-compliance: `TenantCreated` na criação e `TenantUpdated` em cada mudança de status, com o `sub` do token como ator e o estado antes/depois, chave igual ao tenant (ADR-0011). A criação de plano não é auditada |
@@ -309,6 +309,4 @@ Com PostgreSQL, `audit-events` e `tenants-billing-events` passam por um transact
 
 **Persistência.** PostgreSQL `tenants_billing`: `tenants`, `plans`, `tenant_usage`, `recorded_usage_events` e `outbox_messages` (migrations EF Core, seção do `2-schema.sql`; as mensagens enviadas são apagadas depois de `Outbox:RetentionDays`). Redis não é usado.
 
-**Próximos passos.**
-
-1. Reportar `ApiRequests` (ADR-0009 deixa em aberto). Até lá, o status de `apiRequests` nunca sai de `WithinLimit`.
+**Requisições de API.** Cada requisição de usuário bem-sucedida a `/api/v1/tenants-billing` conta para o tenant que ela autorizou (ou para o único tenant do token) e sai em `tenant-usage-events` como as dos outros serviços (ADR-0016).

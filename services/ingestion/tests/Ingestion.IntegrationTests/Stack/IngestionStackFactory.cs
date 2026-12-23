@@ -19,6 +19,8 @@ using Testcontainers.MongoDb;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 using Xunit;
+using Ingestion.Infrastructure.Write.Metering;
+using Ingestion.IntegrationTests.Metering;
 
 namespace Ingestion.IntegrationTests.Stack;
 
@@ -30,6 +32,8 @@ namespace Ingestion.IntegrationTests.Stack;
 /// </summary>
 public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     public static readonly Guid TenantA = Guid.Parse("6d3f1c8e-1a52-4b0e-9a59-2f0d6f1b9a01");
     public static readonly Guid TenantB = Guid.Parse("6d3f1c8e-1a52-4b0e-9a59-2f0d6f1b9a02");
 
@@ -112,6 +116,8 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<ITenantBillingGateway>();
             services.AddSingleton<ITenantBillingGateway>(new ActiveTenants(this));
             services.RemoveAll<IGeospatialValidationService>();

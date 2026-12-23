@@ -8,12 +8,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Moq;
+using Ingestion.Infrastructure.Write.Metering;
+using Ingestion.IntegrationTests.Metering;
 
 namespace Ingestion.IntegrationTests.V1;
 
 /// <summary>Hosts the API with a mocked mediator, so the HTTP contract is tested without containers.</summary>
 public sealed class IngestionV1ApiFactory : WebApplicationFactory<Program>
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     public Mock<IMediator> Mediator { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -29,6 +33,8 @@ public sealed class IngestionV1ApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();
             services.RemoveAll<IMediator>();
             services.AddSingleton(Mediator.Object);

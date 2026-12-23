@@ -6,11 +6,15 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using AlertOrchestrator.Infrastructure.Metering;
+using AlertOrchestrator.IntegrationTests.Metering;
 
 namespace AlertOrchestrator.IntegrationTests.Support;
 
 public sealed class AlertOrchestratorApiFactory : WebApplicationFactory<Program>
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     public RecordingEventPublisher Events { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -32,6 +36,8 @@ public sealed class AlertOrchestratorApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();
             services.RemoveAll<IEventPublisher>();
             services.AddSingleton<IEventPublisher>(Events);

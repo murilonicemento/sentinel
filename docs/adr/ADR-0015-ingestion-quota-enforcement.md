@@ -56,3 +56,9 @@ de um desastre real.
 - Rota e campo novos são aditivos. Implantar primeiro o tenants-billing: um ingestion novo diante de um tenants-billing
   antigo recebe 404 na quota e, pela falha aberta, aceita a coleta.
 - Nenhuma mudança de banco.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **`ApiRequests` medido (2026-12-23, ADR-0016).** O status de `apiRequests` passa a refletir as requisições de API. Continua sem bloquear nada.

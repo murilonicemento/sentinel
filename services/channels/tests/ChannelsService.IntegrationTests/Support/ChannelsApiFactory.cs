@@ -9,11 +9,15 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using ChannelsService.Infrastructure.Metering;
+using ChannelsService.IntegrationTests.Metering;
 
 namespace ChannelsService.IntegrationTests.Support;
 
 public sealed class ChannelsApiFactory : WebApplicationFactory<Program>
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     public FakeDispatchService Dispatch { get; } = new();
     public InMemoryDeliveryRepository Attempts { get; } = new();
     public RecordingNotificationPublisher Publisher { get; } = new();
@@ -28,6 +32,8 @@ public sealed class ChannelsApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();
             services.RemoveAll<INotificationDispatchService>();
             services.AddSingleton<INotificationDispatchService>(Dispatch);

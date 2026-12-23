@@ -7,11 +7,15 @@ using Microsoft.Extensions.Hosting;
 using System.Collections.Concurrent;
 using TenantsBilling.Application.Auditing;
 using TenantsBilling.Domain.Events;
+using TenantsBilling.Infrastructure.Metering;
+using TenantsBilling.IntegrationTests.Metering;
 
 namespace TenantsBilling.IntegrationTests.Support;
 
 public sealed class TenantsBillingApiFactory : WebApplicationFactory<Program>
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     /// <summary>Audit events the API published, in order.</summary>
     public RecordingAuditPublisher Audit { get; } = new();
 
@@ -29,6 +33,8 @@ public sealed class TenantsBillingApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();
             services.RemoveAll<ITenantEventPublisher>();
             services.AddSingleton<ITenantEventPublisher, NoOpTenantEventPublisher>();
