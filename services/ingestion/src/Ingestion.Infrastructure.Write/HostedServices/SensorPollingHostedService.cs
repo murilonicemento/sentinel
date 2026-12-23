@@ -94,6 +94,15 @@ public class SensorPollingHostedService(
                 await collections.ProcessPolledCollectionAsync(reading, cancellationToken);
                 metrics.Reading(client.Source, "processed");
             }
+            catch (IngestionRuleViolationException exception) when (exception.Kind == IngestionErrorKind.QuotaExceeded)
+            {
+                // The tenant's events are at the plan's hard limit: the rest of this poll is refused too, so it
+                // stops here. These readings are not ingested later; the next period starts a new quota.
+                metrics.Reading(client.Source, "quota_exceeded");
+                logger.LogWarning("Polled {Source} readings for tenant {TenantId} refused: event quota exhausted",
+                    client.Source, subscription.TenantId);
+                return;
+            }
             catch (Exception exception) when (exception is ArgumentException or IIngestionError)
             {
                 // The data source does not accept this reading (unit, permissions, missing data source): a

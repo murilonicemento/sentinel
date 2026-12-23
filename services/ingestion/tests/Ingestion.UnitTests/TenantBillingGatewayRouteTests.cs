@@ -15,7 +15,7 @@ public class TenantBillingGatewayRouteTests
             "{\"statusCode\":200,\"success\":true,\"data\":{\"status\":\"Active\"}}");
         var gateway = new TenantBillingGateway(
             new HttpClient(handler) { BaseAddress = new Uri("http://tenants-billing:8080") },
-            NullLogger<TenantBillingGateway>.Instance);
+            NullLogger<TenantBillingGateway>.Instance, new TenantQuotaCache(TimeProvider.System));
 
         var isActive = await gateway.ValidateTenantAsync(tenantId, CancellationToken.None);
 

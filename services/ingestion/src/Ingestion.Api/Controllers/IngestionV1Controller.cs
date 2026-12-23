@@ -89,6 +89,7 @@ public class IngestionV1Controller : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterSensorCollection([FromBody] RegisterSensorCollectionCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);
@@ -99,6 +100,7 @@ public class IngestionV1Controller : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterClimaticCollection([FromBody] RegisterClimaticEventCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);
@@ -109,6 +111,7 @@ public class IngestionV1Controller : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterDisasterCollection([FromBody] RegisterDisasterEventCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);

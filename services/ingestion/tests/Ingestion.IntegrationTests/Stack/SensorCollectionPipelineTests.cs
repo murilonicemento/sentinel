@@ -76,6 +76,29 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
     }
 
     [Fact]
+    public async Task Collection_WhenTheEventQuotaIsExhausted_Returns429AndStoresNothing()
+    {
+        var dataSourceId = await CreateRainDataSourceAsync();
+        stack.ExhaustedEventQuotas[IngestionStackFactory.TenantA] = true;
+        try
+        {
+            var response = await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
+                .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt()));
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            Assert.Equal("QUOTA_EXCEEDED",
+                (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            Assert.Equal(0L, await stack.ScalarAsync<long>(
+                "SELECT count(*) FROM data_collection WHERE data_source_id = @p", dataSourceId));
+        }
+        finally
+        {
+            stack.ExhaustedEventQuotas.TryRemove(IngestionStackFactory.TenantA, out _);
+        }
+    }
+
+    [Fact]
     public async Task RepeatedCollection_DoesNotDuplicateRows()
     {
         var dataSourceId = await CreateRainDataSourceAsync();

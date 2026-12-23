@@ -282,6 +282,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 |---|---|---|
 | `POST /tenants` | Write | cria o tenant (`TENANT_ALREADY_EXISTS` em 409, `PLAN_NOT_FOUND` em 422) |
 | `GET /tenants/{tenantId}` | Read | tenant com `status` em texto (`TENANT_NOT_FOUND` em 404); é a rota que os `TenantBillingGateway` de ingestion, alert-orchestrator e channels consultam com token de serviço |
+| `GET /tenants/{tenantId}/quota` | Read | período corrente (`yyyy-MM` no fuso do tenant), status do período e, para `events`, `alerts`, `apiRequests` e `channels`, `used`, `limit`, `percentage` e `status` próprios (`TENANT_NOT_FOUND` em 404); o ingestion consulta antes de cada coleta (ADR-0015) |
 | `POST /tenants/{tenantId}/usage` | Write | registra uso do tenant |
 | `POST /plans` | Write | cria um plano |
 | `GET /tenants` | Read | tenants das claims `tenant_id` da identidade (todos, para um serviço confiável), ordenados por nome e depois id; filtro opcional `status` (`Active`, `Suspended`, `Canceled`, `Pending`) e paginação `page`/`pageSize` |
@@ -292,7 +293,7 @@ As rotas antigas `/api/v1/tenants/*` e `/api/v1/plans` estão depreciadas até 2
 
 **Ciclo de vida do tenant (TB-12, 2026-11-02).** Um tenant `Active` pode ser suspenso; um `Suspended` (ou `Pending`) pode ser ativado; qualquer um pode ser cancelado. `Canceled` é terminal: sair dele é 409 `TENANT_STATUS_TRANSITION_NOT_ALLOWED`. Pedir o status atual devolve o tenant sem mudança e sem evento, então repetir a requisição não tem efeito. A gravação só vale se o status guardado ainda é o lido; se outra requisição mudou o status no meio, a resposta é 409 `TENANT_STATUS_CONFLICT` e nada é sobrescrito. A rota exige o papel `TenantsBilling.Admin` e o tenant nas claims da identidade; tokens de serviço não recebem esse papel. Um tenant suspenso ou cancelado fica em hard limit e os `TenantBillingGateway` dos outros serviços o tratam como inativo.
 
-**Uso e quotas.** O uso se acumula por tenant e mês civil no fuso do tenant (fuso vazio ou inválido usa `America/Sao_Paulo`). Cada `SourceEventId` conta uma vez. O status de quota é o maior percentual dos quatro recursos (eventos, alertas, requisições de API, uso de canais) contra os limites do plano e os percentuais de soft e hard limit, e não regride dentro do período. Nenhum outro serviço bloqueia operações pelo status de quota: os gateways só conferem se o tenant está ativo.
+**Uso e quotas.** O uso se acumula por tenant e mês civil no fuso do tenant (fuso vazio ou inválido usa `America/Sao_Paulo`). Cada `SourceEventId` conta uma vez. O status de quota é o maior percentual dos quatro recursos (eventos, alertas, requisições de API, uso de canais) contra os limites do plano e os percentuais de soft e hard limit, e não regride dentro do período. O status de cada recurso, exposto pela rota de quota, vem do seu próprio percentual. Só o ingestion bloqueia: recusa coletas novas enquanto os eventos estão no hard limit. Alertas e notificações nunca são bloqueados por quota; o alert-orchestrator e o channels só conferem se o tenant está ativo (ADR-0015).
 
 **Mensageria.**
 
@@ -310,5 +311,4 @@ Com PostgreSQL, `audit-events` e `tenants-billing-events` passam por um transact
 
 **Próximos passos.**
 
-1. Reportar `ApiRequests` (ADR-0009 deixa em aberto).
-2. Decidir se os outros serviços devem consultar o status de quota antes de operar.
+1. Reportar `ApiRequests` (ADR-0009 deixa em aberto). Até lá, o status de `apiRequests` nunca sai de `WithinLimit`.

@@ -25,9 +25,12 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         var problem = exception switch
         {
             IIngestionError business => ApiProblems.Create(httpContext,
-                business.Kind == IngestionErrorKind.Conflict
-                    ? StatusCodes.Status409Conflict
-                    : StatusCodes.Status422UnprocessableEntity,
+                business.Kind switch
+                {
+                    IngestionErrorKind.Conflict => StatusCodes.Status409Conflict,
+                    IngestionErrorKind.QuotaExceeded => StatusCodes.Status429TooManyRequests,
+                    _ => StatusCodes.Status422UnprocessableEntity
+                },
                 business.Code, exception.Message),
             KeyNotFoundException => ApiProblems.Create(httpContext, StatusCodes.Status404NotFound,
                 ApiProblems.ResourceNotFound, "The requested resource was not found."),
