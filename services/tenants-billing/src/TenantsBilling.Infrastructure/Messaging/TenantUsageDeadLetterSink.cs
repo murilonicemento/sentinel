@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
-using TenantsBilling.Infrastructure.Messaging.Reliability;
 using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace TenantsBilling.Infrastructure.Messaging;
 

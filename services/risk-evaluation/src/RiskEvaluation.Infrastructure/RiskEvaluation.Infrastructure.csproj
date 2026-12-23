@@ -10,6 +10,7 @@
     <ProjectReference Include="..\RiskEvaluation.Domain\RiskEvaluation.Domain.csproj" />
     <ProjectReference Include="..\RiskEvaluation.Application\RiskEvaluation.Application.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
   </ItemGroup>
 
   <ItemGroup>

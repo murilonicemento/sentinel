@@ -17,12 +17,14 @@ argument-hint: <serviço> <tópico> <Evento>
 4. Tópico novo: adicione ao `kafka-init` de `platform/docker-compose.yml` e documente produtor/consumidor. Decisão
    de contrato significativa → ADR (com o subagent `architecture-reviewer`).
 
-## 2. Implementação (copie do serviço que já consome)
+## 2. Implementação (siga o serviço que já consome)
 
 Use como modelo `services/alert-orchestrator/src/AlertOrchestrator.Infrastructure/Messaging/` e
-`ServiceCollectionExtensions.cs`. Se o serviço ainda não consome nada, copie `Messaging/Reliability/` inteiro,
-ajustando namespaces e o `TransientFailureClassifier` às exceções do serviço, e referencie
-`libs/src/Sentinel.Messaging` na Infrastructure para o `KafkaTracing` (ADR-0017).
+`ServiceCollectionExtensions.cs`. O kit (`ReliableConsumerLoop`, `ReliableMessageProcessor`, `KafkaDeadLetterSink`,
+`MessagingMetrics`) e o `KafkaTracing` vêm de `libs/src/Sentinel.Messaging` (ADR-0017): referencie a lib na
+Infrastructure. Se o serviço ainda não consome nada, crie o seu `Messaging/Reliability/TransientFailureClassifier`
+com as exceções transitórias das suas dependências e passe `TransientFailureClassifier.IsTransient` ao
+`ReliableMessageProcessor`.
 
 - Consumer derivado do `KafkaEventConsumer<TEvent>` do serviço (ou do loop equivalente), com `IsValid` que
   rejeita eventos sem os campos obrigatórios (ex.: `EventId` vazio, `TenantId` ausente). Inválido = falha

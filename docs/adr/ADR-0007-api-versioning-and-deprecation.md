@@ -67,3 +67,9 @@ Uma mudança incompatível em uma rota v1 exige aprovação explícita e registr
 - As datas de anúncio e sunset estão duplicadas nas cópias de `DeprecatedRouteAttribute` (não há biblioteca compartilhada).
 - A remoção depois de 2027-01-23 ainda precisa ser planejada: listar as rotas, confirmar a ausência de chamadas (logs do gateway e de cada serviço) e retirar as rotas do `ocelot.json` junto com os controllers.
 - Ainda não há verificação automática de compatibilidade de contrato no CI (`backward-compatibility.md` recomenda). Por enquanto, a proteção são os testes de contrato v1 de cada serviço.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **`DeprecatedRoute` em `libs/` (2026-12-23, ADR-0017).** O atributo e as datas de anúncio e sunset estão uma vez só em `libs/src/Sentinel.Http.AspNetCore` (`Sentinel.Http.DeprecatedRouteAttribute`), usado pelas sete Apis com rotas depreciadas.

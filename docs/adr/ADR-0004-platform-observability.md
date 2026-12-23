@@ -123,4 +123,4 @@ Alternativas consideradas:
 
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
-- **`KafkaTracing` em `libs/` (2026-12-23, ADR-0017).** As nove cópias de `Messaging/KafkaTracing` deram lugar a `libs/src/Sentinel.Messaging`, com o mesmo `ActivitySource` (`Sentinel.Messaging`). `ObservabilityExtensions` continua com uma cópia por Api.
+- **`KafkaTracing` em `libs/` (2026-12-23, ADR-0017).** As nove cópias de `Messaging/KafkaTracing` deram lugar a `libs/src/Sentinel.Messaging`, com o mesmo `ActivitySource` (`Sentinel.Messaging`). `ObservabilityExtensions` também saiu das dez cópias e está em `libs/src/Sentinel.Observability.AspNetCore` (namespace `Sentinel.Observability`), usada pelas nove Apis e pelo api-gateway; os pacotes Serilog e OpenTelemetry vêm dela.

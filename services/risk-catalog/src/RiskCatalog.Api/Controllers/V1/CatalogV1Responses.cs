@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RiskCatalog.Api.Contracts;
 using RiskCatalog.Application.DTO;
+using Sentinel.Http;
 
 namespace RiskCatalog.Api.Controllers.V1;
 

@@ -52,11 +52,22 @@ compartilhadas como trabalho planejado.
    todos os serviços que a usam. O CI já compila e testa a solution inteira, então nada a mais é necessário.
 6. **Docker.** Cada Dockerfile que usa uma lib copia `libs/` do contexto `repo-root`, que o compose já define para
    todos os serviços (`COPY --from=repo-root libs /libs`, como já é feito com `Directory.Packages.props`).
-7. **Migração gradual, por bloco.** Cada bloco sai das cópias para uma lib num PR próprio, só quando as cópias forem
-   idênticas ou quando a diferença couber num ponto de extensão. O primeiro PR leva `Metering/` e `KafkaTracing`. Os
-   próximos candidatos são o kit de confiabilidade, `ObservabilityExtensions`, `ServiceTokenHandler` e os utilitários
-   de `Contracts/`. `ApiProblems`, `JwtAuthenticationExtensions`, `TenantBillingGateway` e o outbox ficam nos serviços
-   até haver uma decisão própria.
+7. **O que migra e o que fica.** Migram os blocos idênticos, ou cuja diferença cabe num ponto de extensão:
+
+   | Lib | Conteúdo | Antes |
+   | --- | --- | --- |
+   | `Sentinel.Messaging` | `KafkaTracing` e o kit de confiabilidade (`Sentinel.Messaging.Reliability`) | 9 e 5 cópias |
+   | `Sentinel.Metering` (+ `.Abstractions`, `.AspNetCore`) | medição de requisições (ADR-0016) | 6 cópias |
+   | `Sentinel.Security` | tokens de serviço (`ServiceTokenOptions`, `ServiceTokenProvider`, `ServiceTokenHandler`, `AddServiceTokens`) | 5 cópias |
+   | `Sentinel.Observability.AspNetCore` | `ObservabilityExtensions` (ADR-0004) | 10 cópias, com o api-gateway |
+   | `Sentinel.Http.AspNetCore` | `DeprecatedRouteAttribute` (ADR-0007), `ProblemResult`, `Pagination` | 7 cópias |
+
+   O `TransientFailureClassifier` continua em cada serviço, porque cada um reconhece as exceções das suas
+   dependências. Ele é passado ao `ReliableMessageProcessor` como `Func<Exception, bool>` (decisão 4). Ficam nos
+   serviços, por dependerem de códigos de erro, papéis, esquemas ou variantes de cada um: `ApiProblems`,
+   `ModelValidationProblems` (usa o `ApiProblems`), `ApiExceptionHandler`, `ResponseBaseDTO`,
+   `JwtAuthenticationExtensions`, `TenantAccessEvaluator`, `TenantBillingGateway` e o outbox. Migrar um deles depois
+   segue as decisões 2 a 4.
 
 ## Alternativas consideradas
 

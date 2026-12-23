@@ -1,4 +1,3 @@
-using Ingestion.Api.Contracts;
 using Ingestion.Api.Security;
 using Ingestion.Application.Commands;
 using Ingestion.Application.DTO;
@@ -7,6 +6,7 @@ using Ingestion.Application.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Ingestion.Api.Controllers;
 

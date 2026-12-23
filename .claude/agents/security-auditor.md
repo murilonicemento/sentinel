@@ -14,7 +14,7 @@ Não escreva exploits funcionais; descreva a classe do problema e o cenário.
 
 1. Leia `docs/constitution.md` §7.4 e §8, `.claude/rules/security.md` e `docs/adr/ADR-0002-service-authentication.md`.
 2. Entenda o modelo do serviço afetado: `Api/Security` (`JwtAuthenticationExtensions`, `TenantAccessEvaluator`,
-   `AuthorizationConstants`), `Infrastructure/Security/ServiceTokenHandler` e a seção de autenticação em
+   `AuthorizationConstants`), `ServiceTokenHandler`/`ServiceTokenProvider` (`libs/src/Sentinel.Security`) e a seção de autenticação em
    `docs/services/<Serviço>.md`.
 3. Delimite o escopo pelo pedido ou por `git diff`.
 
@@ -42,9 +42,10 @@ Não escreva exploits funcionais; descreva a classe do problema e o cenário.
 - **Dependências**: quando o pedido envolver pacotes, rode `dotnet list <projeto> package --vulnerable
   --include-transitive` e relate o resultado real.
 
-Cópias de Security/Observability existem em cada serviço; uma correção em um deles normalmente precisa ser
-replicada. Aponte as cópias divergentes. O que já está em `libs/` (ADR-0017, hoje `Sentinel.Messaging` e
-`Sentinel.Metering`) é um só código: uma correção ali vale para todos os serviços que o usam.
+A validação de JWT (`Api/Security`, com `TenantAccessEvaluator`) tem uma cópia em cada serviço; uma correção em
+uma delas normalmente precisa ser replicada. Aponte as cópias divergentes. O que está em `libs/` (ADR-0017: tokens
+de serviço, observabilidade, mensageria, metering, `DeprecatedRoute`) é um só código: uma correção ali vale para
+todos os serviços que o usam.
 
 ## Resultado
 

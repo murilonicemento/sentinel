@@ -53,17 +53,23 @@ Depois de gerar:
 ## 3. Estrutura interna
 
 Copie a estrutura de um serviço de referência do mesmo porte (alert-orchestrator ou tenants-billing) e ajuste
-nomes e namespaces. O código técnico já migrado para `libs/` (ADR-0017) é referenciado, não copiado:
-`Sentinel.Messaging` (`KafkaTracing`) na Infrastructure e, se a API tiver dados por tenant, `Sentinel.Metering` na
-Infrastructure e `Sentinel.Metering.AspNetCore` na Api (ADR-0016). Os demais itens abaixo ainda são cópias
-intencionais e devem ficar em sincronia com as dos outros serviços.
+nomes e namespaces. O código técnico de `libs/` (ADR-0017) é referenciado, não copiado:
+
+- na Api: `Sentinel.Observability.AspNetCore` (`AddSentinelObservability`), `Sentinel.Http.AspNetCore`
+  (`ProblemResult`, `Pagination`, `DeprecatedRoute`) e, se a API tiver dados por tenant,
+  `Sentinel.Metering.AspNetCore` (ADR-0016);
+- na Infrastructure: `Sentinel.Messaging` (`KafkaTracing` e o kit de confiabilidade) se usar Kafka,
+  `Sentinel.Security` (`AddServiceTokens`, `ServiceTokenHandler`) se chamar outros serviços e `Sentinel.Metering`
+  junto com o `.AspNetCore`.
+
+Os itens da tabela abaixo são cópias intencionais e devem ficar em sincronia com as dos outros serviços.
 
 | Camada | Itens |
 | --- | --- |
-| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `Pagination`, `ProblemResult`), `Security/` (`JwtAuthenticationExtensions`, `JwtOptions`, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
+| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `ModelValidationProblems`), `Security/` (`JwtAuthenticationExtensions`, `JwtOptions`, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
 | Application | casos de uso, DTOs, portas (interfaces); MediatR só se o serviço precisar de CQRS (skill `cqrs-implementation`) |
 | Domain | agregados, value objects, enums, eventos de domínio, interfaces de repositório (skill `create-entity`) |
-| Infrastructure | `ServiceCollectionExtensions.Add<Pascal>Infrastructure`, persistência, `Messaging/` (com `Reliability/` e referência a `Sentinel.Messaging` se consumir/publicar), `Security/ServiceTokenHandler` se chamar outros serviços |
+| Infrastructure | `ServiceCollectionExtensions.Add<Pascal>Infrastructure`, persistência, `Messaging/` (com `Reliability/TransientFailureClassifier` se consumir), `Security/ServiceTokenHandler` se chamar outros serviços |
 
 Configurações obrigatórias (Kafka, URLs de outros serviços, connection strings) são lidas no registro e falham
 na inicialização com o nome da chave; sem fallback `localhost` no código. Valores locais vão em

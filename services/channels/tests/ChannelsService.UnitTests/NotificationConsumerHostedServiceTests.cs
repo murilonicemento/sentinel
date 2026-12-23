@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
+using Sentinel.Messaging.Reliability;
 
 namespace ChannelsService.UnitTests;
 
@@ -71,7 +72,8 @@ public sealed class NotificationConsumerHostedServiceTests
         using var services = new ServiceCollection().AddSingleton(dispatch.Object).BuildServiceProvider();
         var sink = new RecordingSink();
         var hosted = new NotificationConsumerHostedService(consumer.Object, "notification-events",
-            new ReliableMessageProcessor(sink, "channels-service-group", FastRetries, NullLogger.Instance),
+            new ReliableMessageProcessor(sink, "channels-service-group", FastRetries,
+                TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, services.GetRequiredService<IServiceScopeFactory>(),
             NullLogger<NotificationConsumerHostedService>.Instance);
 

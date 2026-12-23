@@ -1,7 +1,7 @@
-using ApiGateway.Api.Observability;
 using ApiGateway.Api.RateLimiting;
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
+using Sentinel.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -3,11 +3,11 @@ using Confluent.Kafka;
 using Geospatial.Domain.Events;
 using Geospatial.Domain.Repositories;
 using Geospatial.Infrastructure.Messaging.Events;
-using Geospatial.Infrastructure.Messaging.Reliability;
 using Geospatial.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.Infrastructure.Messaging.Consumers;
 

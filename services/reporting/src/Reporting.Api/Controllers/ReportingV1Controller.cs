@@ -8,6 +8,7 @@ using Reporting.Application.Interfaces;
 using Reporting.Application.Models;
 using Reporting.Application.Services;
 using Reporting.Domain.Entities;
+using Sentinel.Http;
 
 namespace Reporting.Api.Controllers;
 

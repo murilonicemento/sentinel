@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nest;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.Infrastructure;
 
@@ -96,7 +97,7 @@ public static class ServiceCollectionExtension
             sp.GetRequiredService<IProducer<Null, string>>(),
             sp.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value.DeadLetterTopic));
         services.AddSingleton(sp => new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(),
-            "geospatial-service-consumer", reliability,
+            "geospatial-service-consumer", reliability, TransientFailureClassifier.IsTransient,
             sp.GetRequiredService<ILogger<ReliableMessageProcessor>>()));
 
         return services;

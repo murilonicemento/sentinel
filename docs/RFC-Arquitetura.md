@@ -157,8 +157,8 @@ Concluídos desde o rascunho: contratos de eventos (ADR-0008 a ADR-0012), CI com
 retry e DLQ no Kafka (ADR-0003), monitoramento e alertas (ADR-0006).
 
 1. Deploy em Kubernetes (Helm, autoescala).
-2. Bibliotecas compartilhadas para o código hoje copiado entre serviços: decididas no ADR-0017 (`libs/`), com
-   `Metering` e `KafkaTracing` migrados; os demais blocos migram um PR por vez.
+2. Bibliotecas compartilhadas: feitas no ADR-0017 (`libs/`). O que ainda é copiado depende de códigos de erro,
+   papéis ou esquemas de cada serviço e só migra com um ponto de extensão.
 3. Transactional Outbox nos demais produtores de eventos.
 4. Provedor de identidade definitivo (ADR-0002).
 5. Remoção dos tópicos depreciados após 2027-01-31 (ADR-0012).

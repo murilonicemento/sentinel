@@ -6,6 +6,7 @@ using Ingestion.Application.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Ingestion.Api.Controllers;
 

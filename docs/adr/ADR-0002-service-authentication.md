@@ -95,3 +95,9 @@ risk-evaluation voltou a chamar o risk-catalog, apenas para copiar a versão pub
 Este ADR é a resposta à decisão D-5 do relatório de validação: emissor `sentinel` e audiência `sentinel` (`Jwt:Issuer` / `Jwt:Audience` nos `appsettings.json` de cada serviço), modelo de opções do audit-compliance e chave fornecida fora dos arquivos versionados. Não há provedor de identidade, então quem emite os tokens de usuário continua em aberto (primeira decisão pendente acima).
 
 Desde a Fase 7, o `api-gateway` aplica limitação de taxa por IP de origem, em janela fixa (GW-03, `RateLimiting:PermitLimit` / `WindowSeconds`). Ele continua sem validar tokens. Das pendências acima, sai a limitação de taxa no gateway e fica a autenticação nele.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Tokens de serviço em `libs/` (2026-12-23, ADR-0017).** `ServiceTokenOptions`, `ServiceTokenProvider`, `ServiceTokenHandler` e `AddServiceTokens` estão em `libs/src/Sentinel.Security`, usados por ingestion, risk-catalog, risk-evaluation, alert-orchestrator e channels. A validação de JWT (`JwtAuthenticationExtensions`, `TenantAccessEvaluator`) continua com uma cópia por serviço, porque cada um tem seus papéis.

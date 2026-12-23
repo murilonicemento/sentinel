@@ -16,7 +16,6 @@ using AlertOrchestrator.Infrastructure.Observability;
 using AlertOrchestrator.Infrastructure.Options;
 using AlertOrchestrator.Infrastructure.Persistence;
 using AlertOrchestrator.Infrastructure.Persistence.Repositories;
-using AlertOrchestrator.Infrastructure.Security;
 using AlertOrchestrator.Infrastructure.Services;
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +23,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Security;
 
 namespace AlertOrchestrator.Infrastructure;
 
@@ -146,7 +147,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDeadLetterSink>(_ =>
             new KafkaDeadLetterSink(options.KafkaBootstrapServers, options.DeadLetterTopic));
         services.AddSingleton(sp => new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(),
-            options.ConsumerGroupId, reliabilityOptions,
+            options.ConsumerGroupId, reliabilityOptions, TransientFailureClassifier.IsTransient,
             sp.GetRequiredService<ILoggerFactory>().CreateLogger<ReliableMessageProcessor>()));
 
         services.AddHostedService(sp => new RiskUpdatedEventConsumer(

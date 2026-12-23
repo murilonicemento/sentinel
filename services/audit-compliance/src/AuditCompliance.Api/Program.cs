@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using AuditCompliance.Api.Errors;
 using AuditCompliance.Api.Filters;
-using AuditCompliance.Api.Observability;
 using AuditCompliance.Api.Security;
 using AuditCompliance.Application;
 using AuditCompliance.Infrastructure;
@@ -16,6 +15,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Sentinel.Metering;
+using Sentinel.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 

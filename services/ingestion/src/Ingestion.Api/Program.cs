@@ -2,7 +2,6 @@ using System.Net;
 using Ingestion.Api.Contracts;
 using Ingestion.Api.Filters;
 using Ingestion.Api.Middlewares;
-using Ingestion.Api.Observability;
 using Ingestion.Api.Security;
 using Ingestion.Application;
 using Ingestion.Infrastructure.Read;
@@ -20,6 +19,8 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Scalar.AspNetCore;
 using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 namespace Ingestion.Api;
 

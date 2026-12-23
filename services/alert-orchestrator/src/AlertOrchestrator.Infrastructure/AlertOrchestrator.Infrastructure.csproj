@@ -29,6 +29,7 @@
         <ProjectReference Include="../AlertOrchestrator.Application/AlertOrchestrator.Application.csproj" />
         <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
         <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
     </ItemGroup>
 
 </Project>

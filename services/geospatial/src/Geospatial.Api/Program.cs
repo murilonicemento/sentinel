@@ -1,7 +1,6 @@
 using Geospatial.Api.Contracts;
 using Geospatial.Api.Middlewares;
 using Geospatial.Api.Options;
-using Geospatial.Api.Observability;
 using Geospatial.Api.Security;
 using Geospatial.Application.Interfaces.UseCases;
 using Geospatial.Application.UseCases;
@@ -10,6 +9,8 @@ using Geospatial.Infrastructure.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 using Serilog;
+using Sentinel.Observability;
+using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 

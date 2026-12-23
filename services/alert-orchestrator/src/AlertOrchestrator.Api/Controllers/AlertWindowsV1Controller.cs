@@ -6,6 +6,7 @@ using AlertOrchestrator.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace AlertOrchestrator.Api.Controllers;
 

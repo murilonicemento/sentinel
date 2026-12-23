@@ -11,8 +11,8 @@ using Polly.Extensions.Http;
 using RiskCatalog.Infrastructure.HttpClients;
 using RiskCatalog.Infrastructure.Persistence.DatabaseContext;
 using RiskCatalog.Infrastructure.Persistence.Repositories;
-using RiskCatalog.Infrastructure.Security;
 using StackExchange.Redis;
+using Sentinel.Security;
 
 namespace RiskCatalog.Infrastructure;
 

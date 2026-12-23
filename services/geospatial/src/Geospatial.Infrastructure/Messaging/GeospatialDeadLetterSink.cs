@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Confluent.Kafka;
-using Geospatial.Infrastructure.Messaging.Reliability;
 using LegacyDeadLetterEnvelope = Geospatial.Infrastructure.Messaging.Events.DeadLetterEnvelope;
 using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.Infrastructure.Messaging;
 

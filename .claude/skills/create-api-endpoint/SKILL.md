@@ -26,8 +26,8 @@ argument-hint: <serviço> <MÉTODO> <recurso>
 - Erro: Problem Details (RFC 9457) via `ApiProblems.Create(HttpContext, status, "CODIGO_ESTAVEL", "mensagem")`
   com extensões `code` e `traceId`. Códigos em `UPPER_SNAKE_CASE`, reutilizando os existentes
   (`VALIDATION_ERROR`, `TENANT_ACCESS_DENIED`, `<RECURSO>_NOT_FOUND`).
-- Coleções: `page`/`pageSize` via `Contracts/Pagination.TryResolve` do serviço (se não houver, copie o de
-  alert-orchestrator; padrão 10, máximo 50, início em 1), ordenação
+- Coleções: `page`/`pageSize` via `Pagination.TryResolve` de `libs/src/Sentinel.Http.AspNetCore` (padrão 10,
+  máximo 50, início em 1), ordenação
   determinística com desempate por id, resposta com página, tamanho, total de itens e de páginas.
 - Datas ISO 8601 em UTC; datas sem hora em `YYYY-MM-DD`.
 
