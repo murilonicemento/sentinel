@@ -16,16 +16,18 @@ public sealed class KafkaTenantEventPublisher : ITenantEventPublisher
 
     public async Task PublishAsync(string eventType, object payload, CancellationToken cancellationToken = default)
     {
-        var message = new
-        {
-            eventType,
-            occurredAt = DateTime.UtcNow,
-            payload
-        };
-
-        var json = System.Text.Json.JsonSerializer.Serialize(message);
+        var json = Serialize(eventType, payload);
         var kafkaMessage = new Message<Null, string> { Value = json, Headers = new Headers() };
         using var activity = KafkaTracing.StartPublish(_topic, kafkaMessage.Headers);
         await _producer.ProduceAsync(_topic, kafkaMessage, cancellationToken);
     }
+
+    /// <summary>The <c>tenants-billing-events</c> envelope, shared with the outbox publisher.</summary>
+    public static string Serialize(string eventType, object payload) =>
+        System.Text.Json.JsonSerializer.Serialize(new
+        {
+            eventType,
+            occurredAt = DateTime.UtcNow,
+            payload
+        });
 }

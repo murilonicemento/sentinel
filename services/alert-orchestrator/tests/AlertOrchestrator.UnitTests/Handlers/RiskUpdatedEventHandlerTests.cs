@@ -257,4 +257,50 @@ public class RiskUpdatedEventHandlerTests
         _idempotencyService.Verify(x => x.AbandonAsync(notification.EventId, It.IsAny<CancellationToken>()), Times.Once);
         _idempotencyService.Verify(x => x.CompleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    /// <summary>
+    /// With the transactional outbox, publishing only stages a message: it is committed by the next save of the window.
+    /// Every message of a trigger must therefore be published before the window is saved, or it would be left out of
+    /// the transaction.
+    /// </summary>
+    [Fact]
+    public async Task Handle_WhenAlertTriggers_PublishesEveryMessageBeforeSavingTheWindow()
+    {
+        var tenantId = Guid.NewGuid().ToString();
+        var notification = new RiskUpdatedEvent(Guid.NewGuid(), "region-1", "flood", 150, tenantId, DateTime.UtcNow,
+            new Dictionary<string, string>());
+        var calls = new List<string>();
+
+        _idempotencyService
+            .Setup(x => x.TryBeginAsync(notification.EventId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(IdempotencyClaimResult.Acquired);
+        _configurationPort
+            .Setup(x => x.GetConfigurationAsync(notification.RiskType, notification.TenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TriggerRuleConfiguration(100, TimeSpan.FromMinutes(30), 1, 1, RequireSensor: false,
+                RequireSatellite: false));
+        _windowRepository
+            .Setup(x => x.GetOpenWindowAsync(notification.Region, It.IsAny<RiskType>(), notification.TenantId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AlertWindow?)null);
+        _windowRepository.Setup(x => x.AddAsync(It.IsAny<AlertWindow>(), It.IsAny<CancellationToken>()))
+            .Callback(() => calls.Add("add")).Returns(Task.CompletedTask);
+        _windowRepository.Setup(x => x.UpdateAsync(It.IsAny<AlertWindow>(), It.IsAny<CancellationToken>()))
+            .Callback(() => calls.Add("update")).Returns(Task.CompletedTask);
+        _eventPublisher.Setup(x => x.PublishAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()))
+            .Callback<object, CancellationToken>((e, _) => calls.Add(e.GetType().Name)).Returns(Task.CompletedTask);
+        _commandPublisher.Setup(x => x.PublishAsync(It.IsAny<TriggerAlertCommand>(), It.IsAny<CancellationToken>()))
+            .Callback(() => calls.Add("command")).Returns(Task.CompletedTask);
+        _usagePublisher.Setup(x => x.PublishAsync(It.IsAny<TenantUsageEvent>(), It.IsAny<CancellationToken>()))
+            .Callback(() => calls.Add("usage")).Returns(Task.CompletedTask);
+        _reportingPublisher.Setup(x => x.PublishAsync(It.IsAny<ReportingEventEnvelope>(), It.IsAny<CancellationToken>()))
+            .Callback(() => calls.Add("reporting")).Returns(Task.CompletedTask);
+
+        await CreateHandler().Handle(notification, CancellationToken.None);
+
+        Assert.True(calls.IndexOf(nameof(AlertWindowOpenedEvent)) < calls.IndexOf("add"), string.Join(", ", calls));
+        var save = calls.LastIndexOf("update");
+        Assert.All(new[] { nameof(AlertTriggeredEvent), "command", "usage", "reporting" },
+            message => Assert.InRange(calls.IndexOf(message), 0, save - 1));
+        Assert.Equal("update", calls[^1]);
+    }
 }

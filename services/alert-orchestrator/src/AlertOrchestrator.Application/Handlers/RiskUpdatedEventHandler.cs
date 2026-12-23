@@ -104,6 +104,11 @@ public sealed class RiskUpdatedEventHandler : INotificationHandler<RiskUpdatedEv
                     config.Threshold,
                     config.WindowDuration);
 
+                // Messages are published before the save that commits them (transactional outbox, ADR-0014).
+                foreach (var domainEvent in window.DomainEvents)
+                    await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
+                window.ClearDomainEvents();
+
                 await _windowRepository.AddAsync(window, cancellationToken);
 
                 _logger.LogInformation(
@@ -111,10 +116,6 @@ public sealed class RiskUpdatedEventHandler : INotificationHandler<RiskUpdatedEv
                     window.Id, notification.Region, notification.RiskType, config.Threshold);
 
                 _metrics.AlertWindowOpened(notification.Region, notification.RiskType);
-
-                foreach (var domainEvent in window.DomainEvents)
-                    await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
-                window.ClearDomainEvents();
             }
 
             var signal = new Signal(
@@ -140,14 +141,7 @@ public sealed class RiskUpdatedEventHandler : INotificationHandler<RiskUpdatedEv
 
             if (window.TryTrigger(notification.RiskScore, quorumConfig))
             {
-                await _windowRepository.UpdateAsync(window, cancellationToken);
-
-                _metrics.AlertTriggered(notification.Region, notification.RiskType, window.Signals.Count);
-                _logger.LogInformation(
-                    "AlertTriggered: Window {WindowId} triggered with {SignalCount} signals. Score: {Score}, Region: {Region}, RiskType: {RiskType}",
-                    window.Id, window.Signals.Count, notification.RiskScore, notification.Region,
-                    notification.RiskType);
-
+                // Every message of the trigger is published before the save that commits them (ADR-0014).
                 foreach (var domainEvent in window.DomainEvents)
                     await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
                 window.ClearDomainEvents();
@@ -166,6 +160,14 @@ public sealed class RiskUpdatedEventHandler : INotificationHandler<RiskUpdatedEv
                 await _commandPublisher.PublishAsync(command, cancellationToken);
                 await _triggeredAlertReporter.ReportAsync(window.TenantId, window.Id, window.Region,
                     notification.RiskScore, command.TriggeredAt, cancellationToken);
+
+                await _windowRepository.UpdateAsync(window, cancellationToken);
+
+                _metrics.AlertTriggered(notification.Region, notification.RiskType, window.Signals.Count);
+                _logger.LogInformation(
+                    "AlertTriggered: Window {WindowId} triggered with {SignalCount} signals. Score: {Score}, Region: {Region}, RiskType: {RiskType}",
+                    window.Id, window.Signals.Count, notification.RiskScore, notification.Region,
+                    notification.RiskType);
             }
             else
             {

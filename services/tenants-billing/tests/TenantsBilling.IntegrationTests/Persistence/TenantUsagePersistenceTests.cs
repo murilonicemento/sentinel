@@ -54,7 +54,7 @@ public class TenantUsagePersistenceTests : IClassFixture<TenantsBillingPostgresF
 
     private static TenantManagementService Service(TenantsBillingDbContext context) => new(
         new PostgresTenantRepository(context), new PostgresPlanRepository(context), new NullPublisher(),
-        new PostgresTenantUsageRepository(context), new NullAudit(), new NullAudit());
+        new PostgresTenantUsageRepository(context), new NullAudit(), new NullAudit(), new EfUnitOfWork(context));
 
     [Fact]
     public async Task Schema_MatchesTheModel()

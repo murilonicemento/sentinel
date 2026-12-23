@@ -76,6 +76,11 @@ public sealed class RegionIntersectedEventHandler : INotificationHandler<RegionI
                     config.Threshold,
                     config.WindowDuration);
 
+                // Messages are published before the save that commits them (transactional outbox, ADR-0014).
+                foreach (var domainEvent in window.DomainEvents)
+                    await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
+                window.ClearDomainEvents();
+
                 await _windowRepository.AddAsync(window, cancellationToken);
 
                 _logger.LogInformation(
@@ -83,10 +88,6 @@ public sealed class RegionIntersectedEventHandler : INotificationHandler<RegionI
                     window.Id, notification.Region, notification.IntersectingRegion);
 
                 _metrics.AlertWindowOpened(notification.Region, notification.RiskType);
-
-                foreach (var domainEvent in window.DomainEvents)
-                    await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
-                window.ClearDomainEvents();
             }
 
             var signal = new Signal(
@@ -116,14 +117,7 @@ public sealed class RegionIntersectedEventHandler : INotificationHandler<RegionI
 
             if (window.TryTrigger(notification.Severity, quorumConfig))
             {
-                await _windowRepository.UpdateAsync(window, cancellationToken);
-
-                _metrics.AlertTriggered(notification.Region, notification.RiskType, window.Signals.Count);
-                _logger.LogInformation(
-                    "AlertTriggered: Region intersection window {WindowId} triggered. Severity: {Severity}, Signals: {SignalCount}, Region: {Region}, IntersectingRegion: {IntersectingRegion}",
-                    window.Id, notification.Severity, window.Signals.Count, notification.Region,
-                    notification.IntersectingRegion);
-
+                // Every message of the trigger is published before the save that commits them (ADR-0014).
                 foreach (var domainEvent in window.DomainEvents)
                     await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
                 window.ClearDomainEvents();
@@ -142,6 +136,14 @@ public sealed class RegionIntersectedEventHandler : INotificationHandler<RegionI
                 await _commandPublisher.PublishAsync(command, cancellationToken);
                 await _triggeredAlertReporter.ReportAsync(window.TenantId, window.Id, window.Region,
                     notification.Severity, command.TriggeredAt, cancellationToken);
+
+                await _windowRepository.UpdateAsync(window, cancellationToken);
+
+                _metrics.AlertTriggered(notification.Region, notification.RiskType, window.Signals.Count);
+                _logger.LogInformation(
+                    "AlertTriggered: Region intersection window {WindowId} triggered. Severity: {Severity}, Signals: {SignalCount}, Region: {Region}, IntersectingRegion: {IntersectingRegion}",
+                    window.Id, notification.Severity, window.Signals.Count, notification.Region,
+                    notification.IntersectingRegion);
             }
             else
             {

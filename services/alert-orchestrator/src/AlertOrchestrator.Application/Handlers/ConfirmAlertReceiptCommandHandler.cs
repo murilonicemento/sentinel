@@ -40,13 +40,14 @@ public sealed class ConfirmAlertReceiptCommandHandler
         if (!window.ConfirmReceipt())
             return ConfirmAlertReceiptOutcomeEnum.NotTriggered;
 
-        await _windowRepository.UpdateAsync(window, cancellationToken);
-
-        _metrics.AlertConfirmed(window.Region, window.RiskType.ToString());
-
+        // Published before the save that commits it (transactional outbox, ADR-0014).
         foreach (var domainEvent in window.DomainEvents)
             await _eventPublisher.PublishAsync(domainEvent, cancellationToken);
         window.ClearDomainEvents();
+
+        await _windowRepository.UpdateAsync(window, cancellationToken);
+
+        _metrics.AlertConfirmed(window.Region, window.RiskType.ToString());
 
         _logger.LogInformation(
             "AlertConfirmed: Window {WindowId} confirmed by {ConfirmedBy}. Region: {Region}, RiskType: {RiskType}",

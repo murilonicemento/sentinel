@@ -1,5 +1,6 @@
 using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Errors;
+using TenantsBilling.Application.Persistence;
 using TenantsBilling.Domain.Aggregates;
 using TenantsBilling.Domain.Enums;
 using TenantsBilling.Domain.Events;
@@ -19,11 +20,14 @@ public sealed class TenantManagementService
     private readonly TimeProvider _timeProvider;
     private readonly IAuditEventPublisher _auditPublisher;
     private readonly ICurrentActor _currentActor;
+    private readonly IUnitOfWork _unitOfWork;
 
     public TenantManagementService(ITenantRepository tenantRepository, IPlanRepository planRepository,
         ITenantEventPublisher eventPublisher, ITenantUsageRepository usageRepository,
-        IAuditEventPublisher auditPublisher, ICurrentActor currentActor, TimeProvider? timeProvider = null)
+        IAuditEventPublisher auditPublisher, ICurrentActor currentActor, IUnitOfWork unitOfWork,
+        TimeProvider? timeProvider = null)
     {
+        _unitOfWork = unitOfWork;
         _auditPublisher = auditPublisher;
         _currentActor = currentActor;
         _tenantRepository = tenantRepository;
@@ -52,12 +56,15 @@ public sealed class TenantManagementService
                 "Plan not found.");
 
         var tenant = Tenant.Create(command.Name, command.PlanId, command.Region, command.TimeZone);
-        await _tenantRepository.AddAsync(tenant, cancellationToken);
-        await _eventPublisher.PublishAsync("TenantCreated", new { tenant.Id, tenant.Name, tenant.PlanId, tenant.Region, tenant.TimeZone }, cancellationToken);
-        await _auditPublisher.PublishAsync(AuditEventEnvelope.TenantCreated(tenant, _currentActor.Get()),
-            cancellationToken);
-
-        return tenant;
+        // The tenant and its messages commit together (transactional outbox, ADR-0014).
+        return await _unitOfWork.ExecuteAsync(async ct =>
+        {
+            await _tenantRepository.AddAsync(tenant, ct);
+            await _eventPublisher.PublishAsync("TenantCreated",
+                new { tenant.Id, tenant.Name, tenant.PlanId, tenant.Region, tenant.TimeZone }, ct);
+            await _auditPublisher.PublishAsync(AuditEventEnvelope.TenantCreated(tenant, _currentActor.Get()), ct);
+            return tenant;
+        }, cancellationToken);
     }
 
     public Task<TenantQuotaStatus> RegisterUsageAsync(Guid tenantId, int eventsConsumed, int alertsTriggered, int apiRequests, int channelUsage, CancellationToken cancellationToken = default)
@@ -97,15 +104,27 @@ public sealed class TenantManagementService
         var result = usage.Record(eventsConsumed, alertsTriggered, apiRequests, channelUsage, plan, now.UtcDateTime);
         try
         {
-            await _usageRepository.SaveAsync(usage, sourceEventId, cancellationToken);
+            // The usage and its quota event commit together (transactional outbox, ADR-0014).
+            return await _unitOfWork.ExecuteAsync(async ct =>
+            {
+                await _usageRepository.SaveAsync(usage, sourceEventId, ct);
+                await PublishQuotaEventAsync(tenant, usage, result, eventsConsumed, alertsTriggered, apiRequests,
+                    channelUsage, sourceEventId, ct);
+                return result.Status;
+            }, cancellationToken);
         }
         catch (DuplicateUsageEventException)
         {
             // Another consumer recorded the same event first; its totals are the ones that count.
             return result.Status;
         }
+    }
 
-        // Quota events are published once per period and level, when the status escalates.
+    /// <summary>Quota events are published once per period and level, when the status escalates.</summary>
+    private async Task PublishQuotaEventAsync(Tenant tenant, TenantUsage usage, UsageRecordResult result,
+        int eventsConsumed, int alertsTriggered, int apiRequests, int channelUsage, string? sourceEventId,
+        CancellationToken cancellationToken)
+    {
         if (result.Escalated)
         {
             var eventType = result.Status == TenantQuotaStatus.HardLimit
@@ -124,8 +143,6 @@ public sealed class TenantManagementService
                 UsagePercentage = Math.Round(result.UsagePercentage, 2)
             }, cancellationToken);
         }
-
-        return result.Status;
     }
 
     public Task<Tenant?> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken = default)
@@ -157,19 +174,25 @@ public sealed class TenantManagementService
         var current = tenant.Status;
         if (!tenant.ChangeStatus(target)) return tenant;
 
-        if (!await _tenantRepository.UpdateStatusAsync(tenant, current, cancellationToken))
-            throw new TenantsBillingException(TenantsBillingErrorKind.Conflict, TenantsBillingErrorCodes.TenantStatusConflict,
-                "The tenant's status was changed by another request. Read it again and retry.");
-
         var eventType = target switch
         {
             TenantStatus.Suspended => "TenantSuspended",
             TenantStatus.Canceled => "TenantCanceled",
             _ => "TenantReactivated"
         };
-        await _eventPublisher.PublishAsync(eventType, new { tenant.Id, tenant.Name, tenant.Status }, cancellationToken);
-        await _auditPublisher.PublishAsync(
-            AuditEventEnvelope.TenantStatusChanged(tenant, current, _currentActor.Get()), cancellationToken);
-        return tenant;
+
+        // The status and its messages commit together; a conflict rolls both back (ADR-0014).
+        return await _unitOfWork.ExecuteAsync(async ct =>
+        {
+            if (!await _tenantRepository.UpdateStatusAsync(tenant, current, ct))
+                throw new TenantsBillingException(TenantsBillingErrorKind.Conflict,
+                    TenantsBillingErrorCodes.TenantStatusConflict,
+                    "The tenant's status was changed by another request. Read it again and retry.");
+
+            await _eventPublisher.PublishAsync(eventType, new { tenant.Id, tenant.Name, tenant.Status }, ct);
+            await _auditPublisher.PublishAsync(
+                AuditEventEnvelope.TenantStatusChanged(tenant, current, _currentActor.Get()), ct);
+            return tenant;
+        }, cancellationToken);
     }
 }

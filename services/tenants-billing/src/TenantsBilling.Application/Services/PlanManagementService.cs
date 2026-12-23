@@ -1,3 +1,4 @@
+using TenantsBilling.Application.Persistence;
 using TenantsBilling.Domain.Aggregates;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Domain.Repositories;
@@ -17,9 +18,12 @@ public sealed class PlanManagementService
 {
     private readonly IPlanRepository _planRepository;
     private readonly ITenantEventPublisher _eventPublisher;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public PlanManagementService(IPlanRepository planRepository, ITenantEventPublisher eventPublisher)
+    public PlanManagementService(IPlanRepository planRepository, ITenantEventPublisher eventPublisher,
+        IUnitOfWork unitOfWork)
     {
+        _unitOfWork = unitOfWork;
         _planRepository = planRepository;
         _eventPublisher = eventPublisher;
     }
@@ -42,10 +46,14 @@ public sealed class PlanManagementService
             command.SoftLimitPercentage,
             command.HardLimitPercentage);
 
-        await _planRepository.AddAsync(plan, cancellationToken);
-        await _eventPublisher.PublishAsync("PlanCreated", new { plan.Id, plan.Name, plan.MaxEventsPerMonth }, cancellationToken);
-        await _eventPublisher.PublishAsync("PlanPolicyUpdated", new { plan.Id, plan.SoftLimitPercentage, plan.HardLimitPercentage }, cancellationToken);
-
-        return plan;
+        // The plan and its messages commit together (transactional outbox, ADR-0014).
+        return await _unitOfWork.ExecuteAsync(async ct =>
+        {
+            await _planRepository.AddAsync(plan, ct);
+            await _eventPublisher.PublishAsync("PlanCreated", new { plan.Id, plan.Name, plan.MaxEventsPerMonth }, ct);
+            await _eventPublisher.PublishAsync("PlanPolicyUpdated",
+                new { plan.Id, plan.SoftLimitPercentage, plan.HardLimitPercentage }, ct);
+            return plan;
+        }, cancellationToken);
     }
 }

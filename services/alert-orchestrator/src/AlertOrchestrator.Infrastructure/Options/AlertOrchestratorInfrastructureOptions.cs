@@ -22,5 +22,13 @@ public sealed class AlertOrchestratorInfrastructureOptions
     public TimeSpan? ExpirationCheckInterval { get; set; }
     public TimeSpan? EscalationCheckInterval { get; set; }
 
+    /// <summary>How often the outbox relay sends pending messages (ADR-0014). Only used with PostgreSQL.</summary>
+    public TimeSpan OutboxInterval { get; set; } = TimeSpan.FromSeconds(5);
+
+    public int OutboxBatchSize { get; set; } = 50;
+
+    /// <summary>How long sent outbox messages are kept before the relay deletes them.</summary>
+    public TimeSpan OutboxRetention { get; set; } = TimeSpan.FromDays(7);
+
     public string? TenantsBillingBaseUrl { get; set; }
 }

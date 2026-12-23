@@ -68,6 +68,7 @@ var databaseConfig = builder.Configuration.GetSection("Database");
 var cacheConfig = builder.Configuration.GetSection("Cache");
 var idempotencyConfig = builder.Configuration.GetSection("Idempotency");
 var servicesConfig = builder.Configuration.GetSection("Services");
+var outboxConfig = builder.Configuration.GetSection("Outbox");
 
 var infrastructureOptions = new AlertOrchestratorInfrastructureOptions
 {
@@ -87,6 +88,9 @@ var infrastructureOptions = new AlertOrchestratorInfrastructureOptions
     RedisConnectionString = cacheConfig.GetValue("RedisConnectionString", string.Empty),
     IdempotencyExpiration = TimeSpan.FromHours(idempotencyConfig.GetValue("ExpirationHours", 24)),
     ExpirationCheckInterval = TimeSpan.FromMinutes(idempotencyConfig.GetValue("CheckIntervalMinutes", 1)),
+    OutboxInterval = TimeSpan.FromSeconds(outboxConfig.GetValue("IntervalSeconds", 5)),
+    OutboxBatchSize = outboxConfig.GetValue("BatchSize", 50),
+    OutboxRetention = TimeSpan.FromDays(outboxConfig.GetValue("RetentionDays", 7)),
     TenantsBillingBaseUrl = servicesConfig["TenantsBillingBaseUrl"]
         ?? throw new InvalidOperationException("Configuration 'Services:TenantsBillingBaseUrl' is required.")
 };

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TenantsBilling.Infrastructure.Messaging.Outbox;
 using TenantsBilling.Infrastructure.Persistence.Entities;
 
 namespace TenantsBilling.Infrastructure.Persistence;
@@ -14,6 +15,7 @@ public sealed class TenantsBillingDbContext : DbContext
     public DbSet<PlanEntity> Plans => Set<PlanEntity>();
     public DbSet<TenantUsageEntity> TenantUsage => Set<TenantUsageEntity>();
     public DbSet<RecordedUsageEventEntity> RecordedUsageEvents => Set<RecordedUsageEventEntity>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -62,6 +64,22 @@ public sealed class TenantsBillingDbContext : DbContext
             entity.Property(x => x.SoftLimitPercentage).IsRequired();
             entity.Property(x => x.HardLimitPercentage).IsRequired();
             entity.Property(x => x.IsActive).IsRequired();
+        });
+
+        // Transactional outbox (ADR-0014); the relay reads pending messages oldest first.
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("outbox_messages");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(x => x.Topic).HasColumnName("topic").HasMaxLength(255).IsRequired();
+            entity.Property(x => x.Key).HasColumnName("key").HasMaxLength(255);
+            entity.Property(x => x.Payload).HasColumnName("payload").HasColumnType("jsonb").IsRequired();
+            entity.Property(x => x.TraceParent).HasColumnName("trace_parent").HasMaxLength(55);
+            entity.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            entity.Property(x => x.ProcessedAt).HasColumnName("processed_at");
+            entity.HasIndex(x => x.CreatedAt).HasDatabaseName("ix_outbox_messages_pending")
+                .HasFilter("processed_at IS NULL");
         });
     }
 }
