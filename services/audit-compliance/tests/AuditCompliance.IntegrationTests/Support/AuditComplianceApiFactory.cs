@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.MongoDb;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using AuditCompliance.Infrastructure.Metering;
+using AuditCompliance.IntegrationTests.Metering;
 
 namespace AuditCompliance.IntegrationTests.Support;
 
@@ -14,6 +18,8 @@ namespace AuditCompliance.IntegrationTests.Support;
 /// </summary>
 public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     // Sem credenciais: assim a imagem do mongo não sobe o servidor temporário de inicialização, cuja porta às vezes
     // ainda estava ocupada quando o mongod definitivo subia sob a carga da solution inteira (AUD-01: código 48,
     // "Address already in use").
@@ -60,6 +66,12 @@ public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         // UseSetting garante que os valores estejam disponíveis durante o registro dos serviços.
         foreach (var (key, value) in Settings()) builder.UseSetting(key, value);
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
+        });
     }
 
     protected virtual IEnumerable<KeyValuePair<string, string>> Settings()

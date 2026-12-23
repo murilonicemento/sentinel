@@ -10,6 +10,8 @@ using AlertOrchestrator.Infrastructure.Options;
 using AlertOrchestrator.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
+using AlertOrchestrator.Api.Metering;
+using AlertOrchestrator.Infrastructure.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -106,6 +108,15 @@ if (infrastructureOptions.UseRedis)
     readiness.AddRedis(infrastructureOptions.RedisConnectionString, name: "redis",
         tags: [ObservabilityExtensions.ReadinessTag], timeout: TimeSpan.FromSeconds(3));
 
+// API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddApiRequestMetering(
+    builder.Configuration["Kafka:BootstrapServers"]
+        ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+    builder.Configuration["ApiRequestMetering:Topic"]
+        ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
 var app = builder.Build();
 
 app.UseSentinelRequestLogging();
@@ -128,6 +139,7 @@ app.UseHttpsRedirection();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ApiRequestMeteringMiddleware>();
 app.MapControllers();
 app.MapSentinelOperationalEndpoints();
 

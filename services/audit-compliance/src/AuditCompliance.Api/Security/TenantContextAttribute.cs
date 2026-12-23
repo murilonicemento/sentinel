@@ -1,4 +1,5 @@
 using AuditCompliance.Api.Errors;
+using AuditCompliance.Api.Metering;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace AuditCompliance.Api.Security;
@@ -44,6 +45,7 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
         }
 
         httpContext.Items[ItemKey] = tenantId;
+        ApiRequestAttribution.Mark(httpContext, tenantId);
         await next();
     }
 

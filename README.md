@@ -139,8 +139,8 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 
 | Situação | Itens |
 |---|---|
-| Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
-| Planejado | Deploy em Kubernetes (Helm, autoescala); bibliotecas compartilhadas (hoje cada serviço tem sua cópia do código comum); medição de `ApiRequests`; provedor de identidade; remoção dos tópicos depreciados após 2027-01-31 (ADR-0012) |
+| Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); medição de requisições de API por tenant (ADR-0016); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
+| Planejado | Deploy em Kubernetes (Helm, autoescala); bibliotecas compartilhadas (hoje cada serviço tem sua cópia do código comum); provedor de identidade; remoção dos tópicos depreciados após 2027-01-31 (ADR-0012) |
 
 ## Licença
 

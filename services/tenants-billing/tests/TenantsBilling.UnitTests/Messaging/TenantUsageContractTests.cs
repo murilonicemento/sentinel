@@ -42,4 +42,21 @@ public class TenantUsageContractTests
         Assert.Equal(channels, usage.ChannelUsage);
         Assert.NotNull(usage.EventId);
     }
+
+    /// <summary>
+    /// API requests counted by ingestion, alert-orchestrator, channels, reporting, tenants-billing and audit-compliance
+    /// (ADR-0016); the sample is the one each producer's <c>ApiRequestMeterTests</c> serializes.
+    /// </summary>
+    [Fact]
+    public void ApiRequestUsage_IsReadWithItsRequestsAndEventId()
+    {
+        var usage = TenantUsageEventConsumerHostedService.ParseUsageEvent(
+            """{"TenantId":"6d3f1c8e-2b4a-4f1e-9c7d-1a2b3c4d5e6f","EventsConsumed":0,"AlertsTriggered":0,"ApiRequests":42,"ChannelUsage":0,"EventId":"3e7f9a1b-5c2d-8e4f-9a6b-7c8d9e0f1a2b"}""");
+
+        Assert.NotNull(usage);
+        Assert.Equal(Tenant, usage.TenantId);
+        Assert.Equal(42, usage.ApiRequests);
+        Assert.Equal((0, 0, 0), (usage.EventsConsumed, usage.AlertsTriggered, usage.ChannelUsage));
+        Assert.Equal(Guid.Parse("3e7f9a1b-5c2d-8e4f-9a6b-7c8d9e0f1a2b"), usage.EventId);
+    }
 }

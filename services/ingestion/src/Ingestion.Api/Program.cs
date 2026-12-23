@@ -19,6 +19,8 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Scalar.AspNetCore;
+using Ingestion.Api.Metering;
+using Ingestion.Infrastructure.Write.Metering;
 
 namespace Ingestion.Api;
 
@@ -130,6 +132,15 @@ public class Program
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
         builder.Services.AddIngestionAuthentication(builder.Configuration);
 
+        // API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddApiRequestMetering(
+            builder.Configuration["ConnectionStrings:Kafka"]
+                ?? throw new InvalidOperationException("Configuration 'ConnectionStrings:Kafka' is required."),
+            builder.Configuration["ApiRequestMetering:Topic"]
+                ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+            TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
         var app = builder.Build();
 
         app.UseSentinelRequestLogging();
@@ -153,6 +164,7 @@ public class Program
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseMiddleware<ApiRequestMeteringMiddleware>();
         app.UseMiddleware<ExceptionHandlingMiddleware>();
         app.MapControllers();
         app.MapSentinelOperationalEndpoints();

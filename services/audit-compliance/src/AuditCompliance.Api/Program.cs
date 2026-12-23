@@ -15,6 +15,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
+using AuditCompliance.Api.Metering;
+using AuditCompliance.Infrastructure.Metering;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -173,6 +175,15 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddAuditComplianceApplication();
 builder.Services.AddAuditComplianceInfrastructure(builder.Configuration);
 
+// API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddApiRequestMetering(
+    builder.Configuration["Kafka:BootstrapServers"]
+        ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+    builder.Configuration["ApiRequestMetering:Topic"]
+        ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
 var app = builder.Build();
 
 app.UseSentinelRequestLogging();
@@ -195,6 +206,7 @@ app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ApiRequestMeteringMiddleware>();
 app.UseRateLimiter();
 
 app.MapControllers();
