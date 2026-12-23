@@ -56,4 +56,4 @@ Uso sem tenant em forma de GUID não é publicado, e o serviço registra um avis
 
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
-- **Outbox no alert-orchestrator (2026-12-23, ADR-0014).** A "perda possível no alert-orchestrator" deixou de existir: com PostgreSQL, o uso e o comando são gravados no outbox na mesma transação da janela disparada e enviados por um relay. A alternativa rejeitada "outbox em todos os produtores" foi adotada para o alert-orchestrator; o channels segue o mesmo desenho em mudança separada.
+- **Outbox no alert-orchestrator (2026-12-23, ADR-0014).** A "perda possível no alert-orchestrator" deixou de existir: com PostgreSQL, o uso e o comando são gravados no outbox na mesma transação da janela disparada e enviados por um relay. A alternativa rejeitada "outbox em todos os produtores" foi adotada para o alert-orchestrator; o channels não precisa dele, porque a retentativa da notificação já republica o uso com o mesmo `EventId` (ADR-0014, decisão 6).

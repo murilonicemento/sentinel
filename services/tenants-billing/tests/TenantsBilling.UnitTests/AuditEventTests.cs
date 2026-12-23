@@ -60,7 +60,7 @@ public class TenantAuditTests
     private readonly AuditActor _actor = new("User", "admin-7");
 
     private TenantManagementService Service() => new(_tenants, _plans, new NullPublisher(),
-        new InMemoryTenantUsageRepository(), _audit, new FixedActor(_actor));
+        new InMemoryTenantUsageRepository(), _audit, new FixedActor(_actor), new InMemoryUnitOfWork());
 
     private async Task<Tenant> CreateAsync()
     {
