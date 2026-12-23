@@ -70,7 +70,7 @@ public class TenantManagementServiceTests
         var planRepository = new InMemoryPlanRepository();
         var eventPublisher = new FakeTenantEventPublisher();
         var service = new TenantManagementService(tenantRepository, planRepository, eventPublisher, new InMemoryTenantUsageRepository(),
-            new RecordingAuditPublisher(), new FixedActor());
+            new RecordingAuditPublisher(), new FixedActor(), new InMemoryUnitOfWork());
         var plan = new Plan(Guid.NewGuid(), "Pro", 1000, 200, 80, 25);
         await planRepository.AddAsync(plan);
 
@@ -89,7 +89,7 @@ public class TenantManagementServiceTests
         var planRepository = new InMemoryPlanRepository();
         var eventPublisher = new FakeTenantEventPublisher();
         var service = new TenantManagementService(tenantRepository, planRepository, eventPublisher, new InMemoryTenantUsageRepository(),
-            new RecordingAuditPublisher(), new FixedActor());
+            new RecordingAuditPublisher(), new FixedActor(), new InMemoryUnitOfWork());
         var plan = new Plan(Guid.NewGuid(), "Pro", 1000, 200, 80, 25);
         await planRepository.AddAsync(plan);
 
@@ -106,7 +106,7 @@ public class TenantManagementServiceTests
         var tenantRepository = new InMemoryTenantRepository();
         var planRepository = new InMemoryPlanRepository();
         var service = new TenantManagementService(tenantRepository, planRepository, new FakeTenantEventPublisher(), new InMemoryTenantUsageRepository(),
-            new RecordingAuditPublisher(), new FixedActor());
+            new RecordingAuditPublisher(), new FixedActor(), new InMemoryUnitOfWork());
         var plan = new Plan(Guid.NewGuid(), "Pro", 1000, 200, 80, 25);
         await planRepository.AddAsync(plan);
         var tenant = await service.CreateTenantAsync(new CreateTenantCommand("Fabrikam", plan.Id));
@@ -124,7 +124,7 @@ public class TenantManagementServiceTests
     {
         var repository = new InMemoryPlanRepository();
         var publisher = new FakeTenantEventPublisher();
-        var service = new PlanManagementService(repository, publisher);
+        var service = new PlanManagementService(repository, publisher, new InMemoryUnitOfWork());
 
         var plan = await service.CreatePlanAsync(new CreatePlanCommand("Enterprise", 2000, 500, 150, 30));
 

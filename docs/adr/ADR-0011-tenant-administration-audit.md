@@ -43,3 +43,12 @@ O ator é o `sub` do token já validado: `User` para um token de usuário, `Serv
 - **Criação de plano não é auditada:** o catálogo não tem `PlanCreated`.
 - Contrato testado dos dois lados com o mesmo JSON: `AuditEventContractTests` (tenants-billing) e `TenantsBillingContractTests` (audit-compliance, que ingere as amostras pelo handler real).
 - **Implantação.** Qualquer ordem: o audit-compliance atual já aceita os dois eventos.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Outbox no tenants-billing (2026-12-23, ADR-0014).** A "perda possível" deixou de existir: com PostgreSQL, a
+  mudança do tenant, o `audit-events` e o `tenants-billing-events` são gravados na mesma transação e enviados por um
+  relay. A alternativa rejeitada "outbox no tenants-billing" foi adotada. A entrega é pelo menos uma vez; o
+  audit-compliance ignora a repetição pelo índice único de `SourceService` e `EventId`.

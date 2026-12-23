@@ -1,3 +1,4 @@
+using TenantsBilling.Application.Persistence;
 using TenantsBilling.Application.Auditing;
 using System.Text.Json;
 using Confluent.Kafka;
@@ -61,6 +62,7 @@ public sealed class TenantUsageConsumerTests
             .AddSingleton(_publisher.Object)
             .AddSingleton<IAuditEventPublisher>(new RecordingAuditPublisher())
             .AddSingleton<ICurrentActor>(new FixedActor(AuditActor.System))
+            .AddSingleton<IUnitOfWork>(new InMemoryUnitOfWork())
             .AddScoped<TenantManagementService>()
             .BuildServiceProvider();
         var hosted = new TenantUsageEventConsumerHostedService(consumer.Object, UsageTopic, ReplayTopic,

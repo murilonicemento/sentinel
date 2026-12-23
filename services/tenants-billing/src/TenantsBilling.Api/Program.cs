@@ -7,6 +7,7 @@ using TenantsBilling.Api.Security;
 using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Services;
 using TenantsBilling.Infrastructure;
+using TenantsBilling.Infrastructure.Messaging.Outbox;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,7 +35,13 @@ builder.Services.AddTenantsBillingInfrastructure(
     kafkaBootstrapServers,
     kafkaTopic,
     usePostgres: !string.IsNullOrWhiteSpace(postgresConnectionString),
-    auditTopic: auditTopic);
+    auditTopic: auditTopic,
+    outbox: new OutboxOptions
+    {
+        Interval = TimeSpan.FromSeconds(builder.Configuration.GetValue("Outbox:IntervalSeconds", 5)),
+        BatchSize = builder.Configuration.GetValue("Outbox:BatchSize", 50),
+        Retention = TimeSpan.FromDays(builder.Configuration.GetValue("Outbox:RetentionDays", 7))
+    });
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, HttpCurrentActor>();

@@ -98,7 +98,7 @@ public class TenantUsageTests
         await plans.AddAsync(Plan);
         var publisher = new RecordingPublisher();
         var service = new TenantManagementService(new InMemoryTenantRepository(), plans, publisher,
-            new InMemoryTenantUsageRepository(), new RecordingAuditPublisher(), new FixedActor(), clock);
+            new InMemoryTenantUsageRepository(), new RecordingAuditPublisher(), new FixedActor(), new InMemoryUnitOfWork(), clock);
         var tenant = await service.CreateTenantAsync(new CreateTenantCommand($"tenant-{Guid.NewGuid():N}", Plan.Id,
             TimeZone: "America/Sao_Paulo"));
         return (service, tenant, publisher);

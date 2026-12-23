@@ -60,7 +60,7 @@ public class TenantStatusServiceTests
 
     private TenantManagementService Service(ITenantRepository? tenants = null) =>
         new(tenants ?? _tenants, new InMemoryPlanRepository(), _publisher, new InMemoryTenantUsageRepository(), _audit,
-            new FixedActor());
+            new FixedActor(), new InMemoryUnitOfWork());
 
     private async Task<Tenant> StoredAsync(TenantStatus status)
     {

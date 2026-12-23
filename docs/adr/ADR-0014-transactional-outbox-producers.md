@@ -29,13 +29,22 @@ channels, e o alerta não é entregue a ninguém. O mesmo vale para o uso, o rep
    enviadas na mesma transação. Uma falha de envio encerra o lote, mantém a mensagem e as seguintes pendentes e é
    tentada na próxima passada. Mensagens enviadas são apagadas depois da retenção (`Outbox:RetentionDays`, padrão 7).
 4. **Entrega pelo menos uma vez.** Uma queda entre o envio e o commit reenvia a mensagem. Os consumidores já
-   deduplicam: channels por `alert:{janela}:{nível}`, tenants-billing e reporting pelo `EventId`.
-   `alert-orchestrator-events` não tem consumidor interno.
+   deduplicam: channels por `alert:{janela}:{nível}`, tenants-billing e reporting pelo `EventId`, audit-compliance
+   por `SourceService` e `EventId`. `alert-orchestrator-events` e `tenants-billing-events` não têm consumidor
+   interno.
 5. **Modo em memória inalterado.** Com `Database:UsePostgreSql=false`, usado só em testes e execução local, os ports
    continuam publicando direto no Kafka.
-6. **Próximos produtores.** O channels (uso, reporting, DLQ de notificações) e o tenants-billing
-   (`tenants-billing-events`, `audit-events`) seguem o mesmo desenho, cada um com sua própria tabela e relay, em
-   mudanças separadas.
+6. **Outros produtores.**
+   - **tenants-billing** (`tenants-billing-events`, `audit-events`) segue o mesmo desenho, com tabela
+     `outbox_messages` e relay próprios. Seus repositórios gravam com vários `SaveChanges` e com um `UPDATE`
+     condicional (mudança de status), então cada caso de uso roda dentro de `IUnitOfWork`: uma transação do banco em
+     que o repositório grava, os ports enfileiram e o commit leva tudo junto. Uma exceção desfaz a mudança e as
+     mensagens. Sem PostgreSQL, `InMemoryUnitOfWork` só executa o caso de uso e os ports publicam direto.
+   - **channels** não ganha outbox. Ao repetir uma notificação, ele não reenvia os canais já entregues e republica o
+     uso e o reporting com os mesmos ids (ADR-0009, ADR-0010); a DLQ é publicada de novo pela mesma retentativa.
+     Uma falha de publicação, portanto, não perde a mensagem enquanto a notificação for repetida, o que o consumidor
+     de `alert-commands` faz (ADR-0003). A exceção é o `POST /api/v1/channels/notifications`, síncrono: depois de
+     um 500 é o cliente que precisa repetir a requisição.
 
 ## Alternativas consideradas
 
@@ -52,10 +61,13 @@ channels, e o alerta não é entregue a ninguém. O mesmo vale para o uso, o rep
   falha logo depois da gravação. O risco registrado nos ADRs 0009 e 0010 para o alert-orchestrator deixa de existir.
 - As mensagens saem com um atraso de até `Outbox:IntervalSeconds` (padrão 5 s) depois da gravação.
 - O banco `alert_orchestrator` ganha a tabela `outbox_messages` (migration `AddOutboxMessages`).
+- No tenants-billing, a mudança de tenant, plano ou uso não fica mais gravada sem seus eventos e sua auditoria. A
+  "perda possível" do ADR-0011 deixa de existir. O banco `tenants_billing` ganha a tabela `outbox_messages`
+  (migration `AddOutboxMessages`) e o serviço lê a seção `Outbox` como o alert-orchestrator.
 
 ## Migração
 
-- A migration é aditiva. Em um banco existente, rode a seção `alert_orchestrator` de
-  `platform/init-db/postgres/2-schema.sql`, que é idempotente.
+- As migrations são aditivas. Em um banco existente, rode as seções `alert_orchestrator` e `tenants_billing` de
+  `platform/init-db/postgres/2-schema.sql`, que são idempotentes.
 - Na troca de versão, mensagens publicadas pela versão anterior já estão no Kafka; nenhuma é perdida ou duplicada pela
   mudança em si.

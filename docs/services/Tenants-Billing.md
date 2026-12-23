@@ -304,7 +304,9 @@ As rotas antigas `/api/v1/tenants/*` e `/api/v1/plans` estão depreciadas até 2
 | `audit-events` (`Kafka:AuditTopic`) | publicado | envelope v1 do audit-compliance: `TenantCreated` na criação e `TenantUpdated` em cada mudança de status, com o `sub` do token como ator e o estado antes/depois, chave igual ao tenant (ADR-0011). A criação de plano não é auditada |
 | `tenants-billing-events` | publicado | `TenantCreated`, `PlanCreated`, `PlanPolicyUpdated`, `TenantQuotaSoftLimitReached`, `TenantQuotaHardLimitReached`, `TenantSuspended`, `TenantReactivated` e `TenantCanceled` (`{ Id, Name, Status }`, publicados por `PATCH /tenants/{tenantId}/status`); nenhum serviço consome esse tópico ainda |
 
-**Persistência.** PostgreSQL `tenants_billing`: `tenants`, `plans`, `tenant_usage` e `recorded_usage_events` (migrations EF Core, seção do `2-schema.sql`). Redis não é usado.
+Com PostgreSQL, `audit-events` e `tenants-billing-events` passam por um transactional outbox (ADR-0014). Cada caso de uso roda numa transação (`IUnitOfWork`), e a mudança do tenant, do plano ou do uso é gravada junto com as linhas de `outbox_messages`. Uma falha em qualquer ponto desfaz tudo. `OutboxRelayHostedService` envia as mensagens na ordem de criação, com chave e `traceparent` originais (`FOR UPDATE SKIP LOCKED`, configurado na seção `Outbox`: `IntervalSeconds` 5, `BatchSize` 50, `RetentionDays` 7). A entrega é pelo menos uma vez. Sem PostgreSQL, os eventos são publicados direto no Kafka.
+
+**Persistência.** PostgreSQL `tenants_billing`: `tenants`, `plans`, `tenant_usage`, `recorded_usage_events` e `outbox_messages` (migrations EF Core, seção do `2-schema.sql`; as mensagens enviadas são apagadas depois de `Outbox:RetentionDays`). Redis não é usado.
 
 **Próximos passos.**
 
