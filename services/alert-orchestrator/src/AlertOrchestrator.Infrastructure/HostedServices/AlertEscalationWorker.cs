@@ -49,16 +49,27 @@ public sealed class AlertEscalationWorker : BackgroundService
 
     private async Task ProcessEscalationsAsync(CancellationToken cancellationToken)
     {
-        using var scope = _serviceProvider.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IAlertWindowRepository>();
-        var eventPublisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
-        var commandPublisher = scope.ServiceProvider.GetRequiredService<ICommandPublisher>();
-        var configurationPort = scope.ServiceProvider.GetRequiredService<IAlertConfigurationPort>();
-        var metrics = scope.ServiceProvider.GetRequiredService<IAlertMetrics>();
+        IReadOnlyList<Guid> triggeredIds;
+        using (var listing = _serviceProvider.CreateScope())
+        {
+            var windows = await listing.ServiceProvider.GetRequiredService<IAlertWindowRepository>()
+                .GetTriggeredUnconfirmedWindowsAsync(cancellationToken);
+            triggeredIds = windows.Select(w => w.Id).ToList();
+        }
 
-        var triggeredWindows = await repository.GetTriggeredUnconfirmedWindowsAsync(cancellationToken);
+        // One scope per window: a failed window leaves no staged outbox message for the next one's save (ADR-0014).
+        foreach (var windowId in triggeredIds)
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var repository = scope.ServiceProvider.GetRequiredService<IAlertWindowRepository>();
+            var eventPublisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
+            var commandPublisher = scope.ServiceProvider.GetRequiredService<ICommandPublisher>();
+            var configurationPort = scope.ServiceProvider.GetRequiredService<IAlertConfigurationPort>();
+            var metrics = scope.ServiceProvider.GetRequiredService<IAlertMetrics>();
+            var window = await repository.GetByIdAsync(windowId, cancellationToken);
+            if (window is null)
+                continue;
 
-        foreach (var window in triggeredWindows)
             try
             {
                 var config = await configurationPort.GetConfigurationAsync(
@@ -75,18 +86,11 @@ public sealed class AlertEscalationWorker : BackgroundService
 
                 if (!nextLevel.HasValue || !window.Escalate(nextLevel.Value)) continue;
 
-                await repository.UpdateAsync(window, cancellationToken);
-
-                metrics.AlertEscalated(window.Region, window.RiskType.ToString(), nextLevel.Value);
-                _logger.LogInformation(
-                    "AlertEscalated: Window {WindowId} escalated to {Level}. Region: {Region}, RiskType: {RiskType}, Elapsed: {Elapsed}",
-                    window.Id, nextLevel.Value, window.Region, window.RiskType, elapsed);
-
+                // The event and the escalated command are published before the save that commits them.
                 foreach (var domainEvent in window.DomainEvents)
                     await eventPublisher.PublishAsync(domainEvent, cancellationToken);
                 window.ClearDomainEvents();
 
-                // Send escalated alert command
                 var command = new TriggerAlertCommand(
                     window.Id,
                     window.Region,
@@ -99,6 +103,13 @@ public sealed class AlertEscalationWorker : BackgroundService
                     TenantId: window.TenantId);
 
                 await commandPublisher.PublishAsync(command, cancellationToken);
+
+                await repository.UpdateAsync(window, cancellationToken);
+
+                metrics.AlertEscalated(window.Region, window.RiskType.ToString(), nextLevel.Value);
+                _logger.LogInformation(
+                    "AlertEscalated: Window {WindowId} escalated to {Level}. Region: {Region}, RiskType: {RiskType}, Elapsed: {Elapsed}",
+                    window.Id, nextLevel.Value, window.Region, window.RiskType, elapsed);
             }
             catch (Exception ex)
             {
@@ -106,6 +117,7 @@ public sealed class AlertEscalationWorker : BackgroundService
                     "Error processing escalation for window {WindowId} in Region: {Region}, RiskType: {RiskType}",
                     window.Id, window.Region, window.RiskType);
             }
+        }
     }
 
     private static AlertEscalationLevel? GetNextEscalationLevel(

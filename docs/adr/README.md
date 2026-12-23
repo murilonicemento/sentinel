@@ -20,10 +20,11 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0011](ADR-0011-tenant-administration-audit.md) | Auditoria de `TenantCreated` e `TenantUpdated` em `audit-events` | 2026-11-02 | Aceito | 0001, 0002, 0010 |
 | [0012](ADR-0012-remaining-pipeline-topics.md) | Destino dos tópicos restantes: depreciações até 2027-01-31 e tópicos de saída por decisão | 2026-11-02 | Aceito | 0007 a 0011 |
 | [0013](ADR-0013-reporting-persistence.md) | PostgreSQL como fonte de verdade do reporting; Elasticsearch e Redis derivados | 2026-11-28 | Aceito | 0003, 0010 |
+| [0014](ADR-0014-transactional-outbox-producers.md) | Transactional outbox nos produtores com EF Core, começando pelo alert-orchestrator | 2026-12-23 | Aceito | 0003, 0008 a 0011 |
 
 ## Status
 
-Os ADRs 0001 a 0013 foram aceitos em 2026-12-23 pelo responsável pela arquitetura, Murilo (`murilonicemento`). Um
+Os ADRs 0001 a 0014 foram aceitos em 2026-12-23 pelo responsável pela arquitetura, Murilo (`murilonicemento`). Um
 ADR novo nasce como **Proposto** e passa a **Aceito** quando aprovado, com a data e o responsável no cabeçalho e nesta
 tabela. Um ADR substituído passa a **Substituído por ADR-NNNN**; um ADR que só recebeu ajustes ganha uma seção
 "Atualizações posteriores".

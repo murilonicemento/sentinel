@@ -9,6 +9,7 @@ using AlertOrchestrator.Infrastructure.Cooldown;
 using AlertOrchestrator.Infrastructure.HostedServices;
 using AlertOrchestrator.Infrastructure.Idempotency;
 using AlertOrchestrator.Infrastructure.Messaging.Consumers;
+using AlertOrchestrator.Infrastructure.Messaging.Outbox;
 using AlertOrchestrator.Infrastructure.Messaging.Publishers;
 using AlertOrchestrator.Infrastructure.Messaging.Reliability;
 using AlertOrchestrator.Infrastructure.Observability;
@@ -95,26 +96,50 @@ public static class ServiceCollectionExtensions
         // Configuration
         services.AddSingleton<IAlertConfigurationPort, InMemoryConfigurationPort>();
 
-        // Messaging
-        services.AddSingleton<IEventPublisher>(sp =>
+        // Messaging. With PostgreSQL, the publishing ports stage messages in the outbox, committed with the alert
+        // window and sent by the relay (ADR-0014). Without it (tests and local runs) they send to Kafka directly.
+        if (options.UsePostgreSql)
         {
-            var logger = sp.GetRequiredService<ILogger<KafkaEventPublisher>>();
-            return new KafkaEventPublisher(options.KafkaBootstrapServers, options.EventTopic, logger);
-        });
+            services.AddScoped<OutboxWriter>();
+            services.AddScoped<IEventPublisher>(sp =>
+                new OutboxEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.EventTopic));
+            services.AddScoped<ICommandPublisher>(sp =>
+                new OutboxCommandPublisher(sp.GetRequiredService<OutboxWriter>(), options.CommandTopic));
+            services.AddScoped<ITenantUsagePublisher>(sp =>
+                new OutboxTenantUsagePublisher(sp.GetRequiredService<OutboxWriter>(), options.TenantUsageTopic));
+            services.AddScoped<IReportingEventPublisher>(sp =>
+                new OutboxReportingEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.ReportingTopic));
 
-        services.AddSingleton<ICommandPublisher>(sp =>
+            services.AddSingleton<IOutboxTransport>(_ => new KafkaOutboxTransport(options.KafkaBootstrapServers));
+            services.AddHostedService(sp => new OutboxRelayHostedService(
+                sp.GetRequiredService<IServiceScopeFactory>(),
+                sp.GetRequiredService<IOutboxTransport>(),
+                options.OutboxInterval,
+                options.OutboxBatchSize,
+                options.OutboxRetention,
+                sp.GetRequiredService<ILogger<OutboxRelayHostedService>>()));
+        }
+        else
         {
-            var logger = sp.GetRequiredService<ILogger<KafkaCommandPublisher>>();
-            return new KafkaCommandPublisher(options.KafkaBootstrapServers, options.CommandTopic, logger);
-        });
+            services.AddSingleton<IEventPublisher>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<KafkaEventPublisher>>();
+                return new KafkaEventPublisher(options.KafkaBootstrapServers, options.EventTopic, logger);
+            });
+            services.AddSingleton<ICommandPublisher>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<KafkaCommandPublisher>>();
+                return new KafkaCommandPublisher(options.KafkaBootstrapServers, options.CommandTopic, logger);
+            });
+            services.AddSingleton<ITenantUsagePublisher>(sp => new KafkaTenantUsagePublisher(
+                options.KafkaBootstrapServers, options.TenantUsageTopic,
+                sp.GetRequiredService<ILogger<KafkaTenantUsagePublisher>>()));
+            services.AddSingleton<IReportingEventPublisher>(sp => new KafkaReportingEventPublisher(
+                options.KafkaBootstrapServers, options.ReportingTopic,
+                sp.GetRequiredService<ILogger<KafkaReportingEventPublisher>>()));
+        }
 
-        services.AddSingleton<ITenantUsagePublisher>(sp => new KafkaTenantUsagePublisher(
-            options.KafkaBootstrapServers, options.TenantUsageTopic,
-            sp.GetRequiredService<ILogger<KafkaTenantUsagePublisher>>()));
-        services.AddSingleton<IReportingEventPublisher>(sp => new KafkaReportingEventPublisher(
-            options.KafkaBootstrapServers, options.ReportingTopic,
-            sp.GetRequiredService<ILogger<KafkaReportingEventPublisher>>()));
-        services.AddSingleton<TriggeredAlertReporter>();
+        services.AddScoped<TriggeredAlertReporter>();
 
         // Consumers (Background Services)
         var reliabilityOptions = new ConsumerReliabilityOptions();

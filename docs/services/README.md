@@ -9,7 +9,7 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 | risk-catalog | [Risk-Catalog.md](Risk-Catalog.md) | §10 | 2026-12-23 |
 | geospatial | [Geospatial.md](Geospatial.md) | §11 | 2026-11-04 |
 | risk-evaluation | [Risk-Evaluation.md](Risk-Evaluation.md) | §15 | 2026-11-27 |
-| alert-orchestrator | [Alert-Orchestrator.md](Alert-Orchestrator.md) | §5.5 | 2026-11-27 |
+| alert-orchestrator | [Alert-Orchestrator.md](Alert-Orchestrator.md) | §5.5 | 2026-12-23 |
 | channels | [Channels-Service.md](Channels-Service.md) | "Estado da implementação" | 2026-11-04 |
 | reporting | [Reporting.md](Reporting.md) | §6.12 | 2026-11-27 |
 | tenants-billing | [Tenants-Billing.md](Tenants-Billing.md) | §15 | 2026-12-23 |
