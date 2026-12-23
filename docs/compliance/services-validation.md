@@ -7,11 +7,7 @@
 
 > **Como ler este documento.** O baseline (§2) e a matriz de conformidade (§3) são o retrato da auditoria de 2026-10-24 e não foram atualizados depois. O estado atual de cada achado está nas tabelas das §4 e §5: itens riscados foram resolvidos na fase indicada, e o estado de cada serviço está na seção de estado da implementação de `docs/services/<Serviço>.md`. Revisão de alinhamento da documentação: 2026-11-04.
 
-**Itens abertos em 2026-12-23.** Todos os demais achados das §4 e §5 estão resolvidos, decididos ou encerrados.
-
-| ID | Sev. | Resumo |
-| --- | --- | --- |
-| GW-04 | P2 | Layout do api-gateway sem `src/` |
+**Itens abertos em 2026-12-23.** Nenhum: todos os achados das §4 e §5 estão resolvidos, decididos ou encerrados.
 
 ## 1. Escopo e método
 
@@ -205,7 +201,7 @@ O gateway expõe `/gateway/v1/<serviço>/{everything}` para os serviços present
 | GW-01 | P2 | ~~Sem rotas para alert-orchestrator, channels, reporting e tenants-billing~~ **Resolvido na Fase 5:** rota `/gateway/v1/<serviço>/{everything}` → `/api/v1/<serviço>/{everything}` para os 7 serviços presentes no compose (inclui alert-orchestrator e tenants-billing). channels e reporting continuam sem rota porque não existem no `docker-compose.yml` (X-17) | `ocelot.json` | 5 |
 | GW-02 | P2 | ~~`climatic` e `disaster` não têm rota no gateway. (O endpoint `sensor-collection`, antes comentado, foi reativado com roteamento automático Climatic/Disaster pelo `MeasurementType` do data source.)~~ **Resolvido na Fase 5:** coletas expostas pela rota v1 do ingestion (`sensor-collections`, `climatic-collections`, `disaster-collections`). As rotas legadas `climatic`/`disaster` não ganharam rota no gateway por estarem depreciadas | `ocelot.json` | 5 |
 | GW-03 | P2 | ~~Sem logging estruturado, tracing, health check ou rate limiting~~ **Resolvido na Fase 7:** observabilidade da plataforma, health checks e rate limit nativo por IP de origem (janela fixa, 300/min configurável em `RateLimiting`, 429 com `Retry-After` e Problem Details `RATE_LIMIT_EXCEEDED`; `X-Forwarded-For` ignorado; health e `/metrics` isentos). Novo projeto `ApiGateway.IntegrationTests` | `ApiGateway.Api/Program.cs` | 7 |
-| GW-04 | P2 | Layout fora do padrão (`services/api-gateway/ApiGateway.Api/` sem `src/`) ~~e sem testes~~ **Testes adicionados em 2026-10-27:** `tests/ApiGateway.IntegrationTests` (rate limit por IP). O layout continua fora do padrão | estrutura | 2 / 8 |
+| GW-04 | P2 | Layout fora do padrão (`services/api-gateway/ApiGateway.Api/` sem `src/`) ~~e sem testes~~ **Testes adicionados em 2026-10-27:** `tests/ApiGateway.IntegrationTests` (rate limit por IP). O layout continua fora do padrão **Decidido em 2026-12-23 (exceção):** o api-gateway é um único projeto Ocelot, sem Domain, Application nem Infrastructure, então a pasta `src/` não agrupa nada (constituição §3: camadas e projetos conforme as necessidades reais do serviço). O layout `services/api-gateway/ApiGateway.Api` e `tests/ApiGateway.IntegrationTests` fica como está | estrutura | decisão |
 
 ### 5.2 ingestion
 
