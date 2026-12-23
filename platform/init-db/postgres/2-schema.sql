@@ -413,6 +413,37 @@ BEGIN
     VALUES ('20261025161922_InitialBaseline', '9.0.20');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261223184402_AddOutboxMessages') THEN
+    CREATE TABLE outbox_messages (
+        id uuid NOT NULL,
+        topic character varying(255) NOT NULL,
+        key character varying(255) NOT NULL,
+        payload jsonb NOT NULL,
+        trace_parent character varying(55),
+        created_at timestamp with time zone NOT NULL,
+        processed_at timestamp with time zone,
+        CONSTRAINT "PK_outbox_messages" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261223184402_AddOutboxMessages') THEN
+    CREATE INDEX ix_outbox_messages_pending ON outbox_messages (created_at) WHERE processed_at IS NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261223184402_AddOutboxMessages') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261223184402_AddOutboxMessages', '9.0.20');
+    END IF;
+END $EF$;
 COMMIT;
 
 -- CHANNELS SERVICE DATABASE SCHEMA

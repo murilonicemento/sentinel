@@ -1,4 +1,5 @@
 using AlertOrchestrator.Domain.Aggregates;
+using AlertOrchestrator.Infrastructure.Messaging.Outbox;
 using AlertOrchestrator.Infrastructure.Persistence.EntityConfigurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,8 +13,11 @@ public sealed class AlertOrchestratorDbContext : DbContext
 
     public DbSet<AlertWindow> AlertWindows => Set<AlertWindow>();
 
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new AlertWindowConfiguration());
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
     }
 }

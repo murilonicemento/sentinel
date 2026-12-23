@@ -47,3 +47,9 @@ Mudança aditiva no normalizador: `Channel` aceita também `whatsapp`, `mqtt`, `
 - **Um disparo abaixo de 0,6 é rejeitado.** O reporting exige score ≥ 0,6 para `AlertTriggered`. As regras padrão do alert-orchestrator disparam a partir de 0,6.
 - Contratos testados dos dois lados com o mesmo JSON: `ReportingEventContractTests` (alert-orchestrator e channels) e `ProducerContractTests` (reporting).
 - **Implantação.** O reporting deve subir antes dos produtores: o reporting antigo rejeita `Channel` `none` e os canais novos.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Outbox no alert-orchestrator (2026-12-23, ADR-0014).** A "perda possível no alert-orchestrator" deixou de existir: com PostgreSQL, o `AlertTriggered` é gravado no outbox na mesma transação da janela disparada e enviado por um relay.
