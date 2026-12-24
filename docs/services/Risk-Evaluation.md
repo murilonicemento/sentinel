@@ -261,6 +261,8 @@ Por esse motivo, deve ser tratado como componente crítico, com forte controle d
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/risk-evaluation` faz hoje.
 
+**Auditoria (ADR-0019, 2026-12-23).** `PUT /model` (v1 e rota antiga) publica `RiskModelUpdated` (`risk-model.update`, sem tenant) em `audit-events` (`Kafka:AuditTopic`), com o modelo anterior e o novo, direto no Kafka. Sem outbox: se a auditoria falhar, a resposta é erro com o modelo já gravado.
+
 **API.** Base `/api/v1/risk-evaluation`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002):
 
 | Rota | Papel | Resultado |

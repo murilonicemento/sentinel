@@ -5,6 +5,7 @@
     <ProjectReference Include="..\TenantsBilling.Domain\TenantsBilling.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing\Sentinel.Auditing.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

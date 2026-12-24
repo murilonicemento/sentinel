@@ -221,6 +221,8 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 
 ## **11. Estado da implementação (verificado em 2026-12-23)**
 
+**Auditoria (ADR-0019, 2026-12-23).** O registro de uma fonte de dados grava `DataSourceRegistered` (`data-source.create`, tenant da fonte) no outbox, na mesma transação da fonte e das permissões, para `audit-events`. Do endpoint só o host é gravado, porque a URL de um provedor pode levar a chave.
+
 **API.** Base `/api/v1/ingestion`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 
 | Rota | Papel | Resultado |

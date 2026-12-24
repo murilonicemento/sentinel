@@ -189,7 +189,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         var deadline = Stopwatch.StartNew();
         while (announced is null && deadline.Elapsed < TimeSpan.FromSeconds(30))
         {
-            var result = consumer.Consume(TimeSpan.FromSeconds(1));
+            var result = ConsumeOrSkip(consumer);
             if (result?.Message is null) continue;
             var payload = JsonDocument.Parse(result.Message.Value).RootElement;
             if (payload.GetProperty("version").GetInt32() == version) announced = payload;
@@ -228,5 +228,20 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(0L, await stack.CountAsync("SELECT count(*) FROM event_type WHERE code = @p", code));
+    }
+
+    /// <summary>
+    /// The topic is created by the first message published to it; until then the consumer reports it as unknown.
+    /// </summary>
+    private static ConsumeResult<Ignore, string>? ConsumeOrSkip(IConsumer<Ignore, string> consumer)
+    {
+        try
+        {
+            return consumer.Consume(TimeSpan.FromSeconds(1));
+        }
+        catch (ConsumeException exception) when (exception.Error.Code == ErrorCode.UnknownTopicOrPart)
+        {
+            return null;
+        }
     }
 }

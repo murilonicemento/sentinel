@@ -14,7 +14,7 @@ public sealed class AuditExportDocument
     public Guid Id { get; set; }
 
     [BsonGuidRepresentation(GuidRepresentation.Standard)]
-    public Guid TenantId { get; set; }
+    public Guid? TenantId { get; set; }
 
     public ExportFilterDocument Filter { get; set; } = new();
     public string Format { get; set; } = string.Empty;
@@ -111,7 +111,7 @@ public sealed class ExportFilterDocument
         };
     }
 
-    public AuditRecordFilter ToDomain(Guid tenantId)
+    public AuditRecordFilter ToDomain(Guid? tenantId)
     {
         return AuditRecordFilter.Create(
             tenantId,

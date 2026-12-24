@@ -276,6 +276,8 @@ O serviço deve expor métricas e logs com tenant awareness.
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/tenants-billing` faz hoje.
 
+**Auditoria (ADR-0011, ADR-0019).** Além de `TenantCreated` e `TenantUpdated`, a criação de um plano publica `PlanCreated` (`plan.create`, sem tenant) em `audit-events`, pelo mesmo outbox. O envelope, o `ICurrentActor` e o ator HTTP vêm de `libs/src/Sentinel.Auditing*` desde 2026-12-23; o JSON não mudou.
+
 **API.** Base `/api/v1/tenants-billing`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002):
 
 | Rota | Papel | Resultado |

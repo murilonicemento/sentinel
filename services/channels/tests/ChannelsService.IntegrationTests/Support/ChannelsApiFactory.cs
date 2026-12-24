@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Sentinel.Metering;
 using ChannelsService.IntegrationTests.Metering;
+using Sentinel.Auditing;
 
 namespace ChannelsService.IntegrationTests.Support;
 
@@ -41,8 +42,12 @@ public sealed class ChannelsApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IDeliveryRepository>(Attempts);
             services.RemoveAll<INotificationPublisher>();
             services.AddSingleton<INotificationPublisher>(Publisher);
+            services.RemoveAll<IAuditEventPublisher>();
+            services.AddSingleton<IAuditEventPublisher>(Audit);
         });
     }
+
+    public RecordingAuditPublisher Audit { get; } = new();
 
     public HttpClient CreateClientWithToken(string? token)
     {
@@ -104,6 +109,17 @@ public sealed class RecordingNotificationPublisher : INotificationPublisher
     public Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken)
     {
         lock (_published) _published.Add(notification);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class RecordingAuditPublisher : IAuditEventPublisher
+{
+    public System.Collections.Concurrent.ConcurrentQueue<AuditEventEnvelope> Published { get; } = new();
+
+    public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default)
+    {
+        Published.Enqueue(auditEvent);
         return Task.CompletedTask;
     }
 }

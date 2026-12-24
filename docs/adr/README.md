@@ -7,7 +7,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 
 | ADR | Decisão | Data | Status | Relacionados |
 | --- | --- | --- | --- | --- |
-| [0001](ADR-0001-audit-compliance-service.md) | Implementação inicial do audit-compliance: envelope v1, persistência append-only em MongoDB, consultas e exportações | 2026-10-24 | Aceito | Atualizado por 0007 e 0011 |
+| [0001](ADR-0001-audit-compliance-service.md) | Implementação inicial do audit-compliance: envelope v1, persistência append-only em MongoDB, consultas e exportações | 2026-10-24 | Aceito | Atualizado por 0007, 0011 e 0019 |
 | [0002](ADR-0002-service-authentication.md) | JWT HS256 para usuários e tokens de serviço por chamador (`Jwt:TrustedServices`), papéis e tenant por claim | 2026-10-24 | Aceito | 0001 |
 | [0003](ADR-0003-message-consumption-reliability.md) | Consumo Kafka confiável: commit após tratar, 3 tentativas, dead-letter por serviço | 2026-10-26 | Aceito | 0001 |
 | [0004](ADR-0004-platform-observability.md) | Serilog → Loki, OpenTelemetry → Tempo, Prometheus e health checks em todos os serviços | 2026-10-27 | Aceito | 0003 |
@@ -17,7 +17,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0008](ADR-0008-event-pipeline-contracts.md) | Contratos do pipeline sensor → risco → alerta → entrega (`risk-updated`, `alert-commands`) | 2026-11-01 | Aceito | Complementado por 0009 a 0012 |
 | [0009](ADR-0009-tenant-usage-metering.md) | Medição de uso por tenant em `tenant-usage-events`, com `EventId` determinístico | 2026-11-02 | Aceito | 0003, 0008 |
 | [0010](ADR-0010-reporting-event-feed.md) | Alimentação do reporting em `reporting-events` | 2026-11-02 | Aceito | 0008, 0009 |
-| [0011](ADR-0011-tenant-administration-audit.md) | Auditoria de `TenantCreated` e `TenantUpdated` em `audit-events` | 2026-11-02 | Aceito | 0001, 0002, 0010 |
+| [0011](ADR-0011-tenant-administration-audit.md) | Auditoria de `TenantCreated` e `TenantUpdated` em `audit-events` | 2026-11-02 | Aceito | 0001, 0002, 0010; ampliado por 0019 |
 | [0012](ADR-0012-remaining-pipeline-topics.md) | Destino dos tópicos restantes: depreciações até 2027-01-31 e tópicos de saída por decisão | 2026-11-02 | Aceito | 0007 a 0011 |
 | [0013](ADR-0013-reporting-persistence.md) | PostgreSQL como fonte de verdade do reporting; Elasticsearch e Redis derivados | 2026-11-28 | Aceito | 0003, 0010 |
 | [0014](ADR-0014-transactional-outbox-producers.md) | Transactional outbox nos produtores com EF Core (alert-orchestrator e tenants-billing; channels dispensado) | 2026-12-23 | Aceito | 0003, 0008 a 0011 |
@@ -25,6 +25,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0016](ADR-0016-api-request-metering.md) | Medição de requisições de API por tenant em cada API | 2026-12-23 | Aceito | 0002, 0009, 0015 |
 | [0017](ADR-0017-shared-technical-libraries.md) | Bibliotecas técnicas compartilhadas em `libs/`, por ProjectReference, só com código técnico e regras de camada | 2026-12-23 | Aceito | 0003, 0004, 0016 |
 | [0018](ADR-0018-openapi-contract-verification.md) | Exemplos no OpenAPI (gerados e à mão) e contrato HTTP versionado em `docs/openapi`, verificado num teste por serviço | 2026-12-23 | Aceito | 0007, 0017 |
+| [0019](ADR-0019-platform-configuration-audit.md) | Auditoria das ações de configuração e humanas dos demais serviços, envelope em `Sentinel.Auditing` e escopo `platform` no audit-compliance | 2026-12-23 | Aceito | 0001, 0002, 0011, 0014, 0017 |
 
 ## Status
 

@@ -1,5 +1,5 @@
 using ChannelsService.Api.Security;
-using ChannelsService.Application.Interfaces;
+using ChannelsService.Application.Services;
 using ChannelsService.Domain.Entities;
 using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
@@ -13,12 +13,12 @@ namespace ChannelsService.Api.Controllers;
 [Route("api/dlq")]
 public class DeadLetterController : ControllerBase
 {
-    private readonly INotificationPublisher _notificationPublisher;
+    private readonly DeadLetterReprocessor _reprocessor;
     private readonly TenantAccessEvaluator _tenantAccess;
 
-    public DeadLetterController(INotificationPublisher notificationPublisher, TenantAccessEvaluator tenantAccess)
+    public DeadLetterController(DeadLetterReprocessor reprocessor, TenantAccessEvaluator tenantAccess)
     {
-        _notificationPublisher = notificationPublisher;
+        _reprocessor = reprocessor;
         _tenantAccess = tenantAccess;
     }
 
@@ -28,7 +28,7 @@ public class DeadLetterController : ControllerBase
     {
         if (!_tenantAccess.CanAccessTenant(User, notification.TenantId)) return Forbid();
 
-        await _notificationPublisher.PublishAsync(notification, cancellationToken);
+        await _reprocessor.ReprocessAsync(notification, cancellationToken);
         return Ok(new { success = true, eventId = notification.EventId });
     }
 }

@@ -185,6 +185,8 @@ Por esse motivo, mudanças devem ser controladas, versionadas e auditáveis.
 
 ## **10. Estado da implementação (verificado em 2026-12-23)**
 
+**Auditoria (ADR-0019, 2026-12-23).** Cada criação no catálogo e cada mudança de status de tipo de evento publica `RiskCatalogChanged`, e cada publicação de versão publica `RiskCatalogPublished`, em `audit-events` (`Kafka:AuditTopic`), sem tenant e com o `sub` do token como ator (`Service` quando o emissor não é `Jwt:Issuer`). As rotas antigas auditam igual. Sem outbox: se a auditoria falhar, a resposta é erro com a mudança já gravada.
+
 **API.** Base `/api/v1/risk-catalog`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). Leitura com `RiskCatalog.Read`, escrita com `RiskCatalog.Write`.
 
 | Grupo | Rotas |

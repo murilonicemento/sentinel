@@ -7,12 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="MediatR"/>
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions"/>
+        <PackageReference Include="MediatR" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="../AlertOrchestrator.Domain/AlertOrchestrator.Domain.csproj"/>
+        <ProjectReference Include="../AlertOrchestrator.Domain/AlertOrchestrator.Domain.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.Abstractions\Sentinel.Auditing.Abstractions.csproj" />
     </ItemGroup>
 
 </Project>

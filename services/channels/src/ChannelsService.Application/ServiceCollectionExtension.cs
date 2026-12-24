@@ -11,5 +11,6 @@ public static class ServiceCollectionExtension
             .AddScoped<IChannelDeliveryService, ChannelDeliveryService>()
             .AddScoped<IFallbackExecutor, FallbackExecutor>()
             .AddScoped<INotificationDispatchService, NotificationDispatchService>()
-            .AddScoped<IDeliveryAttemptQueryService, DeliveryAttemptQueryService>();
+            .AddScoped<IDeliveryAttemptQueryService, DeliveryAttemptQueryService>()
+            .AddScoped<DeadLetterReprocessor>();
 }

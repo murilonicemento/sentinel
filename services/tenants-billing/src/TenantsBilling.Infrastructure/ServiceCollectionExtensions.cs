@@ -2,7 +2,6 @@ using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Persistence;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Domain.Repositories;
@@ -12,6 +11,7 @@ using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
 using TenantsBilling.Infrastructure.Persistence;
 using TenantsBilling.Infrastructure.Persistence.Repositories;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.Infrastructure;
 

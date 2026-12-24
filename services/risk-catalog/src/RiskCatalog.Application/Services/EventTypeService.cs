@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using RiskCatalog.Application.Auditing;
 using RiskCatalog.Application.DTO;
 using RiskCatalog.Application.Errors;
 using RiskCatalog.Application.Interfaces;
@@ -15,6 +16,7 @@ public class EventTypeService : IEventTypeService
     private readonly ISeverityRepository _severityRepository;
     private readonly ICacheService _cacheService;
     private readonly ILogger<EventTypeService> _logger;
+    private readonly CatalogAuditor _auditor;
     private const string EventTypeCachePrefix = "event-type";
     private const string EventTypeListCachePrefix = "event-types";
     private const string SeverityCriterionCachePrefix = "severity-criterion";
@@ -23,8 +25,10 @@ public class EventTypeService : IEventTypeService
         IEventTypeRepository eventTypeRepository,
         ISeverityRepository severityRepository,
         ICacheService cacheService,
-        ILogger<EventTypeService> logger)
+        ILogger<EventTypeService> logger,
+        CatalogAuditor auditor)
     {
+        _auditor = auditor;
         _eventTypeRepository = eventTypeRepository;
         _severityRepository = severityRepository;
         _cacheService = cacheService;
@@ -192,6 +196,9 @@ public class EventTypeService : IEventTypeService
         {
             await _cacheService.RemoveByPatternAsync($"{EventTypeListCachePrefix}:*", cancellationToken);
             await _cacheService.RemoveByPatternAsync($"{EventTypeCachePrefix}:*", cancellationToken);
+            await _auditor.ChangedAsync("event-type.create", "EventType",
+                CatalogAuditor.ResourceId(eventType.Id, eventType.Code), null,
+                new { eventType.Code, eventType.Name, eventType.Description, eventType.IsActive }, cancellationToken);
 
             _logger.LogInformation(
                 "Event type created successfully. Code: {code}, Name: {name}, IsActive: {isActive}",
@@ -238,6 +245,10 @@ public class EventTypeService : IEventTypeService
 
         if (isCreated)
         {
+            await _auditor.ChangedAsync("severity.create", "Severity",
+                CatalogAuditor.ResourceId(severity.Id, severity.Level.ToString()), null,
+                new { Level = severity.Level.ToString(), severity.Description }, cancellationToken);
+
             _logger.LogInformation(
                 "Severity created successfully. Level: {level}, Description: {description}",
                 severityDto.Level,
@@ -269,6 +280,8 @@ public class EventTypeService : IEventTypeService
         {
             await _cacheService.RemoveByPatternAsync($"{EventTypeListCachePrefix}:*", cancellationToken);
             await _cacheService.RemoveByPatternAsync($"{EventTypeCachePrefix}:*", cancellationToken);
+            await _auditor.ChangedAsync("event-type.status.change", "EventType", id.ToString(), null,
+                new { IsActive = isActive }, cancellationToken);
 
             _logger.LogInformation(
                 "Event type status updated successfully. Id: {id}, IsActive: {isActive}",
@@ -360,6 +373,19 @@ public class EventTypeService : IEventTypeService
         {
             var cachePattern = $"{SeverityCriterionCachePrefix}:{severityCriterionDto.EventTypeCode}:*";
             await _cacheService.RemoveByPatternAsync(cachePattern, cancellationToken);
+            await _auditor.ChangedAsync("severity-criterion.create", "SeverityCriterion",
+                CatalogAuditor.ResourceId(severityCriterion.Id,
+                    $"{severityCriterionDto.EventTypeCode}:{severityCriterionDto.SeverityLevel}:v{severityCriterion.Version}"),
+                null,
+                new
+                {
+                    severityCriterionDto.EventTypeCode,
+                    severityCriterionDto.SeverityLevel,
+                    severityCriterion.MinValue,
+                    severityCriterion.MaxValue,
+                    severityCriterion.Unit,
+                    severityCriterion.Version
+                }, cancellationToken);
 
             _logger.LogInformation(
                 "Severity criterion added successfully. EventTypeCode: {eventTypeCode}, SeverityLevel: {severityLevel}, Version: {version}",

@@ -18,12 +18,15 @@ Estado verificado no código em 2026-12-23.
 | Segurança | JWT Bearer, papéis `Audit.*`, validação de `X-Tenant-Id` contra as claims `tenant_id` e rate limiting por identidade (`429` com `Retry-After`). |
 | Erros | RFC 9457 Problem Details com as extensões `code` e `traceId`. |
 | Observabilidade | Serilog (console e Loki), métricas OpenTelemetry em `/metrics`, traces exportados por OTLP ao Tempo (ADR-0004) com propagação de `traceparent` vindo do Kafka, health checks `/health/live`, `/health/ready` e `/health`. Alerta "audit-compliance: mensagens no DLQ" e painéis de dead-letter e falhas de processamento no dashboard de mensageria (ADR-0006). |
-| Medição de requisições | Cada requisição de usuário bem-sucedida a `/api/v1/audit-compliance` conta para o tenant do `X-Tenant-Id` validado e sai em `tenant-usage-events`, somada por tenant a cada minuto (ADR-0016). |
+| Medição de requisições | Cada requisição de usuário bem-sucedida a `/api/v1/audit-compliance` conta para o tenant do `X-Tenant-Id` validado e sai em `tenant-usage-events`, somada por tenant a cada minuto (ADR-0016). O escopo `platform` não é medido. |
+| Produtores | tenants-billing (`TenantCreated`, `TenantUpdated`, `PlanCreated`), alert-orchestrator (`AlertConfirmed`) e ingestion (`DataSourceRegistered`) pelo outbox transacional; risk-catalog (`RiskCatalogChanged`, `RiskCatalogPublished`), risk-evaluation (`RiskModelUpdated`), channels e reporting (`DeadLetterReprocessed`) direto no Kafka depois de gravar (ADR-0011, ADR-0019). O envelope e o ator vêm de `libs/src/Sentinel.Auditing*`. |
+| Escopo de plataforma | `X-Tenant-Id: platform` consulta, detalha e exporta os registros sem tenant; só `Audit.Admin` (ADR-0019). |
 | Plataforma | Serviço no `docker-compose` (porta 7007), tópicos no `kafka-init`, usuário, papel e índices em `platform/init-db/mongodb`, job no Prometheus e rotas no `api-gateway`. |
 
 ## Não implementado / pendente
 
-- **Só o tenants-billing publica eventos de auditoria** (`TenantCreated` e `TenantUpdated`, ADR-0011), pelo outbox transacional desde o ADR-0014 (a mudança e a linha de `outbox_messages` são gravadas juntas). Os outros serviços ainda não publicam.
+- **Perda possível nos produtores sem outbox** (risk-catalog, risk-evaluation, channels e reporting): se a publicação da auditoria falhar, a requisição responde erro com a mudança já gravada e o registro não existe (ADR-0019).
+- geospatial e api-gateway não publicam; coletas e envio de notificações não são auditados, por decisão (ADR-0019).
 - Retenção, arquivamento e eliminação de registros (aguardam definição de política).
 - Encadeamento de hashes, assinaturas ou armazenamento imutável contra adulteração privilegiada.
 - Autenticação dos produtores no Kafka (SASL/ACL).
@@ -54,7 +57,7 @@ Publicar em `audit-events`, com a chave da mensagem recomendada igual ao `tenant
 ```
 
 - Os campos `eventId`, `eventType`, `eventVersion`, `sourceService` e `occurredAt` são obrigatórios. `sourceService` deve estar em kebab-case.
-- `eventType` precisa ser um dos tipos do catálogo: `TenantCreated`, `TenantUpdated`, `PlanChanged`, `AlertTriggered`, `AlertDispatched`, `NotificationSent`, `NotificationFailed` ou `RiskUpdated`. `AuditExportRequested` e `AuditExportDownloaded` são emitidos pelo próprio serviço.
+- `eventType` precisa ser um dos tipos do catálogo: `TenantCreated`, `TenantUpdated`, `PlanChanged`, `AlertTriggered`, `AlertDispatched`, `NotificationSent`, `NotificationFailed`, `RiskUpdated`, `PlanCreated`, `RiskCatalogChanged`, `RiskCatalogPublished`, `RiskModelUpdated`, `DataSourceRegistered`, `AlertConfirmed` ou `DeadLetterReprocessed`. `AuditExportRequested` e `AuditExportDownloaded` são emitidos pelo próprio serviço.
 - `actor.type` aceita `User`, `Service` ou `System`.
 - `metadata`, `beforeState` e `afterState` precisam ser objetos JSON.
 - Um cabeçalho `traceparent` (W3C) na mensagem é usado como pai do span de ingestão.
@@ -63,7 +66,7 @@ Códigos de rejeição enviados ao dead-letter: `MALFORMED_MESSAGE`, `MISSING_RE
 
 ## API
 
-Base: `/api/v1/audit-compliance`. Todas as rotas exigem `Authorization: Bearer <jwt>` e `X-Tenant-Id`.
+Base: `/api/v1/audit-compliance`. Todas as rotas exigem `Authorization: Bearer <jwt>` e `X-Tenant-Id`: o UUID de um tenant das claims `tenant_id`, ou `platform` para os registros sem tenant (só `Audit.Admin`).
 
 | Método | Rota | Papel | Respostas |
 | --- | --- | --- | --- |
@@ -81,7 +84,7 @@ Regras de consulta e exportação:
 - Filtros disponíveis: `eventType`, `actorId`, `sourceService`, `resourceType`, `resourceId` e `correlationId`.
 - Exportação: o corpo é `{ "format": "csv" | "json", "from", "to", ...filtros }`.
 
-Códigos de erro (`code`): `VALIDATION_ERROR`, `AUTHENTICATION_REQUIRED`, `ACCESS_DENIED`, `TENANT_CONTEXT_REQUIRED`, `INVALID_TENANT_CONTEXT`, `TENANT_ACCESS_DENIED`, `RESOURCE_NOT_FOUND`, `EXPORT_NOT_READY`, `EXPORT_FAILED`, `EXPORT_EXPIRED`, `EXPORT_LIMIT_EXCEEDED`, `RATE_LIMIT_EXCEEDED` e `INTERNAL_ERROR`.
+Códigos de erro (`code`): `VALIDATION_ERROR`, `AUTHENTICATION_REQUIRED`, `ACCESS_DENIED`, `TENANT_CONTEXT_REQUIRED`, `INVALID_TENANT_CONTEXT`, `TENANT_ACCESS_DENIED`, `PLATFORM_ACCESS_DENIED`, `RESOURCE_NOT_FOUND`, `EXPORT_NOT_READY`, `EXPORT_FAILED`, `EXPORT_EXPIRED`, `EXPORT_LIMIT_EXCEEDED`, `RATE_LIMIT_EXCEEDED` e `INTERNAL_ERROR`.
 
 ## Configuração
 

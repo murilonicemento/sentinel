@@ -7,6 +7,7 @@ using Reporting.Domain.Interfaces;
 using Reporting.Infrastructure.HostedServices;
 using Reporting.Infrastructure.Messaging;
 using Reporting.Infrastructure.Persistence;
+using Sentinel.Auditing;
 using StackExchange.Redis;
 
 namespace Reporting.Infrastructure;
@@ -31,6 +32,9 @@ public static class DependencyInjection
         services.AddSingleton<IReportingRepository, ReportingRepository>();
         services.AddSingleton<IReportingAuditRepository, ReportingAuditRepository>();
         services.AddSingleton<IReportingReplayPublisher, KafkaReportingReplayPublisher>();
+        // audit-events, published after each requested replay (ADR-0019).
+        services.AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(
+            configuration["Kafka:BootstrapServers"]!, configuration["Kafka:AuditTopic"] ?? "audit-events"));
         services.AddHostedService<ReportingKafkaConsumerHostedService>();
         services.AddHostedService<ReportingDeadLetterConsumerHostedService>();
         return services;

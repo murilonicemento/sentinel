@@ -5,10 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using System.Collections.Concurrent;
-using TenantsBilling.Application.Auditing;
 using TenantsBilling.Domain.Events;
 using Sentinel.Metering;
 using TenantsBilling.IntegrationTests.Metering;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.IntegrationTests.Support;
 

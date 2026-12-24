@@ -24,7 +24,7 @@ public sealed class MongoAuditExportRepository : IAuditExportRepository
         return _collection.InsertOneAsync(AuditExportDocument.FromDomain(export), cancellationToken: cancellationToken);
     }
 
-    public async Task<AuditExport?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken cancellationToken)
+    public async Task<AuditExport?> GetByIdAsync(Guid? tenantId, Guid id, CancellationToken cancellationToken)
     {
         var document = await _collection.Find(d => d.Id == id && d.TenantId == tenantId)
             .FirstOrDefaultAsync(cancellationToken);

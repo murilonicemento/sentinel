@@ -1,4 +1,4 @@
-using TenantsBilling.Application.Auditing;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.UnitTests;
 

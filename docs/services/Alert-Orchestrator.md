@@ -109,6 +109,8 @@ sequenceDiagram
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/alert-orchestrator` faz hoje.
 
+**Auditoria (ADR-0019, 2026-12-23).** A confirmação de uma janela publica `AlertConfirmed` (`alert.confirm`) em `audit-events` (`Kafka:Topics:Audit`), pelo outbox com PostgreSQL e direto no Kafka sem ele, com o `sub` do token como ator. O tenant é o da janela quando é UUID; senão, o registro é da plataforma e o valor vai em `Metadata.WindowTenantId`.
+
 **API.** Base `/api/v1/alert-orchestrator`, com papel `AlertOrchestrator.Read` nas consultas e `AlertOrchestrator.Write` na confirmação (ADR-0002), contrato comum de `docs/compliance/services-validation.md` §4.2. Cada janela devolve também `confirmedAt` e `escalationLevel`:
 
 - `GET /alert-windows/{id}`: uma janela de alerta.

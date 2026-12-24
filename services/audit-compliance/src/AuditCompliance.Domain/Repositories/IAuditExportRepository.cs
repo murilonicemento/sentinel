@@ -6,7 +6,7 @@ public interface IAuditExportRepository
 {
     Task AddAsync(AuditExport export, CancellationToken cancellationToken);
 
-    Task<AuditExport?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken cancellationToken);
+    Task<AuditExport?> GetByIdAsync(Guid? tenantId, Guid id, CancellationToken cancellationToken);
 
     /// <summary>
     /// Reivindica atomicamente a próxima exportação pendente (ou com lease vencido) para processamento,

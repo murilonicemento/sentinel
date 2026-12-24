@@ -17,6 +17,7 @@ using RiskEvaluation.Application.Interfaces.HttpClients;
 using RiskEvaluation.Infrastructure.Messaging.Reliability;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Confluent.Kafka;
+using Sentinel.Auditing;
 using Sentinel.Messaging.Reliability;
 using Sentinel.Security;
 
@@ -100,6 +101,12 @@ public static class ServiceCollectionExtension
             ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
             configuration["Kafka:RiskUpdatedTopic"] ?? "risk-updated",
             sp.GetRequiredService<ILogger<KafkaRiskUpdatedPublisher>>()));
+
+        // audit-events, published after each update of the risk model (ADR-0019).
+        services.AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(
+            configuration["Kafka:BootstrapServers"]
+            ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+            configuration["Kafka:AuditTopic"] ?? "audit-events"));
 
         // Message Consumer
         var bootstrapServers = configuration["Kafka:BootstrapServers"]

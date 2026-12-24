@@ -34,6 +34,7 @@
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing\Sentinel.Auditing.csproj" />
   </ItemGroup>
 
 </Project>

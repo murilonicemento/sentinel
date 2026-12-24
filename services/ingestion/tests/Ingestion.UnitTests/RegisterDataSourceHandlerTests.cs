@@ -4,7 +4,9 @@ using Ingestion.Application.Handlers;
 using Ingestion.Application.Interfaces.Services;
 using Ingestion.Domain.Aggregates;
 using Ingestion.Domain.Interfaces.Repositories;
+using Ingestion.Domain.Outbox;
 using Moq;
+using Sentinel.Auditing;
 
 namespace Ingestion.UnitTests;
 
@@ -15,6 +17,8 @@ public class RegisterDataSourceHandlerTests
     private readonly Mock<ITenantBillingGateway> _mockTenantBillingGateway;
     private readonly RegisterDataSourceHandler _handler;
     private readonly Mock<IEventTypePermissionRepository> _mockEventTypePermissionRepository;
+    private readonly Mock<IOutboxRepository> _mockOutboxRepository = new();
+    private readonly List<OutboxMessage> _outbox = new();
 
     public RegisterDataSourceHandlerTests()
     {
@@ -33,8 +37,13 @@ public class RegisterDataSourceHandlerTests
             _mockDataSourceRepository.Object,
             _mockEventTypePermissionRepository.Object,
             _mockTenantBillingGateway.Object,
-            new InlineUnitOfWork()
+            new InlineUnitOfWork(),
+            _mockOutboxRepository.Object,
+            Mock.Of<ICurrentActor>(actor => actor.Get() == new AuditActor(AuditActor.UserType, "user-7"))
         );
+        _mockOutboxRepository.Setup(x => x.RegisterAsync(It.IsAny<OutboxMessage>()))
+            .Callback<OutboxMessage>(message => _outbox.Add(message))
+            .ReturnsAsync(Guid.NewGuid());
     }
 
     private void ResetMocks()
@@ -96,6 +105,43 @@ public class RegisterDataSourceHandlerTests
                                                                                ds.MeasurementType == "Temperature" &&
                                                                                ds.CollectionFrequency == "Hourly")),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_WithValidCommand_StagesTheAuditEventInTheOutboxWithoutTheEndpointPath()
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = new RegisterDataSourceCommand
+        {
+            TenantId = tenantId,
+            Name = "Rain gauge",
+            Endpoint = "https://provider.example/v1/readings?key=not-recorded",
+            DataSourceType = "Sensor",
+            MeasurementType = "Temperature",
+            CollectionFrequency = "Hourly",
+            EventPermissions = [new() { EventDomain = "Climatic", EventType = "Rainfall" }]
+        };
+        _mockTenantRepository.Setup(x => x.ExistsAsync(tenantId)).ReturnsAsync(true);
+        _mockDataSourceRepository
+            .Setup(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()))
+            .ReturnsAsync((Guid.NewGuid(), tenantId));
+
+        await _handler.Handle(command, CancellationToken.None);
+
+        var message = Assert.Single(_outbox);
+        Assert.Equal("audit-events", message.OutboxType);
+        using var json = System.Text.Json.JsonDocument.Parse(message.Payload);
+        var root = json.RootElement;
+        Assert.Equal("DataSourceRegistered", root.GetProperty("EventType").GetString());
+        Assert.Equal("data-source.create", root.GetProperty("Action").GetString());
+        Assert.Equal(tenantId.ToString(), root.GetProperty("TenantId").GetString());
+        Assert.Equal("user-7", root.GetProperty("Actor").GetProperty("Id").GetString());
+        Assert.Equal(message.AggregateId.ToString(), root.GetProperty("Resource").GetProperty("Id").GetString());
+        Assert.Equal("provider.example", root.GetProperty("AfterState").GetProperty("EndpointHost").GetString());
+        Assert.DoesNotContain("not-recorded", message.Payload);
+        Assert.Equal("Rainfall", root.GetProperty("AfterState").GetProperty("EventPermissions")[0]
+            .GetProperty("EventType").GetString());
     }
 
     [Fact]

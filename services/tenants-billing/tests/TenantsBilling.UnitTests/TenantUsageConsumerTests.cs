@@ -13,6 +13,7 @@ using TenantsBilling.Infrastructure.HostedServices;
 using TenantsBilling.Infrastructure.InMemory;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
 using Sentinel.Messaging.Reliability;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.UnitTests;
 
@@ -62,7 +63,7 @@ public sealed class TenantUsageConsumerTests
             .AddSingleton<ITenantUsageRepository>(new InMemoryTenantUsageRepository())
             .AddSingleton(_publisher.Object)
             .AddSingleton<IAuditEventPublisher>(new RecordingAuditPublisher())
-            .AddSingleton<ICurrentActor>(new FixedActor(AuditActor.System))
+            .AddSingleton<ICurrentActor>(new FixedActor(TenantAuditEvents.SystemActor))
             .AddSingleton<IUnitOfWork>(new InMemoryUnitOfWork())
             .AddScoped<TenantManagementService>()
             .BuildServiceProvider();

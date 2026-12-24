@@ -5,6 +5,7 @@ using TenantsBilling.Domain.Aggregates;
 using TenantsBilling.Domain.Enums;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Infrastructure.InMemory;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.UnitTests;
 
@@ -22,7 +23,20 @@ public class AuditEventContractTests
         {"EventId":"tenant-status:11111111111111111111111111111111:639087407400000000","EventType":"TenantUpdated","EventVersion":1,"SourceService":"tenants-billing","OccurredAt":"2026-03-10T11:59:00.0000000Z","TenantId":"11111111-1111-1111-1111-111111111111","CorrelationId":null,"CausationId":null,"Action":"tenant.status.change","Actor":{"Type":"User","Id":"user-42"},"Resource":{"Type":"Tenant","Id":"11111111-1111-1111-1111-111111111111"},"Metadata":null,"BeforeState":{"Status":"Active"},"AfterState":{"Status":"Suspended"}}
         """;
 
+    public const string PlanCreatedSample = """
+        {"EventId":"plan-created:33333333333333333333333333333333","EventType":"PlanCreated","EventVersion":1,"SourceService":"tenants-billing","OccurredAt":"2026-03-10T11:59:00.0000000Z","TenantId":null,"CorrelationId":null,"CausationId":null,"Action":"plan.create","Actor":{"Type":"User","Id":"user-42"},"Resource":{"Type":"Plan","Id":"33333333-3333-3333-3333-333333333333"},"Metadata":null,"BeforeState":null,"AfterState":{"Name":"Municipal","MaxEventsPerMonth":2000,"MaxAlertsPerMonth":500,"MaxApiRequestsPerMonth":150,"MaxChannelsPerMonth":30,"SoftLimitPercentage":80,"HardLimitPercentage":100}}
+        """;
+
     private static readonly AuditActor User = new("User", "user-42");
+
+    [Fact]
+    public void PlanCreated_SerializesToTheContract()
+    {
+        var plan = new Plan(Guid.Parse("33333333-3333-3333-3333-333333333333"), "Municipal", 2000, 500, 150, 30);
+
+        Assert.Equal(PlanCreatedSample.Trim(), JsonSerializer.Serialize(TenantAuditEvents.PlanCreated(plan,
+            new DateTimeOffset(2026, 3, 10, 8, 59, 0, TimeSpan.FromHours(-3)), User)));
+    }
 
     private static Tenant Tenant(TenantStatus status, DateTimeKind kind = DateTimeKind.Utc) => Domain.Aggregates.Tenant
         .Rehydrate(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Acme",
@@ -33,20 +47,20 @@ public class AuditEventContractTests
     public void TenantCreated_SerializesToTheContract()
     {
         Assert.Equal(TenantCreatedSample.Trim(),
-            JsonSerializer.Serialize(AuditEventEnvelope.TenantCreated(Tenant(TenantStatus.Active), User)));
+            JsonSerializer.Serialize(TenantAuditEvents.TenantCreated(Tenant(TenantStatus.Active), User)));
     }
 
     [Fact]
     public void TenantStatusChanged_SerializesToTheContract()
     {
         Assert.Equal(TenantUpdatedSample.Trim(), JsonSerializer.Serialize(
-            AuditEventEnvelope.TenantStatusChanged(Tenant(TenantStatus.Suspended), TenantStatus.Active, User)));
+            TenantAuditEvents.TenantStatusChanged(Tenant(TenantStatus.Suspended), TenantStatus.Active, User)));
     }
 
     [Fact]
     public void TimestampsReadFromTheDatabase_StillCarryTheUtcOffset()
     {
-        var audit = AuditEventEnvelope.TenantCreated(Tenant(TenantStatus.Active, DateTimeKind.Unspecified), User);
+        var audit = TenantAuditEvents.TenantCreated(Tenant(TenantStatus.Active, DateTimeKind.Unspecified), User);
 
         Assert.Equal("2026-03-10T11:59:00.0000000Z", audit.OccurredAt);
     }

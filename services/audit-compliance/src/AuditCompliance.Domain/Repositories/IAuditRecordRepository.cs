@@ -13,7 +13,7 @@ public interface IAuditRecordRepository
     /// </summary>
     Task<AppendResultEnum> AppendAsync(AuditRecord record, CancellationToken cancellationToken);
 
-    Task<AuditRecord?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken cancellationToken);
+    Task<AuditRecord?> GetByIdAsync(Guid? tenantId, Guid id, CancellationToken cancellationToken);
 }
 
 public enum AppendResultEnum
