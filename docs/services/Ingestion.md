@@ -235,7 +235,7 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 
 As três rotas de coleta respondem 429 `QUOTA_EXCEEDED` quando os eventos do tenant estão no hard limit do plano (ADR-0015).
 
-As rotas antigas `/api/ingestion/*` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/ingestion/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404, junto com as consultas à coleção `events`, que nada gravava (ING-10).
 
 **Fluxo de uma coleta.**
 

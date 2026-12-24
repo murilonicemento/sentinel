@@ -185,7 +185,7 @@ Por esse motivo, mudanças devem ser controladas, versionadas e auditáveis.
 
 ## **10. Estado da implementação (verificado em 2026-12-23)**
 
-**Auditoria (ADR-0019, 2026-12-23).** Cada criação no catálogo e cada mudança de status de tipo de evento publica `RiskCatalogChanged`, e cada publicação de versão publica `RiskCatalogPublished`, em `audit-events` (`Kafka:AuditTopic`), sem tenant e com o `sub` do token como ator (`Service` quando o emissor não é `Jwt:Issuer`). As rotas antigas auditam igual. Sem outbox: se a auditoria falhar, a resposta é erro com a mudança já gravada.
+**Auditoria (ADR-0019, 2026-12-23).** Cada criação no catálogo e cada mudança de status de tipo de evento publica `RiskCatalogChanged`, e cada publicação de versão publica `RiskCatalogPublished`, em `audit-events` (`Kafka:AuditTopic`), sem tenant e com o `sub` do token como ator (`Service` quando o emissor não é `Jwt:Issuer`). Sem outbox: se a auditoria falhar, a resposta é erro com a mudança já gravada.
 
 **API.** Base `/api/v1/risk-catalog`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). Leitura com `RiskCatalog.Read`, escrita com `RiskCatalog.Write`.
 
@@ -195,7 +195,7 @@ Por esse motivo, mudanças devem ser controladas, versionadas e auditáveis.
 | Modelo de risco | `GET/POST /risk-matrices`, `GET/POST /idf-curves`, `GET /regional-risk-parameters/{regionId}`, `POST /regional-risk-parameters` (com `regionCode` obrigatório, RC-14), `POST /catalog-publications` |
 | Listagens de uma versão publicada | `GET /regional-risk-parameters`, `GET /risk-matrix-entries`, `GET /severity-criteria` (paginadas, usadas pelo risk-evaluation) |
 
-As rotas antigas `/api/event-types/*` e `/api/risk-model/*` estão depreciadas até 2027-01-23 (ADR-0007). Os códigos de erro do serviço estão no §4.2 do relatório.
+As rotas antigas `/api/event-types/*` e `/api/risk-model/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404. Com elas saiu o código `legacy-{id}` gerado para regiões sem `regionCode`: todo parâmetro regional novo exige o código (os gerados antes continuam válidos). Os códigos de erro do serviço estão no §4.2 do relatório.
 
 **Publicação.** `POST /catalog-publications` (`202`) publica `{ Version, Notes, PublishedAt, PublishedBy }` em `risk-catalog-published`. A identidade precisa ter um tenant na claim `tenant_id` (senão, `403 TENANT_CONTEXT_REQUIRED`), e `PublishedBy` recebe esse tenant, não o usuário. O risk-evaluation reage copiando a versão pelas listagens.
 

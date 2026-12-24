@@ -216,7 +216,7 @@ Como o serviço atua apenas como **Read Model**, sua escalabilidade deve ocorrer
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/reporting` faz hoje, e substitui o antigo `docs/reporting-service-status.md`, que nunca existiu (REP-07).
 
-**Auditoria (ADR-0019, 2026-12-23).** Cada replay pedido (`POST /events/replay`, v1 e rota antiga) publica `DeadLetterReprocessed` (`reporting-event.replay`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka e sem tenant (ação da plataforma). O ator é o `sub` do token; o `requestedBy` declarado vai em `Metadata`, e o payload não é gravado. Sem outbox: se a auditoria falhar, a resposta é erro com a mensagem já republicada.
+**Auditoria (ADR-0019, 2026-12-23).** Cada replay pedido (`POST /events/replay`) publica `DeadLetterReprocessed` (`reporting-event.replay`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka e sem tenant (ação da plataforma). O ator é o `sub` do token; o `requestedBy` declarado vai em `Metadata`, e o payload não é gravado. Sem outbox: se a auditoria falhar, a resposta é erro com a mensagem já republicada.
 
 **API.** Base `/api/v1/reporting`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` da rota ou do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 
@@ -230,7 +230,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `POST /events/envelope` | Write | `202`: processa um `ReportingEventEnvelope` pelo mesmo caminho do consumidor Kafka |
 | `POST /events/replay` | Admin | `202`: publica o payload no tópico de replay |
 
-As rotas antigas `/api/reporting/*` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/reporting/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
 
 **Mensageria.**
 

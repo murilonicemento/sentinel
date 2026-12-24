@@ -5,373 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/alert-windows/{id}": {
-      "get": {
-        "tags": [
-          "AlertWindows"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlertWindowDTO"
-                },
-                "example": {
-                  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                  "region": "string",
-                  "riskType": "string",
-                  "tenantId": "tenant-a",
-                  "openedAt": "2026-01-15T12:00:00Z",
-                  "expiresAt": "2026-01-15T12:00:00Z",
-                  "status": "string",
-                  "threshold": 1.5,
-                  "signalCount": 1,
-                  "triggeredAt": "2026-01-15T12:00:00Z",
-                  "finalRiskScore": 1.5,
-                  "signals": [
-                    {
-                      "source": "string",
-                      "timestamp": "2026-01-15T12:00:00Z",
-                      "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                      "riskScore": 1.5,
-                      "riskType": "string"
-                    }
-                  ],
-                  "confirmedAt": "2026-01-15T12:00:00Z",
-                  "escalationLevel": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlertWindowDTO"
-                },
-                "example": {
-                  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                  "region": "string",
-                  "riskType": "string",
-                  "tenantId": "tenant-a",
-                  "openedAt": "2026-01-15T12:00:00Z",
-                  "expiresAt": "2026-01-15T12:00:00Z",
-                  "status": "string",
-                  "threshold": 1.5,
-                  "signalCount": 1,
-                  "triggeredAt": "2026-01-15T12:00:00Z",
-                  "finalRiskScore": 1.5,
-                  "signals": [
-                    {
-                      "source": "string",
-                      "timestamp": "2026-01-15T12:00:00Z",
-                      "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                      "riskScore": 1.5,
-                      "riskType": "string"
-                    }
-                  ],
-                  "confirmedAt": "2026-01-15T12:00:00Z",
-                  "escalationLevel": "string"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlertWindowDTO"
-                },
-                "example": {
-                  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                  "region": "string",
-                  "riskType": "string",
-                  "tenantId": "tenant-a",
-                  "openedAt": "2026-01-15T12:00:00Z",
-                  "expiresAt": "2026-01-15T12:00:00Z",
-                  "status": "string",
-                  "threshold": 1.5,
-                  "signalCount": 1,
-                  "triggeredAt": "2026-01-15T12:00:00Z",
-                  "finalRiskScore": 1.5,
-                  "signals": [
-                    {
-                      "source": "string",
-                      "timestamp": "2026-01-15T12:00:00Z",
-                      "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                      "riskScore": 1.5,
-                      "riskType": "string"
-                    }
-                  ],
-                  "confirmedAt": "2026-01-15T12:00:00Z",
-                  "escalationLevel": "string"
-                }
-              }
-            }
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/alert-windows/by-region/{region}": {
-      "get": {
-        "tags": [
-          "AlertWindows"
-        ],
-        "parameters": [
-          {
-            "name": "region",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/alert-windows/by-status/{status}": {
-      "get": {
-        "tags": [
-          "AlertWindows"
-        ],
-        "parameters": [
-          {
-            "name": "status",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWindowDTO"
-                  }
-                },
-                "example": [
-                  {
-                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                    "region": "string",
-                    "riskType": "string",
-                    "tenantId": "tenant-a",
-                    "openedAt": "2026-01-15T12:00:00Z",
-                    "expiresAt": "2026-01-15T12:00:00Z",
-                    "status": "string",
-                    "threshold": 1.5,
-                    "signalCount": 1,
-                    "triggeredAt": "2026-01-15T12:00:00Z",
-                    "finalRiskScore": 1.5,
-                    "signals": [
-                      {
-                        "source": "string",
-                        "timestamp": "2026-01-15T12:00:00Z",
-                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "riskScore": 1.5,
-                        "riskType": "string"
-                      }
-                    ],
-                    "confirmedAt": "2026-01-15T12:00:00Z",
-                    "escalationLevel": "string"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/v1/alert-orchestrator/alert-windows/{id}": {
       "get": {
         "tags": [
@@ -950,7 +583,8 @@
             "default": null,
             "nullable": true
           }
-        }
+        },
+        "nullable": true
       },
       "AlertWindowDTO2": {
         "required": [
@@ -1029,8 +663,7 @@
             "default": null,
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PagedResultDTOOfAlertWindowDTO": {
         "required": [
@@ -1041,7 +674,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AlertWindowDTO"
+              "$ref": "#/components/schemas/AlertWindowDTO2"
             }
           },
           "page": {
@@ -1103,7 +736,7 @@
             "type": "boolean"
           },
           "data": {
-            "$ref": "#/components/schemas/AlertWindowDTO2"
+            "$ref": "#/components/schemas/AlertWindowDTO"
           }
         }
       },
@@ -1193,9 +826,6 @@
     }
   },
   "tags": [
-    {
-      "name": "AlertWindows"
-    },
     {
       "name": "AlertWindowsV1"
     }
