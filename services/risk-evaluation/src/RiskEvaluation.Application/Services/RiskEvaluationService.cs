@@ -6,7 +6,6 @@ using RiskEvaluation.Application.Interfaces.Messaging;
 using RiskEvaluation.Application.Interfaces.Services;
 using RiskEvaluation.Domain.Entities;
 using RiskEvaluation.Domain.Enums;
-using RiskEvaluation.Domain.Events;
 using RiskEvaluation.Domain.Interfaces;
 using RiskEvaluation.Domain.Repositories;
 using RiskEvaluation.Domain.Services;
@@ -16,7 +15,6 @@ namespace RiskEvaluation.Application.Services;
 public class RiskEvaluationService : IRiskEvaluationService
 {
     private readonly IRiskEvaluationRepository _repository;
-    private readonly IEventPublisher _eventPublisher;
     private readonly IRiskUpdatedPublisher _riskUpdatedPublisher;
     private readonly RiskCalculationService _calculationService;
     private readonly IRecentScoresCache _cache;
@@ -25,7 +23,6 @@ public class RiskEvaluationService : IRiskEvaluationService
 
     public RiskEvaluationService(
         IRiskEvaluationRepository repository,
-        IEventPublisher eventPublisher,
         IRiskUpdatedPublisher riskUpdatedPublisher,
         RiskCalculationService calculationService,
         IRecentScoresCache cache,
@@ -33,7 +30,6 @@ public class RiskEvaluationService : IRiskEvaluationService
         ILogger<RiskEvaluationService> logger)
     {
         _repository = repository;
-        _eventPublisher = eventPublisher;
         _riskUpdatedPublisher = riskUpdatedPublisher;
         _calculationService = calculationService;
         _cache = cache;
@@ -87,28 +83,7 @@ public class RiskEvaluationService : IRiskEvaluationService
         var evaluation = new RiskEvaluationEntity(latitude, longitude, score, level);
         await _repository.AddAsync(evaluation);
 
-        var riskEvaluatedEvent = new RiskEvaluatedEvent(
-            evaluation.Id,
-            evaluation.Latitude,
-            evaluation.Longitude,
-            evaluation.Score,
-            evaluation.Level.ToString(),
-            evaluation.Timestamp);
-
-        await _eventPublisher.PublishAsync(riskEvaluatedEvent);
         await PublishRiskUpdatedAsync(evaluation, catalog, source);
-
-        if (level != RiskLevel.High && level != RiskLevel.Critical) return evaluation;
-
-        var highRiskEvent = new HighRiskDetectedEvent(
-            evaluation.Id,
-            evaluation.Latitude,
-            evaluation.Longitude,
-            evaluation.Score,
-            evaluation.Level.ToString(),
-            evaluation.Timestamp);
-
-        await _eventPublisher.PublishAsync(highRiskEvent);
 
         return evaluation;
     }

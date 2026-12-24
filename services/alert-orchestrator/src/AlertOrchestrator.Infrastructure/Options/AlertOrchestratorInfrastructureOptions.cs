@@ -11,7 +11,6 @@ public sealed class AlertOrchestratorInfrastructureOptions
     public string KafkaBootstrapServers { get; set; } = string.Empty;
     public string ConsumerGroupId { get; set; } = "alert-orchestrator-group";
     public string RiskUpdatedTopic { get; set; } = "risk-updated";
-    public string RegionIntersectedTopic { get; set; } = "region-intersected";
     public string EventTopic { get; set; } = "alert-orchestrator-events";
     public string CommandTopic { get; set; } = "alert-commands";
     public string DeadLetterTopic { get; set; } = "alert-orchestrator-dead-letter";

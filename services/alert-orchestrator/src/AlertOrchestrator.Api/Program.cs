@@ -84,7 +84,6 @@ var infrastructureOptions = new AlertOrchestratorInfrastructureOptions
         ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
     ConsumerGroupId = kafkaConfig.GetValue("ConsumerGroupId", "alert-orchestrator-group"),
     RiskUpdatedTopic = kafkaTopicsConfig.GetValue("RiskUpdated", "risk-updated"),
-    RegionIntersectedTopic = kafkaTopicsConfig.GetValue("RegionIntersected", "region-intersected"),
     EventTopic = kafkaTopicsConfig.GetValue("Event", "alert-orchestrator-events"),
     CommandTopic = kafkaTopicsConfig.GetValue("Command", "alert-commands"),
     DeadLetterTopic = kafkaTopicsConfig.GetValue("DeadLetter", "alert-orchestrator-dead-letter"),

@@ -5,7 +5,6 @@ using RiskEvaluation.Application.DTOs;
 using RiskEvaluation.Application.Services;
 using RiskEvaluation.Domain.Entities;
 using RiskEvaluation.Domain.Enums;
-using RiskEvaluation.Domain.Events;
 using RiskEvaluation.Domain.Interfaces;
 using RiskEvaluation.Domain.Repositories;
 using RiskEvaluation.Domain.Services;
@@ -21,7 +20,6 @@ public class RiskEvaluationServiceTests
     private const int ScorePrecision = 6;
 
     private readonly Mock<IRiskEvaluationRepository> _repositoryMock;
-    private readonly Mock<IEventPublisher> _eventPublisherMock;
     private readonly Mock<IRiskUpdatedPublisher> _riskUpdatedPublisherMock = new();
     private readonly Mock<IRecentScoresCache> _cacheMock;
     private readonly Mock<ICatalogSnapshotRepository> _catalogSnapshotsMock = new();
@@ -31,7 +29,6 @@ public class RiskEvaluationServiceTests
     public RiskEvaluationServiceTests()
     {
         _repositoryMock = new Mock<IRiskEvaluationRepository>();
-        _eventPublisherMock = new Mock<IEventPublisher>();
         _cacheMock = new Mock<IRecentScoresCache>();
         _loggerMock = new Mock<ILogger<RiskEvaluationService>>();
 
@@ -40,7 +37,6 @@ public class RiskEvaluationServiceTests
         // and events Wildfire 0.10, Earthquake 0.12, Flood 0.10, Landslide 0.08.
         _service = new RiskEvaluationService(
             _repositoryMock.Object,
-            _eventPublisherMock.Object,
             _riskUpdatedPublisherMock.Object,
             new RiskCalculationService(),
             _cacheMock.Object,
@@ -68,7 +64,7 @@ public class RiskEvaluationServiceTests
     [Theory]
     [InlineData(20, 0, 0, 0.03)]
     [InlineData(40, 25, 0, 0.12)]
-    public async Task EvaluateRiskAsync_LowRisk_ShouldSaveAndPublishEvent(
+    public async Task EvaluateRiskAsync_LowRisk_ShouldSave(
         double windGust, double rainfall, double temperatureAnomaly, double expectedScore)
     {
         // Arrange
@@ -93,18 +89,14 @@ public class RiskEvaluationServiceTests
             e => e.Latitude == latitude && e.Longitude == longitude && e.Score == result.Score &&
                  e.Level == RiskLevel.Low)), Times.Once);
 
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.Is<RiskEvaluatedEvent>(
-            e => e.Latitude == latitude && e.Longitude == longitude && e.Score == result.Score &&
-                 e.Level == nameof(RiskLevel.Low))), Times.Once);
 
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<HighRiskDetectedEvent>()), Times.Never);
         _cacheMock.Verify(x => x.SetAsync(latitude, longitude, It.IsAny<RiskScoreCacheEntry>(), It.IsAny<TimeSpan?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
     [InlineData(100, 50, 10, 0.42)]
     [InlineData(100, 50, 5, 0.345)]
-    public async Task EvaluateRiskAsync_MediumRisk_ShouldSaveAndPublishEvent(
+    public async Task EvaluateRiskAsync_MediumRisk_ShouldSave(
         double windGust, double rainfall, double temperatureAnomaly, double expectedScore)
     {
         // Arrange
@@ -126,12 +118,10 @@ public class RiskEvaluationServiceTests
         Assert.Equal(RiskLevel.Medium, result.Level);
 
         _repositoryMock.Verify(x => x.AddAsync(It.IsAny<RiskEvaluationEntity>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<RiskEvaluatedEvent>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<HighRiskDetectedEvent>()), Times.Never);
     }
 
     [Fact]
-    public async Task EvaluateRiskAsync_HighRisk_ShouldSaveAndPublishBothEvents()
+    public async Task EvaluateRiskAsync_HighRisk_ShouldSave()
     {
         // Arrange
         const int latitude = -22;
@@ -151,10 +141,6 @@ public class RiskEvaluationServiceTests
         Assert.Equal(RiskLevel.High, result.Level);
 
         _repositoryMock.Verify(x => x.AddAsync(It.IsAny<RiskEvaluationEntity>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<RiskEvaluatedEvent>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.Is<HighRiskDetectedEvent>(
-            e => e.Latitude == latitude && e.Longitude == longitude && e.Score == result.Score &&
-                 e.Level == nameof(RiskLevel.High))), Times.Once);
     }
 
     public static TheoryData<RiskEvents, double> CriticalRiskEvents => new()
@@ -182,7 +168,7 @@ public class RiskEvaluationServiceTests
 
     [Theory]
     [MemberData(nameof(CriticalRiskEvents))]
-    public async Task EvaluateRiskAsync_CriticalRisk_ShouldSaveAndPublishBothEvents(
+    public async Task EvaluateRiskAsync_CriticalRisk_ShouldSave(
         RiskEvents events, double expectedScore)
     {
         // Arrange
@@ -202,10 +188,6 @@ public class RiskEvaluationServiceTests
         Assert.Equal(RiskLevel.Critical, result.Level);
 
         _repositoryMock.Verify(x => x.AddAsync(It.IsAny<RiskEvaluationEntity>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<RiskEvaluatedEvent>()), Times.Once);
-        _eventPublisherMock.Verify(x => x.PublishAsync(It.Is<HighRiskDetectedEvent>(
-            e => e.Latitude == latitude && e.Longitude == longitude && e.Score == result.Score &&
-                 e.Level == nameof(RiskLevel.Critical))), Times.Once);
     }
 
     [Fact]
@@ -428,21 +410,17 @@ public class RiskEvaluationServiceTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>RE-18: the stored evaluation, the cache entry and risk-events keep the exact position.</summary>
+    /// <summary>RE-18: the stored evaluation and the cache entry keep the exact position.</summary>
     [Fact]
     public async Task EvaluateRiskAsync_KeepsTheExactPositionEverywhere()
     {
         _cacheMock.Setup(x => x.GetAsync(-22.95, -43.25, It.IsAny<CancellationToken>()))
             .ReturnsAsync((RiskScoreCacheEntry?)null);
-        RiskEvaluatedEvent? published = null;
-        _eventPublisherMock.Setup(x => x.PublishAsync(It.IsAny<RiskEvaluatedEvent>()))
-            .Callback<RiskEvaluatedEvent>(e => published = e);
 
         var result = await _service.EvaluateRiskAsync(-22.95, -43.25, MaxMetrics(), new RiskEvents(),
             new EvaluationSource(-22.95, -43.25));
 
         Assert.Equal((-22.95, -43.25), (result.Latitude, result.Longitude));
-        Assert.Equal((-22.95, -43.25), (published!.Latitude, published.Longitude));
         _cacheMock.Verify(x => x.SetAsync(-22.95, -43.25, It.IsAny<RiskScoreCacheEntry>(), It.IsAny<TimeSpan?>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }

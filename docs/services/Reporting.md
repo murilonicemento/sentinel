@@ -230,7 +230,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `POST /events/envelope` | Write | `202`: processa um `ReportingEventEnvelope` pelo mesmo caminho do consumidor Kafka |
 | `POST /events/replay` | Admin | `202`: publica o payload no tópico de replay |
 
-As rotas antigas `/api/reporting/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
+As rotas antigas `/api/reporting/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 **Mensageria.**
 

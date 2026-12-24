@@ -272,7 +272,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `GET /evaluations/{id}` | Read | uma avaliação |
 | `PUT /model` | Admin | substitui o modelo de pesos (`INVALID_RISK_MODEL` em 400) |
 
-As rotas antigas `/api/risk-evaluation/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
+As rotas antigas `/api/risk-evaluation/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 **Mensageria.**
 
@@ -280,7 +280,6 @@ As rotas antigas `/api/risk-evaluation/*` foram removidas depois do sunset de 20
 |---|---|---|
 | `disaster-event-detected`, `climatic-event-detected` | consumidos | `SensorEventDetected` do ingestion, com `TenantId` desde o ADR-0008; cada mensagem é processada uma vez (`risk-evaluation:consumed:v1:{key}` no Redis) |
 | `risk-catalog-published` | consumido | nova versão do catálogo: copia regiões, critérios de severidade e matriz pelas listagens v1 do risk-catalog para `CatalogSnapshots` e apaga os scores recentes do cache, calculados com a versão anterior |
-| `risk-events` (`Kafka:Topic`) | publicado | `RiskEvaluatedEvent { EvaluationId, Latitude, Longitude, Score, Level, Timestamp }` e, para nível alto ou crítico, `HighRiskDetectedEvent` com os mesmos campos |
 | `risk-updated` (`Kafka:RiskUpdatedTopic`) | publicado | `RiskUpdatedEvent { EventId, Region, RiskType, RiskScore, TenantId, Timestamp, Metadata }` para o alert-orchestrator (ADR-0008) |
 | `risk-evaluation-dead-letter` | publicado | mensagens inválidas ou que esgotaram as tentativas (ADR-0003) |
 
@@ -294,11 +293,11 @@ Cada avaliação de um evento de sensor com tenant, dentro de uma região da có
 
 Avaliações sem tenant, sem id de evento (como o `POST /evaluations`) ou fora de todas as regiões não publicam `risk-updated`. O cache de scores recentes também publica: a avaliação que reaproveita o score do cache gera o evento do mesmo jeito.
 
-`risk-events` está **depreciado** (ADR-0012): repete o que `risk-updated` leva e não tem consumidor conhecido. Continua sendo publicado até 2027-01-31, com um aviso no log ao subir. `Kafka:PublishRiskEvents=false` (`RISK_EVALUATION_PUBLISH_RISK_EVENTS` no compose) para de publicar antes disso.
+`risk-events` foi **removido** em 2026-12-23, antes do sunset anunciado de 2027-01-31 (ADR-0012): repetia o que `risk-updated` leva e não tinha consumidor conhecido. Com ele saíram `RiskEvaluatedEvent`, `HighRiskDetectedEvent` e as chaves `Kafka:Topic` e `Kafka:PublishRiskEvents` (`RISK_EVALUATION_PUBLISH_RISK_EVENTS` no compose). Os eventos `RiskEvaluated` e `HighRiskDetected` da seção Saídas acima não são mais publicados.
 
 **Avaliação.** O score combina os pesos do modelo, o fator regional da versão do catálogo copiada (região que contém o ponto) e a matriz do catálogo, que pode subir o nível para o tipo de evento e a intensidade, nunca baixar. As avaliações leem só a cópia local do catálogo.
 
-**Coordenadas (RE-18, corrigido em 2026-11-01).** A avaliação de um evento de sensor usa e grava a posição exata: a entidade no Mongo, o cache de scores recentes e `RiskEvaluatedEvent` / `HighRiskDetectedEvent` levam latitude e longitude em `double`. Avaliações gravadas antes guardam o grau inteiro e continuam legíveis. Os contratos HTTP não mudaram: recebem e devolvem graus inteiros (a resposta trunca a posição exata), e o histórico (`GET /evaluations?latitude=&longitude=`) devolve a célula do grau, isto é, as posições que truncam para aqueles graus, incluindo as avaliações antigas.
+**Coordenadas (RE-18, corrigido em 2026-11-01).** A avaliação de um evento de sensor usa e grava a posição exata: a entidade no Mongo, o cache de scores recentes e o `risk-updated` (na `Metadata`) levam latitude e longitude em `double`. Avaliações gravadas antes guardam o grau inteiro e continuam legíveis. Os contratos HTTP não mudaram: recebem e devolvem graus inteiros (a resposta trunca a posição exata), e o histórico (`GET /evaluations?latitude=&longitude=`) devolve a célula do grau, isto é, as posições que truncam para aqueles graus, incluindo as avaliações antigas.
 
 **Persistência.**
 

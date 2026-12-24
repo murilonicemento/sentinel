@@ -35,3 +35,19 @@ Depois dos ADRs 0008 a 0011, restavam cinco tópicos sem produtor ou sem consumi
   1. Confirmar que `region-intersected`, `sensor-event-detected` e `risk-events` não têm mensagens novas nem consumidores externos.
   2. Remover o consumidor, o publisher e os tópicos.
   3. Registrar a remoção neste ADR.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Remoção antecipada (2026-12-23).** Os passos 2 e 3 da remoção foram cumpridos em 2026-12-23, antes do sunset
+  anunciado de 2027-01-31, por decisão do mantenedor. O passo 1 (confirmar que os tópicos estão vazios e sem
+  consumidores externos) fica para a implantação. Saíram o consumidor de `region-intersected` do alert-orchestrator
+  (com `RegionIntersectedEvent`, o handler e `Kafka:Topics:RegionIntersected`), a publicação de `risk-events` do risk-evaluation (com
+  `RiskEvaluatedEvent`, `HighRiskDetectedEvent`, `Kafka:Topic`, `Kafka:PublishRiskEvents` e
+  `RISK_EVALUATION_PUBLISH_RISK_EVENTS`) e a opção `KafkaConsumerOptions:TopicName` do geospatial, que lia
+  `sensor-event-detected`; o geospatial agora exige `KafkaConsumerOptions:Topics`. Os três tópicos saíram do
+  `kafka-init`, que só cria tópicos: num broker existente eles continuam lá até serem apagados à mão
+  (`kafka-topics --delete`), depois de confirmar o passo 1. Os documentos indexados mantêm o `OperationType`
+  `sensor-event-detected`, e as janelas sem tenant abertas por `region-intersected` continuam legíveis. `risk-evaluated`,
+  que só o `kafka-init` cria, não fazia parte desta decisão e continua (X-24). Registro em X-29.

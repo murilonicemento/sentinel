@@ -169,8 +169,6 @@ services:
       - ConnectionStrings__MongoDb=mongodb://mongodb:27017
       - ConnectionStrings__Redis=redis:6379
       - Kafka__BootstrapServers=kafka:9092
-      - Kafka__Topic=risk-events
-      - Kafka__PublishRiskEvents=${RISK_EVALUATION_PUBLISH_RISK_EVENTS:-true}
       - Kafka__RiskUpdatedTopic=risk-updated
       - Kafka__GroupId=risk-evaluation-group
       - Loki__Url=http://loki:3100
@@ -209,7 +207,6 @@ services:
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__ConsumerGroupId=alert-orchestrator-group
       - Kafka__Topics__RiskUpdated=risk-updated
-      - Kafka__Topics__RegionIntersected=region-intersected
       - Kafka__Topics__Event=alert-orchestrator-events
       - Kafka__Topics__Command=alert-commands
       - Kafka__Topics__DeadLetter=alert-orchestrator-dead-letter
@@ -491,15 +488,10 @@ services:
       kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic climatic-event-detected --partitions 1 --replication-factor 1
 
       kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-evaluated --partitions 1 --replication-factor 1
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic sensor-event-detected --partitions 1 --replication-factor 1
 
       kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic geospatial-dead-letter --partitions 1 --replication-factor 1
 
       kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-updated --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic region-intersected --partitions 1 --replication-factor 1
 
       kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-orchestrator-events --partitions 1 --replication-factor 1
 

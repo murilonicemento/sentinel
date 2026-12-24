@@ -2,7 +2,7 @@ namespace AlertOrchestrator.Application.DTOs;
 
 /// <summary>
 /// Tenants whose alert windows the caller may read. Platform scope (trusted services) also sees windows without a
-/// tenant, which are opened from region-intersected events.
+/// tenant, opened by the region-intersected consumer before its removal (ADR-0012); they stay readable.
 /// </summary>
 public sealed record AlertWindowAccessScope
 {
