@@ -272,7 +272,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `GET /evaluations/{id}` | Read | uma avaliação |
 | `PUT /model` | Admin | substitui o modelo de pesos (`INVALID_RISK_MODEL` em 400) |
 
-As rotas antigas `/api/risk-evaluation/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
+As rotas antigas `/api/risk-evaluation/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 **Mensageria.**
 
@@ -293,7 +293,7 @@ Cada avaliação de um evento de sensor com tenant, dentro de uma região da có
 
 Avaliações sem tenant, sem id de evento (como o `POST /evaluations`) ou fora de todas as regiões não publicam `risk-updated`. O cache de scores recentes também publica: a avaliação que reaproveita o score do cache gera o evento do mesmo jeito.
 
-`risk-events` foi **removido** depois do sunset de 2027-01-31 (ADR-0012): repetia o que `risk-updated` leva e não tinha consumidor conhecido. Com ele saíram `RiskEvaluatedEvent`, `HighRiskDetectedEvent` e as chaves `Kafka:Topic` e `Kafka:PublishRiskEvents` (`RISK_EVALUATION_PUBLISH_RISK_EVENTS` no compose). Os eventos `RiskEvaluated` e `HighRiskDetected` da seção Saídas acima não são mais publicados.
+`risk-events` foi **removido** em 2026-12-23, antes do sunset anunciado de 2027-01-31 (ADR-0012): repetia o que `risk-updated` leva e não tinha consumidor conhecido. Com ele saíram `RiskEvaluatedEvent`, `HighRiskDetectedEvent` e as chaves `Kafka:Topic` e `Kafka:PublishRiskEvents` (`RISK_EVALUATION_PUBLISH_RISK_EVENTS` no compose). Os eventos `RiskEvaluated` e `HighRiskDetected` da seção Saídas acima não são mais publicados.
 
 **Avaliação.** O score combina os pesos do modelo, o fator regional da versão do catálogo copiada (região que contém o ponto) e a matriz do catálogo, que pode subir o nível para o tipo de evento e a intensidade, nunca baixar. As avaliações leem só a cópia local do catálogo.
 

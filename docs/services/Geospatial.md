@@ -163,16 +163,16 @@ Estado verificado em 2026-11-04 no código de `services/geospatial` (rotas, tóp
 | `POST /events/search-by-radius` | eventos indexados dentro de um raio (paginado) |
 | `POST /events/search-by-polygon` | eventos indexados dentro de um polígono (paginado) |
 
-As rotas antigas `/api/geospatial/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404. Ingestion e risk-catalog chamam as rotas v1 (`/operations/*`) desde 2026-11-01 e só leem o envelope v1 (X-25).
+As rotas antigas `/api/geospatial/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404. Ingestion e risk-catalog chamam as rotas v1 (`/operations/*`) desde 2026-11-01 e só leem o envelope v1 (X-25).
 
 **Mensageria.**
 
 | Tópico | Papel | Conteúdo |
 |---|---|---|
-| `disaster-event-detected`, `climatic-event-detected` (`KafkaConsumerOptions:Topics`) | consumido | `SensorEventDetected` do outbox do ingestion; cada evento com coordenadas válidas é indexado em `geospatial-events` com `OperationType` `sensor-event-detected` (ADR-0012). O tópico `sensor-event-detected`, que ninguém publicava, e a opção `KafkaConsumerOptions:TopicName` que o lia foram removidos depois do sunset de 2027-01-31 (ADR-0012) |
+| `disaster-event-detected`, `climatic-event-detected` (`KafkaConsumerOptions:Topics`) | consumido | `SensorEventDetected` do outbox do ingestion; cada evento com coordenadas válidas é indexado em `geospatial-events` com `OperationType` `sensor-event-detected` (ADR-0012). O tópico `sensor-event-detected`, que ninguém publicava, e a opção `KafkaConsumerOptions:TopicName` que o lia foram removidos em 2026-12-23, antes do sunset anunciado de 2027-01-31 (ADR-0012) |
 | `geospatial-dead-letter` | publicado | mensagens inválidas ou que esgotaram as tentativas (ADR-0003) |
 
-O geospatial não publica em `region-intersected`, tópico removido depois do sunset de 2027-01-31 (ADR-0012). Até 2026-11-01, cada `intersects` HTTP verdadeiro publicava um `GeospatialOperationEvent` nesse tópico, mas uma interseção pedida por HTTP é um cálculo, não uma detecção (ADR-0008). A operação continua indexada em `geospatial-events`.
+O geospatial não publica em `region-intersected`, tópico removido em 2026-12-23, antes do sunset anunciado de 2027-01-31 (ADR-0012). Até 2026-11-01, cada `intersects` HTTP verdadeiro publicava um `GeospatialOperationEvent` nesse tópico, mas uma interseção pedida por HTTP é um cálculo, não uma detecção (ADR-0008). A operação continua indexada em `geospatial-events`.
 
 **Persistência.** Elasticsearch, índice `geospatial-events` (operações executadas e eventos consumidos). É dado derivado: o serviço não é fonte de verdade de eventos.
 

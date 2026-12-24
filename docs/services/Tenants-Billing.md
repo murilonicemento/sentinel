@@ -291,7 +291,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `PATCH /tenants/{tenantId}/status` | Admin | muda o status para `Active`, `Suspended` ou `Canceled` (corpo `{ "status": "Suspended" }`) e devolve o tenant |
 | `GET /plans` | Read | planos ordenados por nome e depois id, paginados |
 
-As rotas antigas `/api/v1/tenants/*` e `/api/v1/plans` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404. Os `TenantBillingGateway` dos outros serviços leem só o envelope v1, com `status` em texto (TB-09).
+As rotas antigas `/api/v1/tenants/*` e `/api/v1/plans` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404. Os `TenantBillingGateway` dos outros serviços leem só o envelope v1, com `status` em texto (TB-09).
 
 **Ciclo de vida do tenant (TB-12, 2026-11-02).** Um tenant `Active` pode ser suspenso; um `Suspended` (ou `Pending`) pode ser ativado; qualquer um pode ser cancelado. `Canceled` é terminal: sair dele é 409 `TENANT_STATUS_TRANSITION_NOT_ALLOWED`. Pedir o status atual devolve o tenant sem mudança e sem evento, então repetir a requisição não tem efeito. A gravação só vale se o status guardado ainda é o lido; se outra requisição mudou o status no meio, a resposta é 409 `TENANT_STATUS_CONFLICT` e nada é sobrescrito. A rota exige o papel `TenantsBilling.Admin` e o tenant nas claims da identidade; tokens de serviço não recebem esse papel. Um tenant suspenso ou cancelado fica em hard limit e os `TenantBillingGateway` dos outros serviços o tratam como inativo.
 

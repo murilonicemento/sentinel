@@ -74,11 +74,13 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
 
 - **`DeprecatedRoute` em `libs/` (2026-12-23, ADR-0017).** O atributo e as datas de anúncio e sunset estão uma vez só em `libs/src/Sentinel.Http.AspNetCore` (`Sentinel.Http.DeprecatedRouteAttribute`), usado pelas sete Apis com rotas depreciadas.
 - **Contrato verificado (2026-12-23, ADR-0018).** O documento OpenAPI de cada serviço está versionado em `docs/openapi/<serviço>.v1.json`, e um teste por serviço falha se uma rota fora de `/api/v1` não estiver marcada como depreciada ou se o contrato v1 mudar de forma incompatível sem o arquivo ser atualizado.
-- **Remoção depois do sunset (preparada em 2026-12-23, integrada depois de 2027-01-23).** O passo **Contract** foi
+- **Remoção antecipada (2026-12-23).** O passo **Contract** foi
   cumprido: os controllers e endpoints antigos dos oito serviços e as 24 rotas `/gateway/...` que levavam a eles foram
   removidos, e as rotas antigas respondem 404. Nenhum consumidor interno chamava rota antiga (X-25 e TB-09 já tinham
   migrado os chamadores para o v1); com a remoção, os `TenantBillingGateway` e os `GeospatialClient` deixaram de aceitar
-  os corpos antigos, que só serviam para voltar o serviço chamado à versão anterior. A remoção foi preparada antes do
-  sunset, num PR em rascunho, para ser integrada só depois de 2027-01-23. `Sentinel.Http.DeprecatedRouteAttribute` e
+  os corpos antigos, que só serviam para voltar o serviço chamado à versão anterior. A remoção foi integrada em
+  2026-12-23, um mês antes do sunset anunciado de 2027-01-23, por decisão do mantenedor: isso foge da regra do passo
+  **Contract** acima. Como nenhum chamador interno usava as rotas antigas, o risco está em algum consumidor externo que
+  ainda as chamasse, e esse consumidor passa a receber 404 antes da data anunciada. `Sentinel.Http.DeprecatedRouteAttribute` e
   `MarkDeprecatedOperations` continuam na lib para depreciações futuras, sem nenhum uso hoje; o teste de contrato
   continua exigindo que uma rota fora de `/api/v1` seja marcada como depreciada. Registro em X-28.

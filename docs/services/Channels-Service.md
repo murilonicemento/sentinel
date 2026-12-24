@@ -26,7 +26,7 @@ Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details
 | `GET /notifications/{eventId}/attempts` | Read | `200` com as tentativas paginadas (`page`/`pageSize`), restritas aos tenants da identidade; `400` |
 | `POST /dead-letters/reprocess` | Write | `202`: republica a notificação em `notification-events`; `400`; `403` |
 
-As rotas antigas `/api/notifications` e `/api/dlq/reprocess` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
+As rotas antigas `/api/notifications` e `/api/dlq/reprocess` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 ### Eventos Kafka
 
