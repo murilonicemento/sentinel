@@ -13,7 +13,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0004](ADR-0004-platform-observability.md) | Serilog → Loki, OpenTelemetry → Tempo, Prometheus e health checks em todos os serviços | 2026-10-27 | Aceito | 0003 |
 | [0005](ADR-0005-external-polling-and-region-identity.md) | Polling de fontes externas por assinatura de tenant e `regionCode` como identidade de região | 2026-10-29 | Aceito | 0003, 0004 |
 | [0006](ADR-0006-alerts-and-dashboards.md) | Alertas e dashboards do Grafana provisionados por arquivo | 2026-10-29 | Aceito | 0003, 0004, 0005 |
-| [0007](ADR-0007-api-versioning-and-deprecation.md) | Contrato público em `/api/v1/<serviço>`; rotas antigas congeladas e depreciadas até 2027-01-23 | 2026-10-29 | Aceito | 0005 |
+| [0007](ADR-0007-api-versioning-and-deprecation.md) | Contrato público em `/api/v1/<serviço>`; rotas antigas congeladas e depreciadas até 2027-01-23 e removidas depois | 2026-10-29 | Aceito | 0005 |
 | [0008](ADR-0008-event-pipeline-contracts.md) | Contratos do pipeline sensor → risco → alerta → entrega (`risk-updated`, `alert-commands`) | 2026-11-01 | Aceito | Complementado por 0009 a 0012 |
 | [0009](ADR-0009-tenant-usage-metering.md) | Medição de uso por tenant em `tenant-usage-events`, com `EventId` determinístico | 2026-11-02 | Aceito | 0003, 0008 |
 | [0010](ADR-0010-reporting-event-feed.md) | Alimentação do reporting em `reporting-events` | 2026-11-02 | Aceito | 0008, 0009 |

@@ -21,7 +21,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateReaderClient("tenant-a");
 
-        var response = await client.GetAsync("/api/reporting/tenants/tenant-a/summary");
+        var response = await client.GetAsync("/api/v1/reporting/tenants/tenant-a/summary");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -32,7 +32,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
         using var client = _factory.CreateWriterClient("tenant-b");
         var payload = new ReportingEvent("evt-3", "AlertTriggered", "tenant-b", "south", "Medium", "push", 0.65, "Success");
 
-        var response = await client.PostAsJsonAsync("/api/reporting/events", payload);
+        var response = await client.PostAsJsonAsync("/api/v1/reporting/events", payload);
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
@@ -42,7 +42,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateClientWithToken(null);
 
-        var response = await client.GetAsync("/api/reporting/tenants/tenant-a/summary");
+        var response = await client.GetAsync("/api/v1/reporting/tenants/tenant-a/summary");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -52,7 +52,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateReaderClient("tenant-b");
 
-        var response = await client.GetAsync("/api/reporting/tenants/tenant-a/summary");
+        var response = await client.GetAsync("/api/v1/reporting/tenants/tenant-a/summary");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -62,7 +62,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateReaderClient("tenant-b");
 
-        var response = await client.GetAsync("/api/reporting/tenants/tenant-a/export?format=json");
+        var response = await client.GetAsync("/api/v1/reporting/tenants/tenant-a/exports?format=json");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -73,7 +73,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
         using var client = _factory.CreateWriterClient("tenant-a");
         var payload = new ReportingEvent("evt-4", "AlertTriggered", "tenant-b", "south", "Medium", "push", 0.65, "Success");
 
-        var response = await client.PostAsJsonAsync("/api/reporting/events", payload);
+        var response = await client.PostAsJsonAsync("/api/v1/reporting/events", payload);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -84,7 +84,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
         using var client = _factory.CreateReaderClient("tenant-b");
         var payload = new ReportingEvent("evt-5", "AlertTriggered", "tenant-b", "south", "Medium", "push", 0.65, "Success");
 
-        var response = await client.PostAsJsonAsync("/api/reporting/events", payload);
+        var response = await client.PostAsJsonAsync("/api/v1/reporting/events", payload);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -94,7 +94,7 @@ public class ReportingApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateWriterClient("tenant-a");
 
-        var response = await client.PostAsJsonAsync("/api/reporting/events/replay",
+        var response = await client.PostAsJsonAsync("/api/v1/reporting/events/replay",
             new { sourceTopic = "reporting-events-dead-letter", payload = "{}" });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

@@ -54,26 +54,6 @@ public sealed class InMemoryAlertWindowRepository : IAlertWindowRepository
         }
     }
 
-    public Task<IReadOnlyList<AlertWindow>> GetByRegionAsync(string region,
-        CancellationToken cancellationToken = default)
-    {
-        lock (_lock)
-        {
-            var windows = _windows.Values.Where(w => w.Region == region).ToList();
-            return Task.FromResult<IReadOnlyList<AlertWindow>>(windows);
-        }
-    }
-
-    public Task<IReadOnlyList<AlertWindow>> GetByStatusAsync(AlertStatus status,
-        CancellationToken cancellationToken = default)
-    {
-        lock (_lock)
-        {
-            var windows = _windows.Values.Where(w => w.Status == status).ToList();
-            return Task.FromResult<IReadOnlyList<AlertWindow>>(windows);
-        }
-    }
-
     public Task<IReadOnlyList<AlertWindow>> GetExpiredOpenWindowsAsync(CancellationToken cancellationToken = default)
     {
         lock (_lock)

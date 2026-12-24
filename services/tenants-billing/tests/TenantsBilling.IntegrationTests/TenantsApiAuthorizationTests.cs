@@ -30,15 +30,15 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     private async Task<Guid> CreateTenantAsync()
     {
         var admin = ClientWith(TestTokens.User([AdminRole]));
-        var planResponse = await admin.PostAsJsonAsync("/api/v1/plans",
+        var planResponse = await admin.PostAsJsonAsync("/api/v1/tenants-billing/plans",
             new { name = $"plan-{Guid.NewGuid():N}", maxEventsPerMonth = 100, maxAlertsPerMonth = 10, maxApiRequestsPerMonth = 100, maxChannelsPerMonth = 5 });
         planResponse.EnsureSuccessStatusCode();
-        var planId = (await planResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var planId = (await planResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetGuid();
 
-        var tenantResponse = await admin.PostAsJsonAsync("/api/v1/tenants",
+        var tenantResponse = await admin.PostAsJsonAsync("/api/v1/tenants-billing/tenants",
             new { name = $"tenant-{Guid.NewGuid():N}", planId });
         tenantResponse.EnsureSuccessStatusCode();
-        return (await tenantResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        return (await tenantResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetGuid();
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     [Fact]
     public async Task GetTenant_WithoutToken_Returns401()
     {
-        var response = await ClientWith(null).GetAsync($"/api/v1/tenants/{Guid.NewGuid()}");
+        var response = await ClientWith(null).GetAsync($"/api/v1/tenants-billing/tenants/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -62,7 +62,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var token = TestTokens.Create("someone-else", TestTokens.SigningKey, "user-1", [ReadRole], []);
 
-        var response = await ClientWith(token).GetAsync($"/api/v1/tenants/{Guid.NewGuid()}");
+        var response = await ClientWith(token).GetAsync($"/api/v1/tenants-billing/tenants/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -72,7 +72,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var token = TestTokens.Create(TestTokens.Issuer, TestTokens.ServiceSigningKey, "user-1", [AdminRole], []);
 
-        var response = await ClientWith(token).GetAsync($"/api/v1/tenants/{Guid.NewGuid()}");
+        var response = await ClientWith(token).GetAsync($"/api/v1/tenants-billing/tenants/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -82,7 +82,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var tenantId = await CreateTenantAsync();
 
-        var response = await ClientWith(TestTokens.User(["Other.Role"], [tenantId])).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(TestTokens.User(["Other.Role"], [tenantId])).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -92,7 +92,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var tenantId = await CreateTenantAsync();
 
-        var response = await ClientWith(TestTokens.User([ReadRole], [Guid.NewGuid()])).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(TestTokens.User([ReadRole], [Guid.NewGuid()])).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -102,7 +102,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var tenantId = await CreateTenantAsync();
 
-        var response = await ClientWith(TestTokens.User([ReadRole], [tenantId])).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(TestTokens.User([ReadRole], [tenantId])).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -112,7 +112,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var tenantId = await CreateTenantAsync();
 
-        var response = await ClientWith(TestTokens.Service([ReadRole])).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(TestTokens.Service([ReadRole])).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -120,7 +120,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     [Fact]
     public async Task CreateTenant_WithServiceTokenClaimingNotGrantedAdminRole_Returns403()
     {
-        var response = await ClientWith(TestTokens.Service([ReadRole, AdminRole])).PostAsJsonAsync("/api/v1/tenants",
+        var response = await ClientWith(TestTokens.Service([ReadRole, AdminRole])).PostAsJsonAsync("/api/v1/tenants-billing/tenants",
             new { name = "tenant", planId = Guid.NewGuid() });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -131,7 +131,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var tenantId = await CreateTenantAsync();
 
-        var response = await ClientWith(TestTokens.Service([ReadRole, "Geospatial.Read"])).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(TestTokens.Service([ReadRole, "Geospatial.Read"])).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -141,7 +141,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     {
         var token = TestTokens.Service([ReadRole], signingKey: "a-different-key-that-is-long-enough-0123456789");
 
-        var response = await ClientWith(token).GetAsync($"/api/v1/tenants/{Guid.NewGuid()}");
+        var response = await ClientWith(token).GetAsync($"/api/v1/tenants-billing/tenants/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -153,7 +153,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
         var token = TestTokens.Create(TestTokens.Issuer, TestTokens.SigningKey, "user-1", [ReadRole], [tenantId],
             roleClaimType: ClaimTypes.Role);
 
-        var response = await ClientWith(token).GetAsync($"/api/v1/tenants/{tenantId}");
+        var response = await ClientWith(token).GetAsync($"/api/v1/tenants-billing/tenants/{tenantId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -164,7 +164,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
         var token = TestTokens.Create(TestTokens.ServiceIssuer, TestTokens.ServiceSigningKey, TestTokens.ServiceName,
             [AdminRole], tenants: null, roleClaimType: ClaimTypes.Role);
 
-        var response = await ClientWith(token).GetAsync($"/api/v1/tenants/{Guid.NewGuid()}");
+        var response = await ClientWith(token).GetAsync($"/api/v1/tenants-billing/tenants/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -172,7 +172,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     [Fact]
     public async Task CreateTenant_WithReadOnlyRole_Returns403()
     {
-        var response = await ClientWith(TestTokens.User([ReadRole])).PostAsJsonAsync("/api/v1/tenants",
+        var response = await ClientWith(TestTokens.User([ReadRole])).PostAsJsonAsync("/api/v1/tenants-billing/tenants",
             new { name = "tenant", planId = Guid.NewGuid() });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -181,7 +181,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
     [Fact]
     public async Task CreateTenant_WithServiceToken_Returns403()
     {
-        var response = await ClientWith(TestTokens.Service([ReadRole])).PostAsJsonAsync("/api/v1/tenants",
+        var response = await ClientWith(TestTokens.Service([ReadRole])).PostAsJsonAsync("/api/v1/tenants-billing/tenants",
             new { name = "tenant", planId = Guid.NewGuid() });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -193,7 +193,7 @@ public class TenantsApiAuthorizationTests : IClassFixture<TenantsBillingApiFacto
         var tenantId = await CreateTenantAsync();
 
         var response = await ClientWith(TestTokens.User(["TenantsBilling.Write"], [Guid.NewGuid()]))
-            .PostAsJsonAsync($"/api/v1/tenants/{tenantId}/usage",
+            .PostAsJsonAsync($"/api/v1/tenants-billing/tenants/{tenantId}/usage",
                 new { eventsConsumed = 1, alertsTriggered = 0, apiRequests = 0, channelUsage = 0 });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

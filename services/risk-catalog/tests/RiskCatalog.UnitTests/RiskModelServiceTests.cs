@@ -761,19 +761,17 @@ public class RiskModelServiceTests
             .Should().BeTrue();
     }
 
-    [Fact]
-    public async Task CreateRegionalRiskParametersAsync_WithoutCode_GeneratesTheLegacyCodeFromTheId()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task CreateRegionalRiskParametersAsync_WithoutCode_ThrowsArgumentException(string? code)
     {
-        RegionalParameter? inserted = null;
-        _regionalParameterRepositoryMock
-            .Setup(x => x.AddRegionalParameterAsync(It.IsAny<RegionalParameter>(), It.IsAny<CancellationToken>()))
-            .Callback<RegionalParameter, CancellationToken>((parameter, _) => inserted = parameter)
-            .ReturnsAsync(true);
+        var act = async () => await _riskModelService.CreateRegionalRiskParametersAsync(
+            new CreateRegionalRiskParameterDTO { RegionCode = code, AdjustmentFactor = 1.1, Description = "x" });
 
-        await _riskModelService.CreateRegionalRiskParametersAsync(
-            new CreateRegionalRiskParameterDTO { AdjustmentFactor = 1.1, Description = "Legacy client" });
-
-        inserted!.RegionCode.Should().Be($"legacy-{inserted.Id:N}");
+        await act.Should().ThrowAsync<ArgumentException>().WithMessage("RegionCode must have*");
+        _regionalParameterRepositoryMock.Verify(
+            x => x.AddRegionalParameterAsync(It.IsAny<RegionalParameter>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Theory]

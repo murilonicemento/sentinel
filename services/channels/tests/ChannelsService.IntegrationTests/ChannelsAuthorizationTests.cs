@@ -27,10 +27,7 @@ public class ChannelsAuthorizationTests : IClassFixture<ChannelsApiFactory>
     {
         { "POST", "/api/v1/channels/notifications" },
         { "GET", "/api/v1/channels/notifications/evt-1/attempts" },
-        { "POST", "/api/v1/channels/dead-letters/reprocess" },
-        { "POST", "/api/notifications" },
-        { "GET", "/api/notifications/evt-1/attempts" },
-        { "POST", "/api/dlq/reprocess" }
+        { "POST", "/api/v1/channels/dead-letters/reprocess" }
     };
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string path,
@@ -62,7 +59,6 @@ public class ChannelsAuthorizationTests : IClassFixture<ChannelsApiFactory>
 
     [Theory]
     [InlineData("/api/v1/channels/notifications")]
-    [InlineData("/api/notifications")]
     public async Task Send_WithAReadOnlyToken_Returns403AndDispatchesNothing(string path)
     {
         var eventId = $"evt-{Guid.NewGuid():N}";
@@ -76,7 +72,6 @@ public class ChannelsAuthorizationTests : IClassFixture<ChannelsApiFactory>
 
     [Theory]
     [InlineData("/api/v1/channels/notifications")]
-    [InlineData("/api/notifications")]
     public async Task Send_ForATenantOutsideTheToken_Returns403AndDispatchesNothing(string path)
     {
         var eventId = $"evt-{Guid.NewGuid():N}";
@@ -90,7 +85,6 @@ public class ChannelsAuthorizationTests : IClassFixture<ChannelsApiFactory>
 
     [Theory]
     [InlineData("/api/v1/channels/dead-letters/reprocess")]
-    [InlineData("/api/dlq/reprocess")]
     public async Task Reprocess_ForATenantOutsideTheToken_Returns403AndPublishesNothing(string path)
     {
         var eventId = $"evt-{Guid.NewGuid():N}";

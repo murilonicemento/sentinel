@@ -10,9 +10,6 @@ public static partial class RegionCode
 {
     public const int MaxLength = 64;
 
-    /// <summary>Code given to regions created without one (legacy route and rows that existed before RC-14).</summary>
-    public static string ForLegacy(Guid regionId) => $"legacy-{regionId:N}";
-
     /// <summary>Trims and lowercases; valid codes have 1 to 64 letters, digits, '.', '_', ':' or '-'.</summary>
     public static bool TryNormalize(string? value, out string code)
     {

@@ -117,7 +117,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 - `GET /alert-windows?region=&status=&page=&pageSize=`: janelas filtradas por região e/ou status (ao menos um dos dois), da mais recente para a mais antiga, só dos tenants da identidade.
 - `POST /alert-windows/{id}/confirmations`: confirma o recebimento de uma janela disparada de um dos tenants da identidade e devolve a janela (`200`). Repetir a confirmação devolve a mesma janela com a primeira data. Janela inexistente ou de outro tenant: `404 ALERT_WINDOW_NOT_FOUND`; janela não disparada: `409 ALERT_WINDOW_NOT_TRIGGERED`.
 
-As rotas antigas `/api/alert-windows/*` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/alert-windows/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
 
 **Entrada.**
 

@@ -26,7 +26,7 @@ Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details
 | `GET /notifications/{eventId}/attempts` | Read | `200` com as tentativas paginadas (`page`/`pageSize`), restritas aos tenants da identidade; `400` |
 | `POST /dead-letters/reprocess` | Write | `202`: republica a notificação em `notification-events`; `400`; `403` |
 
-As rotas antigas `/api/notifications` e `/api/dlq/reprocess` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/notifications` e `/api/dlq/reprocess` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404.
 
 ### Eventos Kafka
 
@@ -138,8 +138,8 @@ Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose 
 
 ## Estado da implementação (verificado em 2026-11-04)
 
-As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1 e as depreciadas, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
+As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
 
-**Auditoria (ADR-0019, 2026-12-23).** `POST /api/v1/channels/dead-letters/reprocess` (e a rota antiga `/api/dlq/reprocess`) republica a notificação e publica `DeadLetterReprocessed` (`notification.reprocess`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka, com o `sub` do token como ator. O tenant é o da notificação quando é UUID; senão, o registro é da plataforma e o valor vai em `Metadata.NotificationTenantId`. O corpo e os destinatários da mensagem não são gravados. Sem outbox: se a auditoria falhar, a resposta é erro com a notificação já republicada.
+**Auditoria (ADR-0019, 2026-12-23).** `POST /api/v1/channels/dead-letters/reprocess` republica a notificação e publica `DeadLetterReprocessed` (`notification.reprocess`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka, com o `sub` do token como ator. O tenant é o da notificação quando é UUID; senão, o registro é da plataforma e o valor vai em `Metadata.NotificationTenantId`. O corpo e os destinatários da mensagem não são gravados. Sem outbox: se a auditoria falhar, a resposta é erro com a notificação já republicada.
 
 **Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/channels` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.

@@ -5,131 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/v1/tenants": {
-      "post": {
-        "tags": [
-          "TenantsBilling.Api"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTenantCommand"
-              },
-              "example": {
-                "name": "string",
-                "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                "region": "string",
-                "timeZone": "string"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/v1/tenants/{tenantId}": {
-      "get": {
-        "tags": [
-          "TenantsBilling.Api"
-        ],
-        "parameters": [
-          {
-            "name": "tenantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/v1/tenants/{tenantId}/usage": {
-      "post": {
-        "tags": [
-          "TenantsBilling.Api"
-        ],
-        "parameters": [
-          {
-            "name": "tenantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UsageRequest"
-              },
-              "example": {
-                "eventsConsumed": 1,
-                "alertsTriggered": 1,
-                "apiRequests": 1,
-                "channelUsage": 1
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/v1/plans": {
-      "post": {
-        "tags": [
-          "TenantsBilling.Api"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePlanCommand"
-              },
-              "example": {
-                "name": "string",
-                "maxEventsPerMonth": 1,
-                "maxAlertsPerMonth": 1,
-                "maxApiRequestsPerMonth": 1,
-                "maxChannelsPerMonth": 1,
-                "softLimitPercentage": 1,
-                "hardLimitPercentage": 1
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/v1/tenants-billing/tenants": {
       "post": {
         "tags": [
@@ -943,47 +818,6 @@
           }
         }
       },
-      "CreatePlanCommand": {
-        "required": [
-          "name",
-          "maxEventsPerMonth",
-          "maxAlertsPerMonth",
-          "maxApiRequestsPerMonth",
-          "maxChannelsPerMonth"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "maxEventsPerMonth": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxAlertsPerMonth": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxApiRequestsPerMonth": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxChannelsPerMonth": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "softLimitPercentage": {
-            "type": "integer",
-            "format": "int32",
-            "default": 80
-          },
-          "hardLimitPercentage": {
-            "type": "integer",
-            "format": "int32",
-            "default": 100
-          }
-        }
-      },
       "CreatePlanRequest": {
         "required": [
           "name",
@@ -1024,32 +858,6 @@
           "hardLimitPercentage": {
             "type": "integer",
             "format": "int32",
-            "nullable": true
-          }
-        }
-      },
-      "CreateTenantCommand": {
-        "required": [
-          "name",
-          "planId"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "planId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "region": {
-            "type": "string",
-            "default": null,
-            "nullable": true
-          },
-          "timeZone": {
-            "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -1590,33 +1398,6 @@
         },
         "nullable": true
       },
-      "UsageRequest": {
-        "required": [
-          "eventsConsumed",
-          "alertsTriggered",
-          "apiRequests",
-          "channelUsage"
-        ],
-        "type": "object",
-        "properties": {
-          "eventsConsumed": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "alertsTriggered": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "apiRequests": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "channelUsage": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "UsageResultDTO": {
         "required": [
           "tenantId",
@@ -1637,9 +1418,6 @@
     }
   },
   "tags": [
-    {
-      "name": "TenantsBilling.Api"
-    },
     {
       "name": "Tenants \u0026 Billing v1"
     }

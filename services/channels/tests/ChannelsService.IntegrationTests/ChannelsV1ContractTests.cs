@@ -156,13 +156,11 @@ public class ChannelsV1ContractTests : IClassFixture<ChannelsApiFactory>
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["Channels.Read"], ["tenant-a"]))
             .GetAsync("/api/notifications/evt-legacy/attempts");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/channels/notifications", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

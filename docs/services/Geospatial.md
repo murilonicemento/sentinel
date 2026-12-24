@@ -163,7 +163,7 @@ Estado verificado em 2026-11-04 no código de `services/geospatial` (rotas, tóp
 | `POST /events/search-by-radius` | eventos indexados dentro de um raio (paginado) |
 | `POST /events/search-by-polygon` | eventos indexados dentro de um polígono (paginado) |
 
-As rotas antigas `/api/geospatial/*` estão depreciadas até 2027-01-23 (ADR-0007). Ingestion e risk-catalog chamam as rotas v1 (`/operations/*`) desde 2026-11-01 e ainda aceitam o corpo da rota antiga (X-25). Nenhum consumidor interno conhecido usa mais `/api/geospatial/*`.
+As rotas antigas `/api/geospatial/*` foram removidas depois do sunset de 2027-01-23 (ADR-0007) e respondem 404. Ingestion e risk-catalog chamam as rotas v1 (`/operations/*`) desde 2026-11-01 e só leem o envelope v1 (X-25).
 
 **Mensageria.**
 
