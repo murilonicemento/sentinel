@@ -44,26 +44,6 @@ public sealed class PostgreSqlAlertWindowRepository : IAlertWindowRepository
         return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<AlertWindow>> GetByRegionAsync(string region,
-        CancellationToken cancellationToken = default)
-    {
-        return await _context.AlertWindows
-            .AsNoTracking()
-            .Include(w => w.Signals)
-            .Where(w => w.Region == region)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<AlertWindow>> GetByStatusAsync(AlertStatus status,
-        CancellationToken cancellationToken = default)
-    {
-        return await _context.AlertWindows
-            .AsNoTracking()
-            .Include(w => w.Signals)
-            .Where(w => w.Status == status)
-            .ToListAsync(cancellationToken);
-    }
-
     public async Task<IReadOnlyList<AlertWindow>> GetExpiredOpenWindowsAsync(
         CancellationToken cancellationToken = default)
     {

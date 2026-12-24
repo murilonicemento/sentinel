@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using TenantsBilling.Api.Contracts;
 using Scalar.AspNetCore;
 using TenantsBilling.Api.Endpoints;
@@ -15,7 +14,7 @@ using TenantsBilling.Application.Auditing;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddSentinelObservability("tenants-billing");
-builder.Services.AddOpenApi(options => Deprecation.MarkDeprecatedOperations(options)
+builder.Services.AddOpenApi(options => options
     .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
@@ -85,69 +84,8 @@ if (app.Environment.IsDevelopment())
 
 app.MapSentinelOperationalEndpoints();
 
-app.MapPost("/api/v1/tenants", async (CreateTenantCommand command, TenantManagementService service) =>
-{
-    var tenant = await service.CreateTenantAsync(command);
-    return Results.Created($"/api/v1/tenants/{tenant.Id}", new
-    {
-        tenant.Id,
-        tenant.Name,
-        tenant.Status,
-        tenant.PlanId,
-        tenant.Region,
-        tenant.TimeZone
-    });
-}).RequireAuthorization(TenantsBillingPolicies.Write)
-  .MarkDeprecated(TenantsBillingV1Endpoints.BasePath + "/tenants");
-
-app.MapGet("/api/v1/tenants/{tenantId:guid}", async (
-    Guid tenantId,
-    ClaimsPrincipal user,
-    TenantAccessEvaluator tenantAccess,
-    TenantManagementService service) =>
-{
-    if (!tenantAccess.CanAccessTenant(user, tenantId)) return Results.Forbid();
-
-    var tenant = await service.GetTenantAsync(tenantId);
-    return tenant is null ? Results.NotFound() : Results.Ok(tenant);
-}).RequireAuthorization(TenantsBillingPolicies.Read)
-  .MarkDeprecated(TenantsBillingV1Endpoints.BasePath + "/tenants/{tenantId}");
-
-app.MapPost("/api/v1/tenants/{tenantId:guid}/usage", async (
-    Guid tenantId,
-    UsageRequest request,
-    ClaimsPrincipal user,
-    TenantAccessEvaluator tenantAccess,
-    TenantManagementService service) =>
-{
-    if (!tenantAccess.CanAccessTenant(user, tenantId)) return Results.Forbid();
-
-    var status = await service.RegisterUsageAsync(
-        tenantId,
-        request.EventsConsumed,
-        request.AlertsTriggered,
-        request.ApiRequests,
-        request.ChannelUsage);
-
-    return Results.Ok(new { tenantId, status });
-}).RequireAuthorization(TenantsBillingPolicies.Write)
-  .MarkDeprecated(TenantsBillingV1Endpoints.BasePath + "/tenants/{tenantId}/usage");
-
-app.MapPost("/api/v1/plans", async (CreatePlanCommand command, PlanManagementService service) =>
-{
-    var plan = await service.CreatePlanAsync(command);
-    return Results.Created($"/api/v1/plans/{plan.Id}", new { plan.Id, plan.Name, plan.MaxEventsPerMonth, plan.MaxAlertsPerMonth });
-}).RequireAuthorization(TenantsBillingPolicies.Write)
-  .MarkDeprecated(TenantsBillingV1Endpoints.BasePath + "/plans");
-
 app.MapTenantsBillingV1Endpoints();
 
 app.Run();
 
 public partial class Program;
-
-public sealed record UsageRequest(
-    int EventsConsumed,
-    int AlertsTriggered,
-    int ApiRequests,
-    int ChannelUsage);

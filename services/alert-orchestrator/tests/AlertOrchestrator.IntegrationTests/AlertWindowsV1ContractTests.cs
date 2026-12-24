@@ -151,14 +151,11 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecationAndSuccessor()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await Reader("tenant-a").GetAsync("/api/alert-windows/by-region/north");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Equal("Sat, 23 Jan 2027 00:00:00 GMT", response.Headers.GetValues("Sunset").Single());
-        Assert.Contains("/api/v1/alert-orchestrator/alert-windows", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private HttpClient Writer(params string[] tenants) =>

@@ -1,7 +1,7 @@
 @Geospatial.Api_HostAddress = http://localhost:5170
 
 ### Contains Point
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/contains-point
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/operations/contains-point
 Content-Type: application/json
 
 {
@@ -18,7 +18,7 @@ Content-Type: application/json
 }
 
 ### Within Radius
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/within-radius
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/operations/within-radius
 Content-Type: application/json
 
 {
@@ -28,7 +28,7 @@ Content-Type: application/json
 }
 
 ### Distance
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/distance
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/operations/distance
 Content-Type: application/json
 
 {
@@ -37,7 +37,7 @@ Content-Type: application/json
 }
 
 ### Intersects
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/intersects
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/operations/intersects
 Content-Type: application/json
 
 {
@@ -62,7 +62,7 @@ Content-Type: application/json
 }
 
 ### Search by Radius (Elasticsearch geo-query)
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/query/search-by-radius
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/events/search-by-radius
 Content-Type: application/json
 
 {
@@ -71,7 +71,7 @@ Content-Type: application/json
 }
 
 ### Search by Polygon (Elasticsearch geo-query)
-POST {{Geospatial.Api_HostAddress}}/api/geospatial/query/search-by-polygon
+POST {{Geospatial.Api_HostAddress}}/api/v1/geospatial/events/search-by-polygon
 Content-Type: application/json
 
 {

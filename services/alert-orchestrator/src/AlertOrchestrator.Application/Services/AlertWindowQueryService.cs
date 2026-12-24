@@ -24,22 +24,6 @@ public sealed class AlertWindowQueryService : IAlertWindowQueryService
         return window is null || !scope.Allows(window.TenantId) ? null : MapToDto(window);
     }
 
-    public async Task<IReadOnlyList<AlertWindowDTO>> GetByRegionAsync(string region, AlertWindowAccessScope scope,
-        CancellationToken cancellationToken = default)
-    {
-        var windows = await _repository.GetByRegionAsync(region, cancellationToken);
-        return windows.Where(w => scope.Allows(w.TenantId)).Select(MapToDto).ToList();
-    }
-
-    public async Task<IReadOnlyList<AlertWindowDTO>> GetByStatusAsync(string status, AlertWindowAccessScope scope,
-        CancellationToken cancellationToken = default)
-    {
-        if (!Enum.TryParse<AlertStatus>(status, true, out var alertStatus)) return Array.Empty<AlertWindowDTO>();
-
-        var windows = await _repository.GetByStatusAsync(alertStatus, cancellationToken);
-        return windows.Where(w => scope.Allows(w.TenantId)).Select(MapToDto).ToList();
-    }
-
     public async Task<PagedResultDTO<AlertWindowDTO>> SearchAsync(string? region, string? status,
         AlertWindowAccessScope scope, int page, int pageSize, CancellationToken cancellationToken = default)
     {

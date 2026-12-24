@@ -11,12 +11,6 @@ public interface IAlertWindowRepository
     public Task<AlertWindow?> GetOpenWindowAsync(string region, RiskType riskType, string? tenantId,
         CancellationToken cancellationToken = default);
 
-    public Task<IReadOnlyList<AlertWindow>> GetByRegionAsync(string region,
-        CancellationToken cancellationToken = default);
-
-    public Task<IReadOnlyList<AlertWindow>> GetByStatusAsync(AlertStatus status,
-        CancellationToken cancellationToken = default);
-
     public Task<IReadOnlyList<AlertWindow>> GetExpiredOpenWindowsAsync(CancellationToken cancellationToken = default);
 
     public Task<IReadOnlyList<AlertWindow>> GetTriggeredUnconfirmedWindowsAsync(

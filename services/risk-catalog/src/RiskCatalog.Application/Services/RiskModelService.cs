@@ -445,10 +445,8 @@ public class RiskModelService : IRiskModelService
 
         // RC-14: the region code is the region's identity; the adjustment factor is just a value two regions may share.
         var regionId = Guid.NewGuid();
-        string regionCode;
-        if (string.IsNullOrWhiteSpace(regionalRiskParametersDto.RegionCode))
-            regionCode = RegionCode.ForLegacy(regionId);
-        else if (!RegionCode.TryNormalize(regionalRiskParametersDto.RegionCode, out regionCode))
+        // The code is required since the legacy route that generated "legacy-{id}" codes was removed (ADR-0007).
+        if (!RegionCode.TryNormalize(regionalRiskParametersDto.RegionCode, out var regionCode))
             throw new ArgumentException(
                 "RegionCode must have 1 to 64 characters: letters, digits, '.', '_', ':' or '-'.",
                 nameof(CreateRegionalRiskParameterDTO.RegionCode));

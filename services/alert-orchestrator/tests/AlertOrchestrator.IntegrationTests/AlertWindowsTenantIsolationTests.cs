@@ -38,14 +38,13 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
     private static async Task<List<Guid>> WindowIdsAsync(HttpResponseMessage response)
     {
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var items = body.ValueKind == JsonValueKind.Array ? body : body.GetProperty("data");
-        return items.EnumerateArray().Select(w => w.GetProperty("id").GetGuid()).ToList();
+        return body.GetProperty("data").GetProperty("items").EnumerateArray().Select(w => w.GetProperty("id").GetGuid()).ToList();
     }
 
     [Fact]
     public async Task GetByRegion_WithoutToken_Returns401()
     {
-        var response = await _factory.CreateClientWithToken(null).GetAsync("/api/alert-windows/by-region/north");
+        var response = await _factory.CreateClientWithToken(null).GetAsync("/api/v1/alert-orchestrator/alert-windows?region=north");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -57,7 +56,7 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
         var (tenantA, _, _) = await SeedRegionAsync(region);
 
         var response = await _factory.CreateClientWithToken(TestTokens.User([ReadRole], ["tenant-a"]))
-            .GetAsync($"/api/alert-windows/by-region/{region}");
+            .GetAsync($"/api/v1/alert-orchestrator/alert-windows?region={region}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal([tenantA.Id], await WindowIdsAsync(response));
@@ -70,7 +69,7 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
         var (tenantA, tenantB, platform) = await SeedRegionAsync(region);
 
         var response = await _factory.CreateClientWithToken(TestTokens.Service([ReadRole]))
-            .GetAsync($"/api/alert-windows/by-region/{region}");
+            .GetAsync($"/api/v1/alert-orchestrator/alert-windows?region={region}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(new HashSet<Guid> { tenantA.Id, tenantB.Id, platform.Id }, (await WindowIdsAsync(response)).ToHashSet());
@@ -82,9 +81,9 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
         var (_, tenantB, _) = await SeedRegionAsync($"region-{Guid.NewGuid():N}");
 
         var response = await _factory.CreateClientWithToken(TestTokens.User([ReadRole], ["tenant-a"]))
-            .GetAsync($"/api/alert-windows/{tenantB.Id}");
+            .GetAsync($"/api/v1/alert-orchestrator/alert-windows/{tenantB.Id}");
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -93,7 +92,7 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
         var (tenantA, _, _) = await SeedRegionAsync($"region-{Guid.NewGuid():N}");
 
         var response = await _factory.CreateClientWithToken(TestTokens.User([ReadRole], ["tenant-a"]))
-            .GetAsync($"/api/alert-windows/{tenantA.Id}");
+            .GetAsync($"/api/v1/alert-orchestrator/alert-windows/{tenantA.Id}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -102,7 +101,7 @@ public class AlertWindowsTenantIsolationTests : IClassFixture<AlertOrchestratorA
     public async Task GetByRegion_WithoutReadRole_Returns403()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["Other.Role"], ["tenant-a"]))
-            .GetAsync("/api/alert-windows/by-region/north");
+            .GetAsync("/api/v1/alert-orchestrator/alert-windows?region=north");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

@@ -1,48 +1,49 @@
 # =====================================================
-# Ingestion API - Test Requests
+# Ingestion API v1 - Test Requests
+# Every route requires a JWT (Ingestion.Read or Ingestion.Write) whose tenant_id claim includes the tenant.
 # =====================================================
 
-### GET: Últimos eventos detectados
-GET http://localhost:5000/api/ingestion/last-detected-events?limit=50
-Accept: application/json
+@host = http://localhost:5000
+@token = <jwt>
 
-### GET: Estatísticas de coleção
-GET http://localhost:5000/api/ingestion/collection-statistics?initialDate=2025-01-01&endDate=2025-12-14
+### GET: Eventos detectados (paginado)
+GET {{host}}/api/v1/ingestion/detected-events?page=1&pageSize=10
 Accept: application/json
+Authorization: Bearer {{token}}
 
-### POST: Registrar Data Source
-POST http://localhost:5000/api/ingestion/data-source
+### GET: Estatísticas dos eventos detectados
+GET {{host}}/api/v1/ingestion/detected-events/statistics?initialDate=2026-01-01T00:00:00Z&endDate=2026-12-31T00:00:00Z
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### POST: Registrar fonte de dados
+POST {{host}}/api/v1/ingestion/data-sources
 Content-Type: application/json
 Accept: application/json
+Authorization: Bearer {{token}}
 
 {
-  "name": "Estacao Meteorologica A",
-  "dataSourceType": "WeatherStation",
-  "measurementType": "Temperature",
-  "endpoint": "http://sensor.local/api",
-  "collectionFrequency": "10m"
+  "tenantId": "987e6543-e21b-12d3-a456-426614174999",
+  "name": "Estacao Pluviometrica A",
+  "endpoint": "http://sensors.example.com/rain",
+  "dataSourceType": "Sensor",
+  "measurementType": "Rainfall",
+  "collectionFrequency": "Hourly",
+  "eventPermissions": [ { "eventDomain": "Climatic", "eventType": "Rainfall" } ]
 }
 
-### POST: Registrar Sensor Collection
-POST http://localhost:5000/api/ingestion/sensor-collection
+### POST: Registrar coleta de sensores
+POST {{host}}/api/v1/ingestion/sensor-collections
 Content-Type: application/json
 Accept: application/json
+Authorization: Bearer {{token}}
 
 {
   "datasourceId": "123e4567-e89b-12d3-a456-426614174000",
   "tenantId": "987e6543-e21b-12d3-a456-426614174999",
-  "collectedAt": "2025-12-14T18:00:00",
-  "payload": "{ \"temperature\": 28.5 }",
+  "collectedAt": "2026-12-14T18:00:00Z",
+  "payload": "{ \"station\": \"A-1\", \"rain\": 60 }",
   "sampleSensors": [
-    {
-      "sensorId": "111e2222-e33b-44d5-a555-666777888999",
-      "value": 28.5,
-      "unit": "Celsius"
-    },
-    {
-      "sensorId": "222e3333-e44b-55d5-a666-777888999000",
-      "value": 29.1,
-      "unit": "Celsius"
-    }
+    { "sensorValue": 60.0, "unit": "mm", "latitude": -23.55, "longitude": -46.63, "recordedAt": "2026-12-14T18:00:00Z" }
   ]
 }

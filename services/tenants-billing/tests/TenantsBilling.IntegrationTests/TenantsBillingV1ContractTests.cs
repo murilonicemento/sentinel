@@ -178,17 +178,12 @@ public class TenantsBillingV1ContractTests : IClassFixture<TenantsBillingApiFact
     }
 
     [Fact]
-    public async Task LegacyGetTenant_KeepsNumericStatusAndAnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var tenantId = (await CreateTenantAsync()).GetProperty("data").GetProperty("id").GetGuid();
 
         var response = await ClientWith(TestTokens.User([ReadRole], [tenantId])).GetAsync($"/api/v1/tenants/{tenantId}");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(JsonValueKind.Number,
-            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").ValueKind);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.True(response.Headers.Contains("Sunset"));
-        Assert.Contains("rel=\"successor-version\"", string.Join(",", response.Headers.GetValues("Link")));
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

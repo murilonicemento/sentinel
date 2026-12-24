@@ -64,19 +64,4 @@ public class RegionCodeTests(RiskCatalogStackFactory stack)
 
         Assert.True(found);
     }
-
-    [Fact]
-    public async Task LegacyRoute_WithoutCode_GetsTheGeneratedLegacyCode()
-    {
-        var region = Region(null);
-        var description = (string)region.GetType().GetProperty("description")!.GetValue(region)!;
-
-        var response = await stack.ClientFor("RiskCatalog.Write")
-            .PostAsJsonAsync("/api/risk-model/regional-risk-parameters", region);
-
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(1L, await stack.CountAsync(
-            "SELECT count(*) FROM regional_parameter WHERE description = @p AND region_code = 'legacy-' || replace(id::text, '-', '')",
-            description));
-    }
 }

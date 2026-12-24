@@ -236,15 +236,10 @@ public class RiskCatalogV1ContractTests : IClassFixture<RiskCatalogV1ApiFactory>
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
-        _factory.EventTypes
-            .Setup(s => s.GetEventTypesAsync(It.IsAny<bool?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([]);
-
         var response = await Reader().GetAsync("/api/event-types");
 
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/risk-catalog/event-types", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

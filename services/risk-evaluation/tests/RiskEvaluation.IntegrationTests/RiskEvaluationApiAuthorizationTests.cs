@@ -25,7 +25,7 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
     public async Task Evaluate_WithoutToken_Returns401()
     {
         var response = await _factory.CreateClientWithToken(null)
-            .PostAsJsonAsync("/api/risk-evaluation/evaluate", EvaluateRequest);
+            .PostAsJsonAsync("/api/v1/risk-evaluation/evaluations", EvaluateRequest);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -33,7 +33,7 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
     [Fact]
     public async Task GetById_WithoutToken_Returns401()
     {
-        var response = await _factory.CreateClientWithToken(null).GetAsync($"/api/risk-evaluation/{Guid.NewGuid()}");
+        var response = await _factory.CreateClientWithToken(null).GetAsync($"/api/v1/risk-evaluation/evaluations/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -42,7 +42,7 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
     public async Task Evaluate_WithReadOnlyRole_Returns403()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["RiskEvaluation.Read"]))
-            .PostAsJsonAsync("/api/risk-evaluation/evaluate", EvaluateRequest);
+            .PostAsJsonAsync("/api/v1/risk-evaluation/evaluations", EvaluateRequest);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -51,7 +51,7 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
     public async Task UpdateModel_WithWriteRoleButNotAdmin_Returns403()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["RiskEvaluation.Write"]))
-            .PutAsJsonAsync("/api/risk-evaluation/model", new { version = "2" });
+            .PutAsJsonAsync("/api/v1/risk-evaluation/model", new { version = "2" });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

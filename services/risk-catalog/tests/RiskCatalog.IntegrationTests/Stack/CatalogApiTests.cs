@@ -7,13 +7,11 @@ using Confluent.Kafka;
 namespace RiskCatalog.IntegrationTests.Stack;
 
 /// <summary>
-/// The deprecated <c>/api/event-types</c> and <c>/api/risk-model</c> routes end to end (kept until their sunset):
-/// what is created is read back from Postgres, and a publication reaches Kafka. The routes answer 204 for missing
-/// data and 400 for conflicts and unknown versions, the frozen legacy behavior (RC-02: v1 answers 404, 409 and
-/// 422).
+/// The v1 catalog routes end to end on the real stack: what is created is read back from Postgres, and a
+/// publication reaches Kafka. Missing data answers 404, conflicts 409 and unknown versions 422 (RC-02).
 /// </summary>
 [Collection(RiskCatalogStackCollection.Name)]
-public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
+public class CatalogApiTests(RiskCatalogStackFactory stack)
 {
     private const string Read = "RiskCatalog.Read";
     private const string Write = "RiskCatalog.Write";
@@ -21,43 +19,41 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
     private static string NewCode() => $"EVT{Guid.NewGuid():N}"[..20];
     private static int NewVersion() => Random.Shared.Next(1_000, int.MaxValue);
 
+    private const string Base = "/api/v1/risk-catalog";
+
     private async Task CreateEventTypeAsync(string code) =>
-        Assert.Equal(HttpStatusCode.Created, (await stack.ClientFor(Write).PostAsJsonAsync("/api/event-types",
+        Assert.Equal(HttpStatusCode.Created, (await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/event-types",
             new { code, name = "Flood", description = "River flood", isActive = true })).StatusCode);
 
-    /// <summary>Severities are global: 400 (the legacy conflict) means another test already created this level.</summary>
+    /// <summary>Severities are global: 409 means another test already created this level.</summary>
     private async Task EnsureSeverityAsync(string level)
     {
-        var response = await stack.ClientFor(Write).PostAsJsonAsync("/api/event-types/severity",
+        var response = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/severities",
             new { level, description = $"{level} severity" });
-        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.Created, HttpStatusCode.BadRequest });
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.Created, HttpStatusCode.Conflict });
     }
 
     [Fact]
-    public async Task EventType_CreatedIsReadBackByCodeAndInTheList()
+    public async Task EventType_CreatedIsReadBackByCode()
     {
         var code = NewCode();
 
         await CreateEventTypeAsync(code);
 
-        var client = stack.ClientFor(Read);
-        var byCode = await client.GetFromJsonAsync<JsonElement>(
-            $"/api/event-types/event-type-by-code?eventTypeCode={code}");
+        var byCode = await stack.ClientFor(Read).GetFromJsonAsync<JsonElement>($"{Base}/event-types/{code}");
         Assert.Equal("Flood", byCode.GetProperty("data").GetProperty("name").GetString());
-        var list = await client.GetFromJsonAsync<JsonElement>("/api/event-types?isActive=true");
-        Assert.Contains(list.GetProperty("data").EnumerateArray(), item => item.GetProperty("code").GetString() == code);
     }
 
     [Fact]
-    public async Task EventType_Duplicated_Returns400OnTheLegacyRoute()
+    public async Task EventType_Duplicated_Returns409AndKeepsOneRow()
     {
         var code = NewCode();
         await CreateEventTypeAsync(code);
 
-        var response = await stack.ClientFor(Write).PostAsJsonAsync("/api/event-types",
+        var response = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/event-types",
             new { code, name = "Flood", description = "River flood", isActive = true });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(1L, await stack.CountAsync("SELECT count(*) FROM event_type WHERE code = @p", code));
     }
 
@@ -66,19 +62,18 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
     {
         var code = NewCode();
 
-        var response = await stack.ClientFor(Write).PostAsJsonAsync("/api/event-types", new { code, name = "" });
+        var response = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/event-types", new { code, name = "" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0L, await stack.CountAsync("SELECT count(*) FROM event_type WHERE code = @p", code));
     }
 
     [Fact]
-    public async Task UnknownEventType_Returns204()
+    public async Task UnknownEventType_Returns404()
     {
-        var response = await stack.ClientFor(Read)
-            .GetAsync($"/api/event-types/event-type-by-code?eventTypeCode={NewCode()}");
+        var response = await stack.ClientFor(Read).GetAsync($"{Base}/event-types/{NewCode()}");
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -89,7 +84,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         await CreateEventTypeAsync(code);
         await EnsureSeverityAsync("High");
 
-        var created = await stack.ClientFor(Write).PostAsJsonAsync("/api/event-types/severity-criterion", new
+        var created = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/severity-criteria", new
         {
             eventTypeCode = code,
             severityLevel = "High",
@@ -101,8 +96,8 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var criteria = await stack.ClientFor(Read).GetFromJsonAsync<JsonElement>(
-            $"/api/event-types/severity-criterion?eventTypeCode={code}&version={version}");
-        var criterion = Assert.Single(criteria.GetProperty("data").EnumerateArray());
+            $"{Base}/event-types/{code}/severity-criteria?version={version}");
+        var criterion = Assert.Single(criteria.GetProperty("data").GetProperty("items").EnumerateArray());
         Assert.Equal(50.0, criterion.GetProperty("minValue").GetDouble());
     }
 
@@ -114,12 +109,12 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         await CreateEventTypeAsync(code);
         await EnsureSeverityAsync("Extreme");
 
-        var created = await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/risk-matrix",
+        var created = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/risk-matrices",
             new { eventTypeCode = code, severityLevel = "Extreme", riskLevel = "Critical", version });
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var matrix = await stack.ClientFor(Read).GetFromJsonAsync<JsonElement>(
-            $"/api/risk-model/risk-matrix?eventTypeCode={code}&severityLevel=Extreme&version={version}");
+            $"{Base}/risk-matrices?eventTypeCode={code}&severityLevel=Extreme&version={version}");
         Assert.Equal("Critical", matrix.GetProperty("data").GetProperty("riskLevel").GetString());
     }
 
@@ -129,7 +124,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         var code = NewCode();
         await CreateEventTypeAsync(code);
 
-        var created = await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/idf-curves", new
+        var created = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/idf-curves", new
         {
             eventTypeCode = code,
             durationMinutes = 60,
@@ -140,7 +135,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var curves = await stack.ClientFor(Read).GetFromJsonAsync<JsonElement>(
-            $"/api/risk-model/idf-curves?eventTypeCode={code}&returnPeriodYears=10");
+            $"{Base}/idf-curves?eventTypeCode={code}&returnPeriodYears=10");
         Assert.Equal(42.5, curves.GetProperty("data").GetProperty("intensity").GetDouble());
     }
 
@@ -149,8 +144,9 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
     {
         var description = $"Região {Guid.NewGuid():N}";
 
-        var created = await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/regional-risk-parameters", new
+        var created = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/regional-risk-parameters", new
         {
+            regionCode = $"region-{Guid.NewGuid():N}",
             adjustmentFactor = 1.5,
             description,
             centerLatitude = -23.55,
@@ -170,7 +166,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         var version = NewVersion();
         await CreateEventTypeAsync(code);
         await EnsureSeverityAsync("Moderate");
-        (await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/risk-matrix",
+        (await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/risk-matrices",
             new { eventTypeCode = code, severityLevel = "Moderate", riskLevel = "Medium", version }))
             .EnsureSuccessStatusCode();
         using var consumer = new ConsumerBuilder<Ignore, string>(new ConsumerConfig
@@ -181,10 +177,10 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
         }).Build();
         consumer.Subscribe("risk-catalog-published");
 
-        var response = await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/catalog/publish",
+        var response = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/catalog-publications",
             new { version, notes = "Integration test" });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         JsonElement? announced = null;
         var deadline = Stopwatch.StartNew();
         while (announced is null && deadline.Elapsed < TimeSpan.FromSeconds(30))
@@ -200,17 +196,17 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
     }
 
     [Fact]
-    public async Task Publish_OfAnUnknownVersion_Returns400OnTheLegacyRoute()
+    public async Task Publish_OfAnUnknownVersion_Returns422()
     {
-        var response = await stack.ClientFor(Write).PostAsJsonAsync("/api/risk-model/catalog/publish",
+        var response = await stack.ClientFor(Write).PostAsJsonAsync($"{Base}/catalog-publications",
             new { version = NewVersion(), notes = "nothing to publish" });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 
     [Theory]
-    [InlineData("/api/event-types")]
-    [InlineData("/api/risk-model/catalog/publish")]
+    [InlineData("/api/v1/risk-catalog/event-types")]
+    [InlineData("/api/v1/risk-catalog/catalog-publications")]
     public async Task Writes_WithoutToken_Return401(string path)
     {
         var response = await stack.CreateClient().PostAsJsonAsync(path, new { });
@@ -223,7 +219,7 @@ public class LegacyCatalogApiTests(RiskCatalogStackFactory stack)
     {
         var code = NewCode();
 
-        var response = await stack.ClientFor(Read).PostAsJsonAsync("/api/event-types",
+        var response = await stack.ClientFor(Read).PostAsJsonAsync($"{Base}/event-types",
             new { code, name = "Flood", description = "River flood", isActive = true });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

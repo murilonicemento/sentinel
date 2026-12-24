@@ -5,11 +5,11 @@ using Xunit;
 
 namespace Ingestion.IntegrationTests.Stack;
 
-/// <summary>The deprecated <c>/api/ingestion/data-source</c> route, end to end (kept until its sunset).</summary>
+/// <summary>Data-source registration (<c>/api/v1/ingestion/data-sources</c>) end to end on PostgreSQL.</summary>
 [Collection(IngestionStackCollection.Name)]
-public class LegacyDataSourceApiTests(IngestionStackFactory stack)
+public class DataSourceApiTests(IngestionStackFactory stack)
 {
-    private const string Route = "/api/ingestion/data-source";
+    private const string Route = "/api/v1/ingestion/data-sources";
 
     private static object DataSource(Guid tenantId, string name, string type = "Sensor") => new
     {
@@ -83,35 +83,5 @@ public class LegacyDataSourceApiTests(IngestionStackFactory stack)
             client.PostAsJsonAsync(Route, DataSource(IngestionStackFactory.TenantA, $"rain-{Guid.NewGuid():N}"))));
 
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
-    }
-
-    [Fact]
-    public async Task LegacyLastDetectedEvents_AnswersWithAReadToken()
-    {
-        var response = await stack.ClientFor("Ingestion.Read", IngestionStackFactory.TenantA)
-            .GetAsync("/api/ingestion/last-detected-events?limit=10");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    /// <summary>
-    /// Frozen legacy behavior: the route still reads the old <c>events</c> collection (ING-10, fixed only in v1), so
-    /// it finds no statistics and answers 204. Consumers should move to <c>/api/v1/ingestion/detected-events/statistics</c>.
-    /// </summary>
-    [Fact]
-    public async Task LegacyCollectionStatistics_AnswersNoContentFromTheOldCollection()
-    {
-        var response = await stack.ClientFor("Ingestion.Read", IngestionStackFactory.TenantA)
-            .GetAsync("/api/ingestion/collection-statistics");
-
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task LegacyQueries_WithoutToken_Return401()
-    {
-        var response = await stack.CreateClient().GetAsync("/api/ingestion/last-detected-events");
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
