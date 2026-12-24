@@ -26,7 +26,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0017](ADR-0017-shared-technical-libraries.md) | Bibliotecas técnicas compartilhadas em `libs/`, por ProjectReference, só com código técnico e regras de camada | 2026-12-23 | Aceito | 0003, 0004, 0016 |
 | [0018](ADR-0018-openapi-contract-verification.md) | Exemplos no OpenAPI (gerados e à mão) e contrato HTTP versionado em `docs/openapi`, verificado num teste por serviço | 2026-12-23 | Aceito | 0007, 0017 |
 | [0019](ADR-0019-platform-configuration-audit.md) | Auditoria das ações de configuração e humanas dos demais serviços, envelope em `Sentinel.Auditing` e escopo `platform` no audit-compliance | 2026-12-23 | Aceito | 0001, 0002, 0011, 0014, 0017 |
-| [0020](ADR-0020-identity-provider.md) | Keycloak como provedor de identidade: tokens RS256 validados pelo discovery (`Sentinel.Security.AspNetCore`) e client credentials entre serviços, sem HS256 | 2026-12-23 | Proposto | 0001, 0002, 0017, 0019 |
+| [0020](ADR-0020-identity-provider.md) | Keycloak como provedor de identidade: tokens RS256 validados pelo discovery (`Sentinel.Security.AspNetCore`) e client credentials entre serviços, sem HS256 | 2026-12-23 | Aceito | 0001, 0002, 0017, 0019 |
 
 ## Status
 

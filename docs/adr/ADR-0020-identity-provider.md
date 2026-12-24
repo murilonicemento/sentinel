@@ -1,6 +1,6 @@
 # ADR-0020: Keycloak como provedor de identidade, tokens RS256 e client credentials entre serviços
 
-- **Status:** Proposto
+- **Status:** Aceito em 2026-12-24
 - **Data:** 2026-12-23
 - **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `ADR-0002` (substitui as seções 1, 3 e 7 e as pendências de provedor e de biblioteca), `ADR-0001`

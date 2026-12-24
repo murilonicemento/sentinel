@@ -1,6 +1,6 @@
 # ADR-0002: Autenticação de usuários e de serviços nas APIs do Sentinel
 
-- **Status:** Aceito em 2026-12-23; seções 1, 3 e 7 substituídas pelo ADR-0020 (proposto em 2026-12-23)
+- **Status:** Aceito em 2026-12-23; seções 1, 3 e 7 substituídas pelo ADR-0020 (aceito em 2026-12-24)
 - **Data:** 2026-10-24
 - **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (achados X-01, ING-01, ING-03, REP-01, REP-02, TB-01, CH-02, RE-02, AO-02, GEO-02), `ADR-0001` (seção 7, autenticação do audit-compliance)
