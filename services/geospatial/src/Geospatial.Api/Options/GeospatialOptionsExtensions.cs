@@ -17,8 +17,8 @@ public static class GeospatialOptionsExtensions
             .ValidateOnStart();
         services.AddOptions<KafkaConsumerOptions>()
             .Bind(configuration.GetSection("KafkaConsumerOptions"))
-            .Validate(options => options.SubscribedTopics.Count > 0 &&
-                                 options.SubscribedTopics.All(topic => !string.IsNullOrWhiteSpace(topic)) &&
+            .Validate(options => options.Topics.Length > 0 &&
+                                 options.Topics.All(topic => !string.IsNullOrWhiteSpace(topic)) &&
                                  !string.IsNullOrWhiteSpace(options.DeadLetterTopic),
                 "KafkaConsumerOptions:Topics and KafkaConsumerOptions:DeadLetterTopic are required.")
             .ValidateOnStart();

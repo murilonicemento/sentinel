@@ -50,7 +50,7 @@ public sealed class SensorEventDetectedConsumer : BackgroundService
     }
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        ReliableConsumerLoop.Start(_consumer, _options.SubscribedTopics, _processor, HandleAsync, _reliability, _logger,
+        ReliableConsumerLoop.Start(_consumer, _options.Topics, _processor, HandleAsync, _reliability, _logger,
             stoppingToken);
 
     private async Task<MessageHandlingResult> HandleAsync(ConsumeResult<Null, string> result,

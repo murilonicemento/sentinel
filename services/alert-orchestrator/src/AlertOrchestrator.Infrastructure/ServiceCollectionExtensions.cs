@@ -163,14 +163,6 @@ public static class ServiceCollectionExtensions
             reliabilityOptions,
             sp.GetRequiredService<ILogger<RiskUpdatedEventConsumer>>()));
 
-        services.AddHostedService(sp => new RegionIntersectedEventConsumer(
-            BuildConsumer(options),
-            options.RegionIntersectedTopic,
-            sp,
-            sp.GetRequiredService<ReliableMessageProcessor>(),
-            reliabilityOptions,
-            sp.GetRequiredService<ILogger<RegionIntersectedEventConsumer>>()));
-
         // Background Workers
         services.AddHostedService<AlertWindowExpirationWorker>(sp =>
         {
