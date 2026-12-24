@@ -106,15 +106,6 @@ classDiagram
         +Timestamp: DateTime
         +Metadata: Dictionary~string,string~
     }
-    class RiskEvaluatedEvent {
-        <<evento depreciado em risk-events>>
-        +EvaluationId: Guid
-        +Latitude: double
-        +Longitude: double
-        +Score: double
-        +Level: string
-        +Timestamp: DateTime
-    }
 
     RiskCatalogSnapshot "1" --> "*" RegionalAdjustment
     RiskCatalogSnapshot "1" --> "*" SeverityRule
@@ -126,4 +117,3 @@ classDiagram
     RiskFactor ..> RiskFactorType
     RiskEvaluationEntity ..> RiskLevel
     RiskEvaluationEntity ..> RiskUpdatedEvent : com tenant e região do catálogo
-    RiskEvaluationEntity ..> RiskEvaluatedEvent : até 2027-01-31

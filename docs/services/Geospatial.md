@@ -169,10 +169,10 @@ As rotas antigas `/api/geospatial/*` foram removidas depois do sunset de 2027-01
 
 | Tópico | Papel | Conteúdo |
 |---|---|---|
-| `disaster-event-detected`, `climatic-event-detected` (`KafkaConsumerOptions:Topics`) | consumido | `SensorEventDetected` do outbox do ingestion; cada evento com coordenadas válidas é indexado em `geospatial-events` com `OperationType` `sensor-event-detected` (ADR-0012). O tópico `sensor-event-detected`, que ninguém publicava, está depreciado |
+| `disaster-event-detected`, `climatic-event-detected` (`KafkaConsumerOptions:Topics`) | consumido | `SensorEventDetected` do outbox do ingestion; cada evento com coordenadas válidas é indexado em `geospatial-events` com `OperationType` `sensor-event-detected` (ADR-0012). O tópico `sensor-event-detected`, que ninguém publicava, e a opção `KafkaConsumerOptions:TopicName` que o lia foram removidos depois do sunset de 2027-01-31 (ADR-0012) |
 | `geospatial-dead-letter` | publicado | mensagens inválidas ou que esgotaram as tentativas (ADR-0003) |
 
-O geospatial não publica em `region-intersected`. Até 2026-11-01, cada `intersects` HTTP verdadeiro publicava um `GeospatialOperationEvent` nesse tópico, mas uma interseção pedida por HTTP é um cálculo, não uma detecção (ADR-0008). A operação continua indexada em `geospatial-events`.
+O geospatial não publica em `region-intersected`, tópico removido depois do sunset de 2027-01-31 (ADR-0012). Até 2026-11-01, cada `intersects` HTTP verdadeiro publicava um `GeospatialOperationEvent` nesse tópico, mas uma interseção pedida por HTTP é um cálculo, não uma detecção (ADR-0008). A operação continua indexada em `geospatial-events`.
 
 **Persistência.** Elasticsearch, índice `geospatial-events` (operações executadas e eventos consumidos). É dado derivado: o serviço não é fonte de verdade de eventos.
 

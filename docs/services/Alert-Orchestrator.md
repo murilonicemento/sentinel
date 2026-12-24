@@ -124,7 +124,6 @@ As rotas antigas `/api/alert-windows/*` foram removidas depois do sunset de 2027
 | Tópico | Evento | Tratamento |
 |---|---|---|
 | `risk-updated` | `RiskUpdatedEvent { EventId, Region, RiskType, RiskScore, TenantId, Timestamp, Metadata }`, publicado pelo risk-evaluation (`Region` é o `regionCode` do catálogo) | exige o tenant (sem ele, vai para o DLQ), confere no tenants-billing se ele está ativo, compara o score com o limiar do tipo de risco e abre ou alimenta a janela de alerta da região |
-| `region-intersected` | `RegionIntersectedEvent { EventId, Region, IntersectingRegion, RiskType, Severity, Timestamp }` | conta como sinal na janela aberta da região; nenhum serviço publica nesse tópico desde o ADR-0008. **Depreciado** (sunset 2027-01-31, ADR-0012): o consumidor avisa no log ao subir e será removido |
 
 Cada evento é processado uma vez, com a reserva atômica `alert-orchestrator:idempotency:v2:{eventId}` no Redis. O consumidor segue o ADR-0003, com DLQ em `alert-orchestrator-dead-letter`.
 
@@ -147,6 +146,6 @@ Cada evento é processado uma vez, com a reserva atômica `alert-orchestrator:id
 
 **Persistência.** PostgreSQL `alert_orchestrator` (`alert_windows`, `alert_signals`, `outbox_messages`; migrations EF Core, seção do `2-schema.sql`) e Redis (idempotência e cooldown). Com `Database:UsePostgreSql` / `Cache:UseRedis` desligados, os repositórios ficam em memória.
 
-**Integração (ADR-0008, X-24).** O caminho risk-evaluation → `risk-updated` → janela → `alert-commands` → channels está ligado. `region-intersected` está depreciado e `alert-orchestrator-events` é um tópico de saída, sem consumidor interno por decisão (ADR-0012). `TriggeredAlertReporter` publica o uso e o `AlertTriggered` do reporting.
+**Integração (ADR-0008, X-24).** O caminho risk-evaluation → `risk-updated` → janela → `alert-commands` → channels está ligado. O consumidor de `region-intersected`, que nenhum serviço publicava desde o ADR-0008, foi removido depois do sunset de 2027-01-31 (ADR-0012); janelas sem tenant abertas por ele continuam legíveis pelo escopo de plataforma. `alert-orchestrator-events` é um tópico de saída, sem consumidor interno por decisão (ADR-0012). `TriggeredAlertReporter` publica o uso e o `AlertTriggered` do reporting.
 
 **Transactional outbox (ADR-0014, 2026-12-23).** Com `Database:UsePostgreSql=true`, como no compose, os quatro ports de publicação gravam cada mensagem em `outbox_messages`, no mesmo `DbContext` da janela: os handlers e os workers publicam antes de salvar, e o `SaveChanges` grava janela e mensagens juntas ou nada. `OutboxRelayHostedService` envia as pendentes em lotes (`FOR UPDATE SKIP LOCKED`), na ordem de criação, com a chave e o `traceparent` originais, a cada `Outbox:IntervalSeconds` (padrão 5); uma falha de envio deixa a mensagem e as seguintes para a próxima passada, e as enviadas são apagadas depois de `Outbox:RetentionDays` (padrão 7). Uma queda entre o envio e o commit reenvia a mensagem, e os consumidores deduplicam pelo id do evento. Com PostgreSQL desligado (testes e execução local), os ports publicam direto no Kafka, sem essa garantia.
