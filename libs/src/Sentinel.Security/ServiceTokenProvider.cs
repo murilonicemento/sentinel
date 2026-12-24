@@ -1,56 +1,84 @@
-using System.Text;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Sentinel.Security;
 
-/// <summary>Issues short-lived service tokens and reuses each one until shortly before it expires.</summary>
+/// <summary>
+/// Gets this service's access token with client credentials and reuses it until shortly before it expires. Callers
+/// waiting for a renewal share a single request.
+/// </summary>
 public sealed class ServiceTokenProvider
 {
-    private static readonly TimeSpan RenewBeforeExpiry = TimeSpan.FromMinutes(1);
+    public const string HttpClientName = "Sentinel.ServiceToken";
 
+    private static readonly TimeSpan RenewBeforeExpiry = TimeSpan.FromSeconds(60);
+
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ServiceTokenOptions _options;
-    private readonly SigningCredentials _signingCredentials;
     private readonly TimeProvider _timeProvider;
-    private readonly JsonWebTokenHandler _tokenHandler = new();
-    private readonly Lock _lock = new();
+    private readonly SemaphoreSlim _renewal = new(1, 1);
     private string? _token;
-    private DateTimeOffset _expiresAt;
+    private DateTimeOffset _renewAt;
 
-    public ServiceTokenProvider(IOptions<ServiceTokenOptions> options, TimeProvider timeProvider)
+    public ServiceTokenProvider(IHttpClientFactory httpClientFactory, IOptions<ServiceTokenOptions> options,
+        TimeProvider timeProvider)
     {
+        _httpClientFactory = httpClientFactory;
         _options = options.Value;
         _timeProvider = timeProvider;
-        _signingCredentials = new SigningCredentials(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey)),
-            SecurityAlgorithms.HmacSha256);
     }
 
-    public string GetToken()
+    public async Task<string> GetTokenAsync(CancellationToken cancellationToken = default)
     {
-        lock (_lock)
+        if (CurrentToken() is { } token) return token;
+
+        await _renewal.WaitAsync(cancellationToken);
+        try
         {
-            var now = _timeProvider.GetUtcNow();
-            if (_token is not null && now < _expiresAt - RenewBeforeExpiry) return _token;
+            if (CurrentToken() is { } renewed) return renewed;
 
-            _expiresAt = now.AddMinutes(_options.LifetimeMinutes);
-            _token = _tokenHandler.CreateToken(new SecurityTokenDescriptor
-            {
-                Issuer = _options.Issuer,
-                Audience = _options.Audience,
-                IssuedAt = now.UtcDateTime,
-                NotBefore = now.UtcDateTime,
-                Expires = _expiresAt.UtcDateTime,
-                Claims = new Dictionary<string, object>
-                {
-                    ["sub"] = _options.Issuer,
-                    ["role"] = _options.Roles.ToArray()
-                },
-                SigningCredentials = _signingCredentials
-            });
-
+            var response = await RequestTokenAsync(cancellationToken);
+            var lifetime = TimeSpan.FromSeconds(Math.Max(response.ExpiresIn, 1));
+            _token = response.AccessToken;
+            _renewAt = _timeProvider.GetUtcNow() + (lifetime > RenewBeforeExpiry * 2 ? lifetime - RenewBeforeExpiry : lifetime / 2);
             return _token;
         }
+        finally
+        {
+            _renewal.Release();
+        }
     }
+
+    private string? CurrentToken() => _token is not null && _timeProvider.GetUtcNow() < _renewAt ? _token : null;
+
+    private async Task<TokenResponse> RequestTokenAsync(CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, _options.TokenEndpoint)
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = _options.ClientId,
+                ["client_secret"] = _options.ClientSecret
+            })
+        };
+
+        // The response body is not read on failure: it may echo client details and is useless to the caller.
+        using var response = await _httpClientFactory.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException(
+                $"The identity provider refused the token request of client '{_options.ClientId}'.",
+                inner: null, response.StatusCode);
+
+        var token = await response.Content.ReadFromJsonAsync<TokenResponse>(cancellationToken);
+        if (token is not { AccessToken.Length: > 0 })
+            throw new HttpRequestException("The identity provider answered without an access token.");
+
+        return token;
+    }
+
+    private sealed record TokenResponse(
+        [property: JsonPropertyName("access_token")] string AccessToken,
+        [property: JsonPropertyName("expires_in")] int ExpiresIn);
 }

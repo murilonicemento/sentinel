@@ -12,6 +12,7 @@ using Microsoft.Extensions.Hosting;
 using Sentinel.Metering;
 using ChannelsService.IntegrationTests.Metering;
 using Sentinel.Auditing;
+using Sentinel.Security.Testing;
 
 namespace ChannelsService.IntegrationTests.Support;
 
@@ -26,13 +27,14 @@ public sealed class ChannelsApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-channels-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "channels");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();

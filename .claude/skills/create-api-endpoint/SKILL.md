@@ -59,7 +59,7 @@ argument-hint: <serviço> <MÉTODO> <recurso>
 ## 5. Testes (obrigatórios)
 
 Integração com a `WebApplicationFactory` do serviço (`tests/<Serviço>.IntegrationTests/Support`) e tokens de
-`TestTokens`:
+`TestTokens` (emitidos por `TestIdentityProvider`, de `libs/src/Sentinel.Security.Testing`):
 - 401 sem token; 403 com papel insuficiente; 200/201/204 no caminho feliz com o envelope correto.
 - Tenant: usuário do tenant A não lê nem altera recurso do tenant B; principal de serviço conforme a regra.
 - 400 com erros por campo; paginação nos limites (0, 1, 50, 51).

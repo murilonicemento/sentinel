@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Sentinel.Security.Testing;
 
 namespace Geospatial.IntegrationTests.Support;
 
@@ -14,16 +15,11 @@ public sealed class GeospatialApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:Name", TestTokens.ServiceName);
-        builder.UseSetting("Jwt:TrustedServices:0:Issuer", TestTokens.ServiceIssuer);
-        builder.UseSetting("Jwt:TrustedServices:0:SigningKey", TestTokens.ServiceSigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:AllowedRoles:0", "Geospatial.Read");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IHostedService>();
             services.RemoveAll<IGeospatialEventRepository>();
             services.AddSingleton<IGeospatialEventRepository, InMemoryGeospatialEventRepository>();

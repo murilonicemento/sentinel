@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sentinel.Metering;
 using AuditCompliance.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace AuditCompliance.IntegrationTests.Support;
 
@@ -69,6 +70,7 @@ public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
         });
@@ -85,9 +87,9 @@ public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncL
             ["Kafka:BootstrapServers"] = "localhost:1",
             ["Exports:WorkerEnabled"] = "false",
             ["Exports:MaxRecords"] = "50",
-            ["Jwt:Issuer"] = TestTokens.Issuer,
-            ["Jwt:Audience"] = TestTokens.Audience,
-            ["Jwt:SigningKey"] = TestTokens.SigningKey,
+            ["Jwt:Issuer"] = TestIdentityProvider.Issuer,
+            ["Jwt:Audience"] = TestIdentityProvider.Audience,
+            ["Jwt:MetadataAddress"] = TestIdentityProvider.MetadataAddress,
             ["RateLimiting:QueriesPerMinute"] = "10000",
             ["RateLimiting:ExportsPerMinute"] = "10000"
         };

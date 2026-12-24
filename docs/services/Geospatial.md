@@ -176,4 +176,4 @@ O geospatial não publica em `region-intersected`, tópico removido em 2026-12-2
 
 **Persistência.** Elasticsearch, índice `geospatial-events` (operações executadas e eventos consumidos). É dado derivado: o serviço não é fonte de verdade de eventos.
 
-**Chamadores.** ingestion e risk-catalog, com token de serviço próprio listado em `Jwt:TrustedServices` (ADR-0002).
+**Chamadores.** ingestion e risk-catalog, com token de serviço obtido por client credentials no Keycloak; o papel `Geospatial.Read` é concedido à conta de serviço de cada um (ADR-0020).

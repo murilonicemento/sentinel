@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
@@ -19,6 +18,7 @@
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Observability.AspNetCore\Sentinel.Observability.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Http.AspNetCore\Sentinel.Http.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.AspNetCore\Sentinel.Auditing.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.AspNetCore\Sentinel.Security.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

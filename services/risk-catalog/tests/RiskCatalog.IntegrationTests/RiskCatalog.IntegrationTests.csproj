@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\RiskCatalog.Domain\RiskCatalog.Domain.csproj" />
     <ProjectReference Include="..\..\src\RiskCatalog.Infrastructure\RiskCatalog.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.Testing\Sentinel.Security.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,7 +26,6 @@
     <PackageReference Include="Testcontainers.Redis" />
     <PackageReference Include="Testcontainers.Kafka" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="Moq" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />

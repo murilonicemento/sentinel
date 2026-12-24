@@ -1,32 +1,27 @@
 using System.Security.Claims;
-using Microsoft.Extensions.Options;
 using Sentinel.Metering;
+using Sentinel.Security.AspNetCore;
 
 namespace TenantsBilling.Api.Security;
 
 /// <summary>
 /// Decides whether an authenticated principal may act on a tenant. User tokens must carry the tenant in their
-/// <c>tenant_id</c> claims; tokens issued by a trusted service act at platform level and carry no tenant.
+/// <c>tenant_id</c> claims; service tokens (client credentials, ADR-0020) act at platform level and carry no tenant.
 /// </summary>
 public sealed class TenantAccessEvaluator
 {
-    private readonly string _userIssuer;
     private readonly IHttpContextAccessor? _httpContextAccessor;
 
     /// <param name="httpContextAccessor">
     /// When present, each tenant authorized for a user token is marked on the request, so the API request is charged to
     /// it (<see cref="ApiRequestAttribution"/>, ADR-0016).
     /// </param>
-    public TenantAccessEvaluator(IOptions<JwtOptions> jwtOptions, IHttpContextAccessor? httpContextAccessor = null)
+    public TenantAccessEvaluator(IHttpContextAccessor? httpContextAccessor = null)
     {
-        _userIssuer = jwtOptions.Value.Issuer;
         _httpContextAccessor = httpContextAccessor;
     }
 
-    public bool IsServicePrincipal(ClaimsPrincipal user) =>
-        user.Identity?.IsAuthenticated == true &&
-        user.FindFirst(SentinelClaims.Issuer)?.Value is { } issuer &&
-        issuer != _userIssuer;
+    public bool IsServicePrincipal(ClaimsPrincipal user) => user.IsServicePrincipal();
 
     public bool CanAccessTenant(ClaimsPrincipal user, Guid tenantId)
     {

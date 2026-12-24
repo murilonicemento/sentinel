@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using AuditCompliance.Api.Errors;
@@ -7,15 +6,14 @@ using AuditCompliance.Api.Security;
 using AuditCompliance.Application;
 using AuditCompliance.Infrastructure;
 using AuditCompliance.Infrastructure.Observability;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Sentinel.Metering;
 using Sentinel.Observability;
+using Sentinel.Security.AspNetCore;
 using Sentinel.Http;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -116,42 +114,15 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddOptions<JwtOptions>()
-    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-    .Configure<IOptions<JwtOptions>>((options, jwt) =>
-    {
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwt.Value.Issuer,
-            ValidAudience = jwt.Value.Audience,
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.SigningKey)),
-            NameClaimType = AuditClaims.Subject,
-            RoleClaimType = AuditClaims.Role,
-            ClockSkew = TimeSpan.FromMinutes(1)
-        };
-    });
-
-builder.Services.AddAuthorizationBuilder()
-    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+builder.Services.AddSentinelAuthentication(builder.Configuration)
     .AddPolicy(AuditPolicies.Read, policy => policy
-        .RequireClaim(AuditClaims.Subject)
+        .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.Read))
     .AddPolicy(AuditPolicies.ReadStates, policy => policy
-        .RequireClaim(AuditClaims.Subject)
+        .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.ReadSensitive))
     .AddPolicy(AuditPolicies.Export, policy => policy
-        .RequireClaim(AuditClaims.Subject)
+        .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.Export));
 
 var rateLimits = builder.Configuration.GetSection("RateLimiting");
@@ -222,7 +193,7 @@ app.Run();
 
 static RateLimitPartition<string> FixedWindowPerIdentity(HttpContext context, int permitsPerMinute)
 {
-    var partitionKey = context.User.FindFirst(AuditClaims.Subject)?.Value ??
+    var partitionKey = context.User.FindFirst(SentinelClaims.Subject)?.Value ??
                        context.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
     return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions

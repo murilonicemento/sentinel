@@ -9,6 +9,7 @@ using TenantsBilling.Domain.Events;
 using Sentinel.Metering;
 using TenantsBilling.IntegrationTests.Metering;
 using Sentinel.Auditing;
+using Sentinel.Security.Testing;
 
 namespace TenantsBilling.IntegrationTests.Support;
 
@@ -23,16 +24,11 @@ public sealed class TenantsBillingApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:TenantsBillingDatabase", string.Empty);
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:Name", TestTokens.ServiceName);
-        builder.UseSetting("Jwt:TrustedServices:0:Issuer", TestTokens.ServiceIssuer);
-        builder.UseSetting("Jwt:TrustedServices:0:SigningKey", TestTokens.ServiceSigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:AllowedRoles:0", "TenantsBilling.Read");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();

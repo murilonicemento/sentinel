@@ -11,7 +11,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+    <!-- Not used by the code: raise Twilio's transitive IdentityModel 6.19.0 (GHSA-59j7-ghrg-fj52), and with it
+         Microsoft.Bcl.Cryptography to the patched version (CVE-2026-128145). Remove once Twilio depends on them. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
@@ -21,7 +25,6 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
     <PackageReference Include="Polly" />
     <PackageReference Include="SendGrid" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
     <PackageReference Include="Twilio" />
     <PackageReference Include="MQTTnet" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
