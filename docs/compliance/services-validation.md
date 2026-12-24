@@ -125,6 +125,7 @@ Regra adotada: maior versão já usada no repositório, dentro da mesma major, c
 | System.IdentityModel.Tokens.Jwt | 6.36.0 | Usado só pelo channels (dependência do Twilio 6.x) |
 | Confluent.Kafka | 2.13.2 | channels e tenants-billing sobem de 2.2.0; demais de 2.8–2.11 |
 | Serilog.AspNetCore | 9.0.0 | geospatial e risk-evaluation sobem de 8.0.3 (os outros 6 serviços já usavam 9.0.0) |
+| Microsoft.Bcl.Cryptography | 10.0.16 | **Correção de segurança (2026-12-23):** o IdentityModel 8.x (até 8.25.0) depende da 10.0.2, afetada pelo CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, negação de serviço, High). Referência direta em `Sentinel.Security` e nas APIs que não a usam (geospatial, reporting, audit-compliance e tenants-billing), o que resolve 10.0.16 em todos os projetos. `CentralPackageTransitivePinningEnabled` foi rejeitado: rebaixaria `System.Text.Json` (NU1109). Remover quando o IdentityModel depender de 10.0.16 ou mais |
 
 As exceções `VersionOverride` devem ser eliminadas quando ingestion, risk-catalog e risk-evaluation migrarem para StackExchange.Redis 3.x ou o reporting voltar para 2.x.
 
