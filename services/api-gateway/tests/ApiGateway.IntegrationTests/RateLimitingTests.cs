@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
+using ApiGateway.IntegrationTests.Support;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace ApiGateway.IntegrationTests;
@@ -10,10 +10,10 @@ public class RateLimitingTests
     private const int PermitLimit = 3;
 
     private static WebApplicationFactory<Program> Gateway() =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        GatewayFactory.Create(new Dictionary<string, string?>
         {
-            builder.UseSetting("RateLimiting:PermitLimit", PermitLimit.ToString());
-            builder.UseSetting("RateLimiting:WindowSeconds", "60");
+            ["RateLimiting:PermitLimit"] = PermitLimit.ToString(),
+            ["RateLimiting:WindowSeconds"] = "60"
         });
 
     [Fact]
@@ -69,8 +69,7 @@ public class RateLimitingTests
     [Fact]
     public void InvalidLimit_FailsAtStartup()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("RateLimiting:PermitLimit", "0"));
+        using var factory = GatewayFactory.Create(new Dictionary<string, string?> { ["RateLimiting:PermitLimit"] = "0" });
 
         Assert.ThrowsAny<Exception>(() => factory.CreateClient());
     }
