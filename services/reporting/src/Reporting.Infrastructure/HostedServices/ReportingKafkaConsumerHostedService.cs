@@ -53,7 +53,8 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false,
             AllowAutoCreateTopics = true,
-            EnablePartitionEof = true
+            EnablePartitionEof = true,
+            TopicMetadataRefreshIntervalMs = ReliableConsumerLoop.TopicMetadataRefreshIntervalMs
         };
 
         var deadLetterTopic = _configuration["Kafka:DeadLetterTopic"] ?? "reporting-events-dead-letter";

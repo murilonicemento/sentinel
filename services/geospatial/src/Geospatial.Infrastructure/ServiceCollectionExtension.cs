@@ -78,16 +78,7 @@ public static class ServiceCollectionExtension
 
         services.AddSingleton<IConsumer<Null, string>>(sp =>
         {
-            var config = new ConsumerConfig
-            {
-                BootstrapServers = kafkaConnectionString,
-                GroupId = "geospatial-service-consumer",
-                AutoOffsetReset = AutoOffsetReset.Earliest,
-                EnableAutoCommit = false,
-                EnableAutoOffsetStore = false,
-                EnablePartitionEof = false
-            };
-
+            var config = ReliableConsumerLoop.CreateConfig(kafkaConnectionString, "geospatial-service-consumer");
             return new ConsumerBuilder<Null, string>(config).Build();
         });
 

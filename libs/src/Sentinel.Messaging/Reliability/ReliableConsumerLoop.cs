@@ -12,6 +12,13 @@ namespace Sentinel.Messaging.Reliability;
 /// </summary>
 public static class ReliableConsumerLoop
 {
+    /// <summary>
+    /// How often the consumer rereads the cluster metadata. A consumer that subscribes while the broker is down, or
+    /// before its topics are created, joins the group only after a metadata refresh finds them; librdkafka's default
+    /// of 5 minutes left consumers idle that long after the compose stack started.
+    /// </summary>
+    public const int TopicMetadataRefreshIntervalMs = 30_000;
+
     public static ConsumerConfig CreateConfig(string bootstrapServers, string groupId) => new()
     {
         BootstrapServers = bootstrapServers,
@@ -19,7 +26,8 @@ public static class ReliableConsumerLoop
         AutoOffsetReset = AutoOffsetReset.Earliest,
         EnableAutoCommit = false,
         EnableAutoOffsetStore = false,
-        EnablePartitionEof = false
+        EnablePartitionEof = false,
+        TopicMetadataRefreshIntervalMs = TopicMetadataRefreshIntervalMs
     };
 
     /// <summary>Runs the loop on a dedicated thread, because <c>Consume</c> blocks.</summary>

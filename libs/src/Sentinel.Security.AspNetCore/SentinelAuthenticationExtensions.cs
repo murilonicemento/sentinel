@@ -10,6 +10,8 @@ namespace Sentinel.Security.AspNetCore;
 
 public static class SentinelAuthenticationExtensions
 {
+    private const string UpdateConfigAsBlockingSwitch = "Switch.Microsoft.IdentityModel.UpdateConfigAsBlocking";
+
     /// <summary>
     /// Validates the identity provider's access tokens (ADR-0020): RS256 only, with the keys of the JWKS, the issuer,
     /// the audience and the lifetime; claims are kept as issued (<c>sub</c>, <c>role</c>, <c>tenant_id</c>). Every
@@ -26,6 +28,12 @@ public static class SentinelAuthenticationExtensions
                 "Jwt:MetadataAddress must be an absolute URL.")
             .ValidateOnStart();
 
+        // When a token names a signing key the API does not know (the identity provider changed its keys), IdentityModel
+        // rereads the JWKS and validates again; by default the reread runs in the background and the token is checked
+        // against the old keys, so the first request after a key change was refused with 401. Blocking makes that
+        // request wait for the new keys. Rereads stay limited to one per RefreshInterval (5 min), so tokens with keys
+        // the provider never published do not reach it on every request.
+        AppContext.SetSwitch(UpdateConfigAsBlockingSwitch, true);
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<SentinelJwtOptions>>((options, jwtOptions) =>

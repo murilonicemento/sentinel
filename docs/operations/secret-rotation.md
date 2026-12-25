@@ -167,10 +167,13 @@ Sem volume, o Keycloak cria o admin (`KC_BOOTSTRAP_ADMIN_*`) e importa o realm a
 
 - mudanças feitas no console ou pela API de administração (fora os segredos de cliente, que vêm do `.env`) se perdem;
 - o realm não versiona chaves de assinatura, então o Keycloak gera chaves novas: tokens de usuário emitidos antes deixam
-  de valer. Cada API recusa com `401` a primeira requisição assinada com a chave nova (`The signature key was not
-  found`) e relê as chaves do Keycloak para as seguintes. Uma chamada entre serviços que recebe `401` é reenviada uma vez
-  com um token novo (`ServiceTokenHandler`), então não é preciso recriar os serviços com cliente (verificado: a chamada
-  do ingestion ao geospatial respondeu `401` e, no reenvio, `200`).
+  de valer. Ao receber o primeiro token assinado com a chave nova, cada API relê as chaves do Keycloak antes de validá-lo
+  (`AddSentinelAuthentication`), então esse token é aceito; uma releitura por API a cada 5 min, no máximo. Tokens
+  assinados com a chave antiga continuam aceitos até vencer (5 min): o IdentityModel guarda a configuração anterior por
+  até 1 h. Numa suspeita de vazamento da chave, isso não corta os tokens já emitidos. Uma chamada
+  entre serviços que recebe `401` (token de serviço emitido com a chave antiga) é reenviada uma vez com um token novo
+  (`ServiceTokenHandler`), então não é preciso recriar os serviços com cliente (verificado: a chamada do ingestion ao
+  geospatial respondeu `401` e, no reenvio, `200`).
 
 Não verificado como procedimento de rotação; a reimportação com os segredos do `.env` foi verificada.
 
@@ -206,6 +209,10 @@ Não verificado: a stack local roda sem chaves de provedor.
 - **Kafka sem autenticação.** Ganha SASL/ACL num item próprio do roadmap.
 - **Redis com uma senha só.** Os seis serviços compartilham a mesma senha (sem ACL por usuário), e as chaves de cada um
   se separam só pelo prefixo. ACLs do Redis por serviço ficam para quando houver deploy fora do compose.
+- **Tokens da chave antiga valem até vencer.** Depois de uma troca de chaves, as APIs aceitam tokens assinados com a
+  chave anterior por até 1 h (configuração "last known good" do IdentityModel), limitados pela vida do token (5 min). Para
+  um vazamento da chave de assinatura, que pede corte imediato, é preciso desligar isso no gerenciador de configuração do
+  JwtBearer; não foi feito.
 - **Reenvio só de corpo em memória.** O `ServiceTokenHandler` reenvia após `401` chamadas sem corpo ou com corpo em
   memória (JSON, bytes); um corpo em stream não pode ser lido de novo e recebe o `401`. Nenhum cliente de serviço usa
   stream hoje.
