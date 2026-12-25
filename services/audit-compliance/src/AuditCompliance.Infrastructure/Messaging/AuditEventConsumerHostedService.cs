@@ -11,6 +11,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace AuditCompliance.Infrastructure.Messaging;
 
@@ -57,15 +58,8 @@ public sealed class AuditEventConsumerHostedService : BackgroundService
 
     private async Task ConsumeLoopAsync(CancellationToken stoppingToken)
     {
-        using var consumer = new ConsumerBuilder<string?, string>(new ConsumerConfig
-        {
-            BootstrapServers = _options.BootstrapServers,
-            GroupId = _options.ConsumerGroupId,
-            AutoOffsetReset = AutoOffsetReset.Earliest,
-            EnableAutoCommit = false,
-            EnableAutoOffsetStore = false,
-            EnablePartitionEof = false
-        }).Build();
+        using var consumer = new ConsumerBuilder<string?, string>(
+            ReliableConsumerLoop.CreateConfig(_options.BootstrapServers, _options.ConsumerGroupId)).Build();
 
         consumer.Subscribe([_options.AuditEventsTopic, _options.ReplayTopic]);
         _logger.LogInformation("Audit event consumer subscribed to {Topic} and {ReplayTopic}",

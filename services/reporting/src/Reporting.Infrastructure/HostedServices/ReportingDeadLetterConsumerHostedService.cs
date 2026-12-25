@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Reporting.Infrastructure.Messaging;
 using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace Reporting.Infrastructure.HostedServices;
 
@@ -45,7 +46,8 @@ public sealed class ReportingDeadLetterConsumerHostedService : BackgroundService
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false,
             AllowAutoCreateTopics = true,
-            EnablePartitionEof = true
+            EnablePartitionEof = true,
+            TopicMetadataRefreshIntervalMs = ReliableConsumerLoop.TopicMetadataRefreshIntervalMs
         })
         .SetErrorHandler((_, error) => _logger.LogError("Kafka DLQ consumer error: {Reason}", error.Reason))
         .Build();
