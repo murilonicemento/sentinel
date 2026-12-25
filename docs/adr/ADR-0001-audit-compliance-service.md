@@ -106,7 +106,7 @@ A rota base é `/api/v1/audit-compliance`, conforme `.claude/rules/api-design.md
 
 ## Decisões ainda pendentes
 
-1. Aprovação deste ADR e definição do responsável.
+1. ~~Aprovação deste ADR e definição do responsável~~ resolvido em 2026-12-23 (ver "Atualizações posteriores").
 2. Política de retenção por categoria e por tenant, e critérios de arquivamento e eliminação.
 3. Proteção contra adulteração privilegiada (encadeamento de hashes, assinaturas, WORM ou ancoragem externa).
 4. Autenticação de produtores no Kafka.

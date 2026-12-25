@@ -116,7 +116,7 @@ Alternativas consideradas:
 ## Decisões ainda pendentes
 
 - ~~Ligar o trace da requisição ao do outbox do ingestion (X-19)~~ resolvido em 2026-10-28: coluna aditiva `outbox.trace_parent`; o relay publica como filho do trace da requisição.
-- Alertas e dashboards por serviço, com limiares derivados de baseline (X-21).
+- ~~Alertas e dashboards por serviço, com limiares derivados de baseline (X-21)~~ resolvido em 2026-10-29 pelo ADR-0006 (regras do Grafana Alerting e dashboards provisionados por arquivo).
 - Amostragem, retenção e armazenamento de traces e logs fora do ambiente local.
 
 ## Atualizações posteriores

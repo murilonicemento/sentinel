@@ -173,4 +173,19 @@ nomeado pelo client.
 - Realm, banco e TLS do Keycloak fora do ambiente local, e o fluxo de login de usuários finais (authorization code com
   PKCE) quando houver um front-end.
 - Rotação periódica dos segredos dos clients de serviço.
-- Validação de tokens no `api-gateway` (pendência herdada do ADR-0002).
+- ~~Validação de tokens no `api-gateway` (pendência herdada do ADR-0002)~~ resolvido em 2026-12-25 (ver "Atualizações posteriores").
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Validação no `api-gateway` (2026-12-25, GW-05).** O gateway chama `AddSentinelAuthentication` com as mesmas
+  configurações `Jwt:*` das APIs. Uma requisição roteada pelo Ocelot não tem endpoint, então recebe a política de
+  fallback: sem um token válido do Keycloak (ausente, de outra chave ou de outro emissor, expirado ou malformado), a
+  resposta é `401` com `WWW-Authenticate: Bearer`, e a requisição não chega ao serviço.
+
+  O gateway não confere papéis nem tenants. Ele repassa o mesmo `Authorization`, e cada serviço continua decidindo,
+  então um token válido sem o papel do serviço ainda recebe `403` dele.
+
+  A ordem do pipeline é limitação de taxa, autenticação, autorização e Ocelot. Assim, uma rajada de tokens inválidos
+  também conta no limite por IP. Health checks e `/metrics` continuam sem token.

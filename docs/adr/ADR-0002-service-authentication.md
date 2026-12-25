@@ -77,10 +77,10 @@ O repositório ainda não tem bibliotecas compartilhadas (`CLAUDE.md`), então c
 
 ## Decisões ainda pendentes
 
-- Provedor de identidade da plataforma e migração para chaves assimétricas.
-- Procedimento e periodicidade de rotação das chaves de usuário e de serviço.
-- Biblioteca compartilhada para a configuração de autenticação.
-- Autenticação e limitação de taxa no `api-gateway`.
+- ~~Provedor de identidade da plataforma e migração para chaves assimétricas~~ resolvido em 2026-12-23 pelo ADR-0020 (Keycloak, RS256).
+- Procedimento e periodicidade de rotação das chaves de usuário e de serviço. Desde o ADR-0020, são os segredos dos clients de serviço e as chaves do realm no Keycloak.
+- ~~Biblioteca compartilhada para a configuração de autenticação~~ resolvido em 2026-12-23: `Sentinel.Security.AspNetCore` (ADR-0020).
+- ~~Autenticação e limitação de taxa no `api-gateway`~~ resolvido: limitação de taxa na Fase 7 (GW-03) e validação de tokens em 2026-12-25 (ADR-0020, GW-05).
 
 ## Atualização (2026-10-27)
 
