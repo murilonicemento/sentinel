@@ -26,4 +26,21 @@ public abstract class ChannelProviderBase : IChannelProvider, IResilientChannelP
         CancellationToken cancellationToken);
 
     public ProviderResilienceDTO ResilienceOptions => ResilienceDto;
+
+    /// <summary>
+    /// A permanent failure for a provider whose credentials are not configured, so the delivery follows the normal
+    /// fallback and dead-letter path instead of failing the whole notification.
+    /// </summary>
+    protected DeliveryResultDTO ProviderNotConfigured(NotificationEvent notification, string missingSetting)
+    {
+        _logger.LogWarning("{Provider} is not configured ({MissingSetting} missing); event {EventId} not sent.",
+            ProviderName, missingSetting, notification.EventId);
+        return new DeliveryResultDTO
+        {
+            Success = false,
+            IsTransient = false,
+            Error = $"{ProviderName} is not configured.",
+            ProviderName = ProviderName
+        };
+    }
 }

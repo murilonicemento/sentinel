@@ -13,7 +13,8 @@ namespace ChannelsService.Infrastructure.Providers;
 
 public sealed class SendGridEmailChannelProvider : ChannelProviderBase
 {
-    private readonly SendGridClient _client;
+    // Null without an API key: deliveries then fail as permanent instead of breaking the provider's construction.
+    private readonly SendGridClient? _client;
     private readonly SendGridProviderOptions _options;
 
     public SendGridEmailChannelProvider(
@@ -22,7 +23,7 @@ public sealed class SendGridEmailChannelProvider : ChannelProviderBase
         : base(logger, options.Value.Resilience)
     {
         _options = options.Value.Options;
-        _client = new SendGridClient(_options.ApiKey);
+        _client = string.IsNullOrWhiteSpace(_options.ApiKey) ? null : new SendGridClient(_options.ApiKey);
     }
 
     public override ChannelTypeEnum ChannelTypeEnum => ChannelTypeEnum.Email;
@@ -30,6 +31,11 @@ public sealed class SendGridEmailChannelProvider : ChannelProviderBase
 
     public override async Task<DeliveryResultDTO> SendAsync(NotificationEvent notification, CancellationToken cancellationToken)
     {
+        if (_client is null)
+        {
+            return ProviderNotConfigured(notification, "SendGrid API key");
+        }
+
         var recipientEmail = notification.Metadata?.GetValueOrDefault("recipientEmail") ?? string.Empty;
         if (string.IsNullOrWhiteSpace(recipientEmail))
         {

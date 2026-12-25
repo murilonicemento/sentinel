@@ -15,6 +15,7 @@ namespace ChannelsService.Infrastructure.Providers;
 public sealed class TwilioSmsChannelProvider : ChannelProviderBase
 {
     private readonly TwilioProviderOptions _options;
+    private readonly bool _configured;
 
     public TwilioSmsChannelProvider(
         ILogger<TwilioSmsChannelProvider> logger,
@@ -22,7 +23,12 @@ public sealed class TwilioSmsChannelProvider : ChannelProviderBase
         : base(logger, options.Value.Resilience)
     {
         _options = options.Value.Options;
-        TwilioClient.Init(_options.AccountSid, _options.AuthToken);
+        // Without credentials deliveries fail as permanent instead of breaking the provider's construction.
+        _configured = !string.IsNullOrWhiteSpace(_options.AccountSid) && !string.IsNullOrWhiteSpace(_options.AuthToken);
+        if (_configured)
+        {
+            TwilioClient.Init(_options.AccountSid, _options.AuthToken);
+        }
     }
 
     public override ChannelTypeEnum ChannelTypeEnum => ChannelTypeEnum.Sms;
@@ -30,6 +36,11 @@ public sealed class TwilioSmsChannelProvider : ChannelProviderBase
 
     public override async Task<DeliveryResultDTO> SendAsync(NotificationEvent notification, CancellationToken cancellationToken)
     {
+        if (!_configured)
+        {
+            return ProviderNotConfigured(notification, "Twilio account SID and auth token");
+        }
+
         var recipientNumber = notification.Metadata?.GetValueOrDefault("recipientPhone") ?? notification.UserId;
         if (string.IsNullOrWhiteSpace(recipientNumber))
         {

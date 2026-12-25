@@ -1,23 +1,21 @@
-﻿db = db.getSiblingDB("IngestionReadDatabase");
+﻿// Usuários de privilégio mínimo (readWrite só no banco do serviço). As senhas vêm do ambiente do contêiner
+// (platform/.env) e os usuários só são criados em volume novo; sem a senha, o usuário não é criado.
+function createServiceUser(database, user, password, variable) {
+    if (!password) {
+        print(variable + " not set; " + user + " user was not created.");
+        return;
+    }
+    db.getSiblingDB(database).createUser({
+        user: user,
+        pwd: password,
+        roles: [{ role: "readWrite", db: database }]
+    });
+}
 
-db.createUser({
-    user: "app_user",
-    pwd: "app_password",
-    roles: [
-        { role: "readWrite", db: "IngestionReadDatabase" }
-    ]
-});
-
-db = db.getSiblingDB("RiskEvaluationDatabase");
-
-db.createUser({
-    user: "app_user",
-    pwd: "app_password",
-    roles: [
-        { role: "readWrite", db: "RiskEvaluationDatabase" }
-    ]
-});
-
+createServiceUser("IngestionReadDatabase", "ingestion_app", process.env.INGESTION_READ_DB_PASSWORD,
+    "INGESTION_READ_DB_PASSWORD");
+createServiceUser("RiskEvaluationDatabase", "risk_evaluation_app", process.env.RISK_EVALUATION_DB_PASSWORD,
+    "RISK_EVALUATION_DB_PASSWORD");
 
 // Audit & Compliance: papel com privilégio mínimo. Registros de auditoria são append-only
 // (sem update/remove em auditRecords); exportações e arquivos temporários podem ser atualizados/removidos.

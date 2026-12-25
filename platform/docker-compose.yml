@@ -71,8 +71,8 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${INGESTION_CLIENT_SECRET}
-      - ConnectionStrings__IngestionWriteDatabase=${ConnectionStrings__IngestionWriteDatabase:-Host=postgres;Port=5432;Database=ingestion;Username=postgres;Password=postgres}
-      - ConnectionStrings__IngestionReadDatabase=${ConnectionStrings__IngestionReadDatabase:-Host=postgres;Port=5432;Database=ingestion;Username=postgres;Password=postgres}
+      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - ConnectionStrings__IngestionReadDatabase=mongodb://ingestion_app:${INGESTION_READ_DB_PASSWORD:-ingestion_read_local}@mongodb:27017/IngestionReadDatabase?authSource=IngestionReadDatabase
       - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - MinIO__Host=${MinIO__Host:-minio}
@@ -133,7 +133,7 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${RISK_CATALOG_CLIENT_SECRET}
-      - ConnectionStrings__RiskCatalogDatabase=${ConnectionStrings__RiskCatalogDatabase:-Host=postgres;Port=5432;Database=risk_catalog;Username=postgres;Password=postgres}
+      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
       - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - Redis__MaxMemory=256mb
@@ -197,7 +197,7 @@ services:
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${RISK_EVALUATION_CLIENT_SECRET}
       - Services__RiskCatalog__BaseUrl=http://risk-catalog:8080
-      - ConnectionStrings__MongoDb=mongodb://mongodb:27017
+      - ConnectionStrings__MongoDb=mongodb://risk_evaluation_app:${RISK_EVALUATION_DB_PASSWORD:-risk_evaluation_local}@mongodb:27017/RiskEvaluationDatabase?authSource=RiskEvaluationDatabase
       - ConnectionStrings__Redis=redis:6379
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__RiskUpdatedTopic=risk-updated
@@ -427,6 +427,8 @@ services:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME:-mongoadmin}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:-mongoadmin}
       - AUDIT_COMPLIANCE_DB_PASSWORD=${AUDIT_COMPLIANCE_DB_PASSWORD:-audit_compliance_local}
+      - INGESTION_READ_DB_PASSWORD=${INGESTION_READ_DB_PASSWORD:-ingestion_read_local}
+      - RISK_EVALUATION_DB_PASSWORD=${RISK_EVALUATION_DB_PASSWORD:-risk_evaluation_local}
     ports:
       - "27017:27017"
     volumes:
@@ -582,6 +584,8 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      # Sem heap fixo, o Elasticsearch reserva metade da RAM do host
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
     networks:
       - sentinel-network
     restart: unless-stopped

@@ -41,7 +41,7 @@ O fluxo principal é **sensor → avaliação de risco → janela de alerta → 
    cp platform/.env.example platform/.env
    ```
 
-   Os itens obrigatórios são a senha do administrador do Keycloak (`KEYCLOAK_ADMIN_PASSWORD`), a do usuário de desenvolvimento (`KEYCLOAK_DEV_USER_PASSWORD`) e os segredos `*_CLIENT_SECRET`, um por serviço que chama outro, aleatórios e todos diferentes; sem eles o compose não sobe. As fontes externas de polling vêm desligadas (`POLLING_<FONTE>_ENABLED`) e os provedores de notificação (SendGrid, Twilio) são opcionais. Nunca coloque chaves em `appsettings*.json`.
+   Os itens obrigatórios são a senha do administrador do Keycloak (`KEYCLOAK_ADMIN_PASSWORD`), a do usuário de desenvolvimento (`KEYCLOAK_DEV_USER_PASSWORD`) e os segredos `*_CLIENT_SECRET`, um por serviço que chama outro, aleatórios e todos diferentes; sem eles o compose não sobe. Troque também as senhas dos bancos (`POSTGRES_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` e as dos usuários de serviço do MongoDB, `*_DB_PASSWORD`); use valores sem caracteres especiais de URL, porque eles entram nas connection strings. As fontes externas de polling vêm desligadas (`POLLING_<FONTE>_ENABLED`) e os provedores de notificação (SendGrid, Twilio) são opcionais. Nunca coloque chaves em `appsettings*.json`.
 
 2. Suba a plataforma:
 
@@ -49,7 +49,7 @@ O fluxo principal é **sensor → avaliação de risco → janela de alerta → 
    docker compose -f platform/docker-compose.yml up -d
    ```
 
-   O container `kafka-init` cria os tópicos. Os scripts de `platform/init-db` criam os bancos e os esquemas. As migrations não rodam na subida dos serviços.
+   O container `kafka-init` cria os tópicos. Os scripts de `platform/init-db` criam os bancos, os esquemas e os usuários, só na primeira subida de cada volume: depois de mudar um script ou uma senha de banco, recrie o volume (`docker compose -f platform/docker-compose.yml down -v` apaga todos os dados locais). A stack inteira usa cerca de 4 GB de RAM; kibana e kafka-ui são opcionais e podem ficar de fora (`up -d` com a lista de serviços). As migrations não rodam na subida dos serviços.
 
 3. Para parar:
 
