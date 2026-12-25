@@ -15,7 +15,7 @@ Cada serviço expõe seu contrato em `/api/v1/<serviço>`, com autenticação JW
 
 | Serviço | Porta | Responsabilidade |
 |---|---|---|
-| `api-gateway` | 7000 | Roteia `/gateway/v1/<serviço>` para cada API (Ocelot), com rate limit por IP |
+| `api-gateway` | 7000 | Roteia `/gateway/v1/<serviço>` para cada API (Ocelot), com rate limit por IP; só repassa requisições com token válido do Keycloak |
 | `ingestion` | 7001 | Recebe coletas de sensores por HTTP e consulta fontes externas (USGS, NASA FIRMS, NOAA CDO, Stormglass); publica os eventos detectados pelo outbox transacional |
 | `risk-catalog` | 7002 | Tipos de evento, severidades, curvas IDF, matrizes de risco e parâmetros regionais; publica cada versão do catálogo |
 | `geospatial` | 7003 | Operações geométricas (NetTopologySuite) e busca de eventos por raio ou polígono (Elasticsearch) |

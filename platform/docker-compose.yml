@@ -9,6 +9,10 @@ services:
     container_name: api-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
