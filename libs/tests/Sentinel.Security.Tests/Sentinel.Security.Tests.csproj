@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
@@ -16,6 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Sentinel.Security/Sentinel.Security.csproj" />
+    <ProjectReference Include="../../src/Sentinel.Security.AspNetCore/Sentinel.Security.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Sentinel.Security.Testing/Sentinel.Security.Testing.csproj" />
   </ItemGroup>
 
 </Project>

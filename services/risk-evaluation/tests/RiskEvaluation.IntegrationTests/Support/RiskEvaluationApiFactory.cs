@@ -11,6 +11,7 @@ using RiskEvaluation.Domain.Entities;
 using RiskEvaluation.Domain.Interfaces;
 using RiskEvaluation.Domain.Repositories;
 using Sentinel.Auditing;
+using Sentinel.Security.Testing;
 
 namespace RiskEvaluation.IntegrationTests.Support;
 
@@ -19,16 +20,14 @@ public sealed class RiskEvaluationApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:Issuer", "sentinel-service:risk-evaluation");
-        builder.UseSetting("ServiceToken:Audience", TestTokens.Audience);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-risk-evaluation-service-key-0123456789");
-        builder.UseSetting("ServiceToken:Roles:0", "RiskCatalog.Read");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "risk-evaluation");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IHostedService>();
 
             // Mongo, Redis and Kafka are replaced so the HTTP contract can run in memory.

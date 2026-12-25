@@ -1,6 +1,7 @@
 using AuditCompliance.Api.Errors;
 using Sentinel.Metering;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Sentinel.Security.AspNetCore;
 
 namespace AuditCompliance.Api.Security;
 
@@ -53,7 +54,7 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        var isMember = httpContext.User.FindAll(AuditClaims.TenantId)
+        var isMember = httpContext.User.FindAll(SentinelClaims.TenantId)
             .Any(claim => Guid.TryParse(claim.Value, out var memberTenant) && memberTenant == tenantId);
 
         if (!isMember)

@@ -94,8 +94,9 @@ Códigos de erro (`code`): `VALIDATION_ERROR`, `AUTHENTICATION_REQUIRED`, `ACCES
 | `MongoDb:DatabaseName` | não | `AuditComplianceDatabase` | |
 | `MongoDb:EnsureIndexesOnStartup` | não | `false` (`true` em Development) | Em produção, use o script de `init-db`. |
 | `MongoDb:ServerSelectionTimeoutSeconds` / `SocketTimeoutSeconds` | não | 5 / 30 | |
-| `Jwt:Issuer` / `Jwt:Audience` | sim | `sentinel` | |
-| `Jwt:SigningKey` | sim | — | Segredo com no mínimo 32 caracteres. A aplicação não inicia sem ele. |
+| `Jwt:Issuer` / `Jwt:Audience` | sim | `http://localhost:8081/realms/sentinel` / `sentinel` | Emissor e audiência dos tokens do Keycloak (ADR-0020). |
+| `Jwt:MetadataAddress` | sim | discovery do realm `sentinel` | De onde vêm as chaves públicas (JWKS). |
+| `Jwt:RequireHttpsMetadata` | não | `true` (`false` em Development e no compose) | |
 | `Kafka:BootstrapServers` | sim | `localhost:9093` | |
 | `Kafka:ConsumerEnabled` | não | `true` | |
 | `Kafka:ConsumerGroupId` | não | `audit-compliance-group` | |
@@ -120,13 +121,12 @@ As opções são validadas na inicialização (`ValidateOnStart`), e um valor au
 
 ```bash
 # Segredos locais (não versionados)
-dotnet user-secrets --project services/audit-compliance/src/AuditCompliance.Api set "Jwt:SigningKey" "<chave-com-32+-caracteres>"
 dotnet user-secrets --project services/audit-compliance/src/AuditCompliance.Api set "MongoDb:ConnectionString" "mongodb://audit_compliance_app:<senha>@localhost:27017/AuditComplianceDatabase?authSource=AuditComplianceDatabase"
 
 dotnet run --project services/audit-compliance/src/AuditCompliance.Api
 
-# Ou via compose: defina AUDIT_COMPLIANCE_DB_PASSWORD e AUDIT_COMPLIANCE_JWT_SIGNING_KEY em platform/.env
-docker compose -f platform/docker-compose.yml up -d audit-compliance
+# Ou via compose: defina AUDIT_COMPLIANCE_DB_PASSWORD e as variáveis do Keycloak em platform/.env
+docker compose -f platform/docker-compose.yml up -d keycloak audit-compliance
 ```
 
 O usuário `audit_compliance_app` e os índices são criados pelos scripts de `platform/init-db/mongodb`, que só rodam quando o volume do MongoDB é novo. Em um volume existente, execute os blocos "Audit & Compliance" de `1-database.js` e `2-schema.js` manualmente, com o usuário root.

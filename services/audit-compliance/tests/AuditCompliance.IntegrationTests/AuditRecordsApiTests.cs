@@ -11,6 +11,7 @@ using AuditCompliance.Infrastructure.Persistence.Documents;
 using AuditCompliance.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
+using Sentinel.Security.Testing;
 
 namespace AuditCompliance.IntegrationTests;
 
@@ -40,8 +41,7 @@ public class AuditRecordsApiTests : IClassFixture<AuditComplianceApiFactory>
     public async Task Search_WithTokenSignedByUnknownKey_Returns401()
     {
         var tenantId = Guid.NewGuid();
-        var token = TestTokens.Create("user-1", ["Audit.Read"], [tenantId],
-            "another-signing-key-that-is-not-trusted-000");
+        var token = TestIdentityProvider.TokenWithUnknownKey("user-1", ["Audit.Read"]);
 
         var response = await _factory.CreateClient().Authorize(token, tenantId).GetAsync(SearchUrl());
 

@@ -10,6 +10,7 @@ using Microsoft.Extensions.Hosting;
 using Moq;
 using Sentinel.Metering;
 using Ingestion.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace Ingestion.IntegrationTests.V1;
 
@@ -23,16 +24,17 @@ public sealed class IngestionV1ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-ingestion-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "ingestion");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
         // The MinIO client is built while services are registered; it is never called because the mediator is mocked.
         builder.UseSetting("MinIO:AccessKey", "integration-tests-access-key");
         builder.UseSetting("MinIO:SecretKey", "integration-tests-secret-key");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();

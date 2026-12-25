@@ -66,7 +66,7 @@ Os itens da tabela abaixo são cópias intencionais e devem ficar em sincronia c
 
 | Camada | Itens |
 | --- | --- |
-| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `ModelValidationProblems`), `Security/` (`JwtAuthenticationExtensions`, `JwtOptions`, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
+| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `ModelValidationProblems`), `Security/` (`JwtAuthenticationExtensions` chamando `AddSentinelAuthentication` de `libs/src/Sentinel.Security.AspNetCore` com as políticas do serviço, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
 | Application | casos de uso, DTOs, portas (interfaces); MediatR só se o serviço precisar de CQRS (skill `cqrs-implementation`) |
 | Domain | agregados, value objects, enums, eventos de domínio, interfaces de repositório (skill `create-entity`) |
 | Infrastructure | `ServiceCollectionExtensions.Add<Pascal>Infrastructure`, persistência, `Messaging/` (com `Reliability/TransientFailureClassifier` se consumir), `Security/ServiceTokenHandler` se chamar outros serviços |
@@ -85,7 +85,7 @@ na inicialização com o nome da chave; sem fallback `localhost` no código. Val
 - Banco: database em `platform/init-db/postgres/1-database.sql` e schema gerado das migrations
   (`dotnet ef migrations script --idempotent`) em `2-schema.sql`; migrations nunca rodam no startup.
 - `platform/observability/prometheus/prometheus.yml` (scrape) e, se exposto, `services/api-gateway/ApiGateway.Api/ocelot.json`.
-- Quem chamar o serviço por HTTP entra em `Jwt:TrustedServices` dele (ADR-0002).
+- Quem chamar o serviço por HTTP recebe, na conta de serviço do seu client em `platform/keycloak/realm-sentinel.json`, o papel de que precisa (ADR-0020).
 
 ## 5. Testes e documentação
 

@@ -16,6 +16,7 @@ using Scalar.AspNetCore;
 using Sentinel.Auditing;
 using Sentinel.Observability;
 using Sentinel.Http;
+using Sentinel.Security.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,11 +35,9 @@ builder.Services.AddProblemDetails(options =>
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRiskEvaluationAuthentication(builder.Configuration);
 
-// The actor of audited actions is the validated token's subject; a token from another issuer is a service's
-// (ADR-0002, ADR-0019).
-var userIssuer = builder.Configuration["Jwt:Issuer"];
+// The actor of audited actions is the validated token's subject; a service token is a service's (ADR-0019, ADR-0020).
 builder.Services.AddHttpCurrentActor(UpdateRiskModelCommandHandler.AuditSource,
-    (_, user) => user.FindFirst(SentinelClaims.Issuer)?.Value is { } issuer && issuer != userIssuer);
+    (_, user) => user.IsServicePrincipal());
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>

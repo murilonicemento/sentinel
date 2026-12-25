@@ -1,60 +1,130 @@
+using System.Net;
 using System.Text;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 using Xunit;
 
 namespace Sentinel.Security.Tests;
 
+/// <summary>Client credentials against the identity provider's token endpoint (ADR-0020).</summary>
 public class ServiceTokenProviderTests
 {
-    private const string SigningKey = "unit-tests-ingestion-service-signing-key-0123456789";
-
     private static readonly ServiceTokenOptions Options = new()
     {
-        Issuer = "sentinel-service:ingestion",
-        Audience = "sentinel",
-        SigningKey = SigningKey,
-        Roles = ["TenantsBilling.Read", "Geospatial.Read"],
-        LifetimeMinutes = 5
+        TokenEndpoint = "http://idp.test/realms/sentinel/protocol/openid-connect/token",
+        ClientId = "ingestion",
+        ClientSecret = "unit-test-secret"
     };
 
-    private readonly ManualTimeProvider _time = new(new DateTimeOffset(2026, 10, 24, 12, 0, 0, TimeSpan.Zero));
+    private readonly ManualTimeProvider _time = new(new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero));
+    private readonly TokenEndpoint _endpoint = new();
 
     private ServiceTokenProvider CreateProvider() =>
-        new(Microsoft.Extensions.Options.Options.Create(Options), _time);
+        new(new SingleClientFactory(_endpoint), Microsoft.Extensions.Options.Options.Create(Options), _time);
 
     [Fact]
-    public async Task GetToken_IssuesSignedTokenWithServiceIdentityAndRoles()
+    public async Task GetToken_PostsClientCredentialsToTheTokenEndpoint()
     {
-        var token = CreateProvider().GetToken();
+        var token = await CreateProvider().GetTokenAsync();
 
-        var result = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
-        {
-            ValidIssuer = Options.Issuer,
-            ValidAudience = Options.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey)),
-            ValidateLifetime = false
-        });
-
-        Assert.True(result.IsValid, result.Exception?.Message);
-        var jwt = (JsonWebToken)result.SecurityToken;
-        Assert.Equal(Options.Issuer, jwt.Subject);
-        Assert.Equal(Options.Roles, jwt.Claims.Where(c => c.Type == "role").Select(c => c.Value));
-        Assert.Equal(_time.GetUtcNow().AddMinutes(5).UtcDateTime, jwt.ValidTo);
+        Assert.Equal("token-1", token);
+        var request = Assert.Single(_endpoint.Requests);
+        Assert.Equal(Options.TokenEndpoint, request.Uri);
+        Assert.Contains("grant_type=client_credentials", request.Body);
+        Assert.Contains("client_id=ingestion", request.Body);
+        Assert.Contains("client_secret=unit-test-secret", request.Body);
     }
 
     [Fact]
-    public void GetToken_ReusesTokenUntilOneMinuteBeforeExpiry()
+    public async Task GetToken_ReusesTheTokenUntilAMinuteBeforeItExpires()
     {
         var provider = CreateProvider();
-        var first = provider.GetToken();
 
-        _time.Advance(TimeSpan.FromMinutes(3.5));
-        Assert.Same(first, provider.GetToken());
+        var first = await provider.GetTokenAsync();
+        _time.Advance(TimeSpan.FromSeconds(239));
+        var reused = await provider.GetTokenAsync();
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var renewed = await provider.GetTokenAsync();
 
-        _time.Advance(TimeSpan.FromMinutes(1));
-        Assert.NotEqual(first, provider.GetToken());
+        Assert.Equal(first, reused);
+        Assert.Equal("token-2", renewed);
+        Assert.Equal(2, _endpoint.Requests.Count);
+    }
+
+    [Fact]
+    public async Task GetToken_ConcurrentCallers_ShareOneRequest()
+    {
+        var provider = CreateProvider();
+        _endpoint.Delay = TimeSpan.FromMilliseconds(50);
+
+        var tokens = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => provider.GetTokenAsync()));
+
+        Assert.All(tokens, token => Assert.Equal("token-1", token));
+        Assert.Single(_endpoint.Requests);
+    }
+
+    [Fact]
+    public async Task GetToken_RefusedRequest_ThrowsWithTheStatusAndWithoutTheBody()
+    {
+        _endpoint.Status = HttpStatusCode.Unauthorized;
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() => CreateProvider().GetTokenAsync());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, exception.StatusCode);
+        Assert.DoesNotContain("invalid_client", exception.Message);
+    }
+
+    [Fact]
+    public async Task Handler_AttachesTheBearerToken()
+    {
+        var downstream = new RecordingHandler();
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+
+        await client.GetAsync("http://tenants-billing/api/v1/tenants-billing/tenants/x");
+
+        Assert.Equal("Bearer token-1", downstream.Authorization);
+    }
+
+    private sealed class TokenEndpoint : HttpMessageHandler
+    {
+        private int _issued;
+
+        public List<(string Uri, string Body)> Requests { get; } = [];
+        public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
+        public TimeSpan Delay { get; set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            lock (Requests) Requests.Add((request.RequestUri!.ToString(), body));
+            if (Delay > TimeSpan.Zero) await Task.Delay(Delay, cancellationToken);
+            if (Status != HttpStatusCode.OK)
+                return new HttpResponseMessage(Status) { Content = new StringContent("{\"error\":\"invalid_client\"}") };
+
+            var token = $"token-{Interlocked.Increment(ref _issued)}";
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent($"{{\"access_token\":\"{token}\",\"expires_in\":300,\"token_type\":\"Bearer\"}}",
+                    Encoding.UTF8, "application/json")
+            };
+        }
+    }
+
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        public string? Authorization { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Authorization = request.Headers.Authorization?.ToString();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        }
+    }
+
+    private sealed class SingleClientFactory(HttpMessageHandler handler) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
     }
 
     private sealed class ManualTimeProvider(DateTimeOffset start) : TimeProvider

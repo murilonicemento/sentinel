@@ -10,7 +10,6 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />
     <PackageReference Include="Testcontainers.MongoDb" />
@@ -29,6 +28,7 @@
     <ProjectReference Include="..\..\src\RiskEvaluation.Domain\RiskEvaluation.Domain.csproj" />
     <ProjectReference Include="..\..\src\RiskEvaluation.Infrastructure\RiskEvaluation.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.Testing\Sentinel.Security.Testing.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using ChannelsService.IntegrationTests.Support;
+using Sentinel.Security.Testing;
 
 namespace ChannelsService.IntegrationTests;
 
@@ -49,8 +50,7 @@ public class ChannelsAuthorizationTests : IClassFixture<ChannelsApiFactory>
     [MemberData(nameof(Routes))]
     public async Task EveryRoute_WithATokenFromAnotherIssuer_Returns401(string method, string path)
     {
-        var forged = TestTokens.Create("someone-else", "forged-signing-key-0123456789-0123456789", "user-1",
-            ["Channels.Write", "Channels.Read"], ["tenant-a"]);
+        var forged = TestIdentityProvider.TokenFromAnotherIssuer("user-1", ["Channels.Write", "Channels.Read"]);
 
         var response = await SendAsync(_factory.CreateClientWithToken(forged), method, path);
 

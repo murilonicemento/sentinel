@@ -8,7 +8,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | ADR | Decisão | Data | Status | Relacionados |
 | --- | --- | --- | --- | --- |
 | [0001](ADR-0001-audit-compliance-service.md) | Implementação inicial do audit-compliance: envelope v1, persistência append-only em MongoDB, consultas e exportações | 2026-10-24 | Aceito | Atualizado por 0007, 0011 e 0019 |
-| [0002](ADR-0002-service-authentication.md) | JWT HS256 para usuários e tokens de serviço por chamador (`Jwt:TrustedServices`), papéis e tenant por claim | 2026-10-24 | Aceito | 0001 |
+| [0002](ADR-0002-service-authentication.md) | JWT HS256 para usuários e tokens de serviço por chamador (`Jwt:TrustedServices`), papéis e tenant por claim | 2026-10-24 | Aceito; seções 1, 3 e 7 substituídas por 0020 | 0001 |
 | [0003](ADR-0003-message-consumption-reliability.md) | Consumo Kafka confiável: commit após tratar, 3 tentativas, dead-letter por serviço | 2026-10-26 | Aceito | 0001 |
 | [0004](ADR-0004-platform-observability.md) | Serilog → Loki, OpenTelemetry → Tempo, Prometheus e health checks em todos os serviços | 2026-10-27 | Aceito | 0003 |
 | [0005](ADR-0005-external-polling-and-region-identity.md) | Polling de fontes externas por assinatura de tenant e `regionCode` como identidade de região | 2026-10-29 | Aceito | 0003, 0004 |
@@ -26,6 +26,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0017](ADR-0017-shared-technical-libraries.md) | Bibliotecas técnicas compartilhadas em `libs/`, por ProjectReference, só com código técnico e regras de camada | 2026-12-23 | Aceito | 0003, 0004, 0016 |
 | [0018](ADR-0018-openapi-contract-verification.md) | Exemplos no OpenAPI (gerados e à mão) e contrato HTTP versionado em `docs/openapi`, verificado num teste por serviço | 2026-12-23 | Aceito | 0007, 0017 |
 | [0019](ADR-0019-platform-configuration-audit.md) | Auditoria das ações de configuração e humanas dos demais serviços, envelope em `Sentinel.Auditing` e escopo `platform` no audit-compliance | 2026-12-23 | Aceito | 0001, 0002, 0011, 0014, 0017 |
+| [0020](ADR-0020-identity-provider.md) | Keycloak como provedor de identidade: tokens RS256 validados pelo discovery (`Sentinel.Security.AspNetCore`) e client credentials entre serviços, sem HS256 | 2026-12-23 | Aceito | 0001, 0002, 0017, 0019 |
 
 ## Status
 

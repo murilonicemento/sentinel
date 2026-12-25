@@ -111,3 +111,10 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   `Sentinel.Auditing.AspNetCore` (`HttpCurrentActor`), com testes em `libs/tests/Sentinel.Auditing.Tests`. O envelope é
   um contrato de plataforma, como o `DeadLetterEnvelope` de `Sentinel.Messaging`; os eventos de cada serviço continuam
   no serviço.
+- **Autenticação (2026-12-23, ADR-0020).** Foi criada `Sentinel.Security.AspNetCore`
+  (`AddSentinelAuthentication`, `SentinelJwtOptions`, `SentinelClaims`, `IsServicePrincipal`, `TenantIds`), usada pelas
+  nove APIs no lugar das cópias de `JwtAuthenticationExtensions` e `JwtOptions`. `Sentinel.Security` passou a obter os
+  tokens de serviço por client credentials. Para os testes foi criada `Sentinel.Security.Testing`
+  (`TestIdentityProvider`), que não referencia `Sentinel.Security.AspNetCore` (o hook não deixa uma lib `.Testing`
+  referenciar uma `.AspNetCore`) e por isso repete os nomes das claims. Papéis, políticas e `TenantAccessEvaluator`
+  continuam em cada serviço.

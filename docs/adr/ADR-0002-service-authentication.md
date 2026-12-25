@@ -1,6 +1,6 @@
 # ADR-0002: Autenticação de usuários e de serviços nas APIs do Sentinel
 
-- **Status:** Aceito em 2026-12-23
+- **Status:** Aceito em 2026-12-23; seções 1, 3 e 7 substituídas pelo ADR-0020 (aceito em 2026-12-24)
 - **Data:** 2026-10-24
 - **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (achados X-01, ING-01, ING-03, REP-01, REP-02, TB-01, CH-02, RE-02, AO-02, GEO-02), `ADR-0001` (seção 7, autenticação do audit-compliance)
@@ -101,3 +101,21 @@ Desde a Fase 7, o `api-gateway` aplica limitação de taxa por IP de origem, em 
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
 - **Tokens de serviço em `libs/` (2026-12-23, ADR-0017).** `ServiceTokenOptions`, `ServiceTokenProvider`, `ServiceTokenHandler` e `AddServiceTokens` estão em `libs/src/Sentinel.Security`, usados por ingestion, risk-catalog, risk-evaluation, alert-orchestrator e channels. A validação de JWT (`JwtAuthenticationExtensions`, `TenantAccessEvaluator`) continua com uma cópia por serviço, porque cada um tem seus papéis.
+
+- **Provedor de identidade (2026-12-23, ADR-0020).** O Keycloak do compose emite os tokens, que as APIs validam em RS256
+  pelo discovery, com a lib `Sentinel.Security.AspNetCore`. As chamadas entre serviços usam client credentials
+  (`ServiceToken:TokenEndpoint`, `ClientId`, `ClientSecret`), e os papéis concedidos a cada chamador ficam na conta de
+  serviço dele no Keycloak.
+
+  Saíram, sem período de convivência:
+  - HS256, `Jwt:SigningKey` e `Jwt:TrustedServices`;
+  - as chaves `*_SERVICE_TOKEN_SIGNING_KEY`;
+  - a cópia de `ClaimTypes.Role` para `role` (seção 1).
+
+  Continuam valendo:
+  - as seções 2, 4, 5 e 6;
+  - o descarte de papéis não concedidos, agora no provedor, com um descarte extra dos papéis `.Admin` de qualquer
+    serviço na lib.
+
+  Das pendências, saem o provedor de identidade e a biblioteca compartilhada; a rotação de segredos e a autenticação no
+  gateway continuam abertas.

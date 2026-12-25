@@ -12,9 +12,10 @@ Não escreva exploits funcionais; descreva a classe do problema e o cenário.
 
 ## Antes de auditar
 
-1. Leia `docs/constitution.md` §7.4 e §8, `.claude/rules/security.md` e `docs/adr/ADR-0002-service-authentication.md`.
+1. Leia `docs/constitution.md` §7.4 e §8, `.claude/rules/security.md` `docs/adr/ADR-0002-service-authentication.md` e `docs/adr/ADR-0020-identity-provider.md`.
 2. Entenda o modelo do serviço afetado: `Api/Security` (`JwtAuthenticationExtensions`, `TenantAccessEvaluator`,
-   `AuthorizationConstants`), `ServiceTokenHandler`/`ServiceTokenProvider` (`libs/src/Sentinel.Security`) e a seção de autenticação em
+   `AuthorizationConstants`), `AddSentinelAuthentication` (`libs/src/Sentinel.Security.AspNetCore`),
+   `ServiceTokenHandler`/`ServiceTokenProvider` (`libs/src/Sentinel.Security`), o realm `platform/keycloak/realm-sentinel.json` e a seção de autenticação em
    `docs/services/<Serviço>.md`.
 3. Delimite o escopo pelo pedido ou por `git diff`.
 
@@ -25,7 +26,7 @@ Não escreva exploits funcionais; descreva a classe do problema e o cenário.
 - **Autorização**: papéis `<Serviço>.Admin/.Read/.Write` aplicados em cada ação (o audit-compliance usa
   `Audit.Read`, `Audit.Export`, `Audit.Sensitive` e `Audit.Admin`, e recebe o tenant em `X-Tenant-Id` validado
   contra as claims); serviços confiáveis
-  (`Jwt:TrustedServices`) limitados a `AllowedRoles`; nenhuma ação privilegiada sem política.
+  (client credentials no Keycloak, ADR-0020) limitados aos papéis da conta de serviço, sem `.Admin`; nenhuma ação privilegiada sem política.
 - **Isolamento de tenant**: o tenant vem da claim `tenant_id` validada por `TenantAccessEvaluator`, nunca do
   corpo ou da query por si só; filtros de tenant aplicados antes da paginação, em repositórios, caches (chaves com
   tenant), índices do Elasticsearch e exportações; respostas que não revelam a existência de recursos de outro

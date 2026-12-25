@@ -131,7 +131,7 @@ Cada provedor tem `Resilience` própria: `TimeoutSeconds` e circuit breaker (`Ci
 - `ConnectionStrings:ChannelsServiceDatabase`
 - `Redis:Configuration`, `Redis:TenantSettingsCacheTtlSeconds`
 - `ChannelsService:DefaultTenantSettings`, `ChannelsService:Tenants:{tenantId}`, `ChannelsService:Providers:*`
-- `Jwt:*`, `ServiceToken:*` (papel `TenantsBilling.Read`) e `Services:TenantsBillingBaseUrl`
+- `Jwt:*`, `ServiceToken:*` (client `channels` no Keycloak, com o papel `TenantsBilling.Read`, ADR-0020) e `Services:TenantsBillingBaseUrl`
 - `ApiRequestMetering:Topic` (obrigatório) e `ApiRequestMetering:FlushIntervalSeconds`
 
 Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose os sobrescreve.

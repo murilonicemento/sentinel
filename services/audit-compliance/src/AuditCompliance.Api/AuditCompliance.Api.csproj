@@ -8,9 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Patched IdentityModel dependency (CVE-2026-128145); this API does not reference Sentinel.Security. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
@@ -21,6 +18,7 @@
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering.AspNetCore\Sentinel.Metering.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Observability.AspNetCore\Sentinel.Observability.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Http.AspNetCore\Sentinel.Http.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.AspNetCore\Sentinel.Security.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

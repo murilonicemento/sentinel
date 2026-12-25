@@ -21,6 +21,7 @@ using Testcontainers.Redis;
 using Xunit;
 using Sentinel.Metering;
 using Ingestion.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace Ingestion.IntegrationTests.Stack;
 
@@ -109,13 +110,14 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:Latitude", "-23.55");
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:Longitude", "-46.63");
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:RadiusKm", "200");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-ingestion-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "ingestion");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<ITenantBillingGateway>();

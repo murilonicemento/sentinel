@@ -1,20 +1,20 @@
 namespace Sentinel.Security;
 
 /// <summary>
-/// Identity this service presents to other Sentinel services (see ADR-0002). The signing key is exclusive to this
-/// service and must come from User Secrets, environment variables or a vault.
+/// Client this service uses to get its own access token from the identity provider (client credentials, ADR-0020).
+/// The secret must come from User Secrets, environment variables or a vault.
 /// </summary>
 public sealed class ServiceTokenOptions
 {
     public const string SectionName = "ServiceToken";
 
-    public string Issuer { get; set; } = string.Empty;
+    /// <summary>Token endpoint of the realm, for example <c>http://keycloak:8080/realms/sentinel/protocol/openid-connect/token</c>.</summary>
+    public string TokenEndpoint { get; set; } = string.Empty;
 
-    public string Audience { get; set; } = string.Empty;
+    public string ClientId { get; set; } = string.Empty;
 
-    public string SigningKey { get; set; } = string.Empty;
+    public string ClientSecret { get; set; } = string.Empty;
 
-    public List<string> Roles { get; set; } = [];
-
-    public int LifetimeMinutes { get; set; } = 5;
+    /// <summary>Timeout of each token request, in seconds.</summary>
+    public int TimeoutSeconds { get; set; } = 10;
 }

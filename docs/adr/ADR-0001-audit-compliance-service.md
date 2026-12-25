@@ -128,3 +128,8 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   `DeadLetterReprocessed`, publicados por outros sete serviços. Os registros sem tenant passaram a ser consultáveis e
   exportáveis com `X-Tenant-Id: platform`, só pelo papel `Audit.Admin` (403 `PLATFORM_ACCESS_DENIED` para os demais); a
   consulta de um tenant continua sem vê-los.
+
+- **Provedor de identidade (2026-12-23, ADR-0020).** A seção 7 deixou de usar HS256 e `Jwt:SigningKey`: o serviço
+  valida os tokens RS256 do Keycloak com `AddSentinelAuthentication`, como as demais APIs. Os papéis, o cabeçalho
+  `X-Tenant-Id` e a claim `tenant_id` continuam iguais, e a claim agora é emitida pelo Keycloak a partir do atributo de
+  usuário `tenant_id`, o que confirma o nome definido aqui.

@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AuditCompliance.Api\AuditCompliance.Api.csproj" />
     <ProjectReference Include="..\..\..\..\libs\src\Sentinel.OpenApi.Testing\Sentinel.OpenApi.Testing.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.Testing\Sentinel.Security.Testing.csproj" />
   </ItemGroup>
 
 </Project>

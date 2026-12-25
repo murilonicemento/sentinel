@@ -9,6 +9,7 @@ using Moq;
 using RiskCatalog.Api;
 using RiskCatalog.Application.Services.Interfaces;
 using RiskCatalog.Domain.IRepositories;
+using Sentinel.Security.Testing;
 
 namespace RiskCatalog.IntegrationTests.Support;
 
@@ -24,13 +25,14 @@ public sealed class RiskCatalogV1ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-risk-catalog-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "risk-catalog");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IHostedService>();
             services.RemoveAll<IEventTypeService>();
             services.AddSingleton(EventTypes.Object);

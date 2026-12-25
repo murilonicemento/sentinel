@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Sentinel.Auditing;
 using Sentinel.Metering;
 using AlertOrchestrator.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace AlertOrchestrator.IntegrationTests.Support;
 
@@ -25,20 +26,14 @@ public sealed class AlertOrchestratorApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("Database:UsePostgreSql", "false");
         builder.UseSetting("Cache:UseRedis", "false");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:Name", TestTokens.ServiceName);
-        builder.UseSetting("Jwt:TrustedServices:0:Issuer", TestTokens.ServiceIssuer);
-        builder.UseSetting("Jwt:TrustedServices:0:SigningKey", TestTokens.ServiceSigningKey);
-        builder.UseSetting("Jwt:TrustedServices:0:AllowedRoles:0", "AlertOrchestrator.Read");
-        builder.UseSetting("ServiceToken:Issuer", "sentinel-service:alert-orchestrator");
-        builder.UseSetting("ServiceToken:Audience", TestTokens.Audience);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-alert-orchestrator-service-key-0123456789");
-        builder.UseSetting("ServiceToken:Roles:0", "TenantsBilling.Read");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "alert-orchestrator");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IApiRequestUsageSink>();
             services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<IHostedService>();

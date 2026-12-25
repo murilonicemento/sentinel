@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Sentinel.Security;
 
@@ -10,14 +11,18 @@ public static class ServiceTokenServiceCollectionExtensions
     {
         services.AddOptions<ServiceTokenOptions>()
             .Bind(configuration.GetSection(ServiceTokenOptions.SectionName))
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer), "ServiceToken:Issuer is required.")
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "ServiceToken:Audience is required.")
-            .Validate(options => options.SigningKey.Length >= 32,
-                "ServiceToken:SigningKey is required and must have at least 32 characters.")
-            .Validate(options => options.Roles.Count > 0, "ServiceToken:Roles requires at least one role.")
-            .Validate(options => options.LifetimeMinutes is >= 1 and <= 60,
-                "ServiceToken:LifetimeMinutes must be between 1 and 60.")
+            .Validate(options => Uri.TryCreate(options.TokenEndpoint, UriKind.Absolute, out _),
+                "ServiceToken:TokenEndpoint must be an absolute URL.")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.ClientId), "ServiceToken:ClientId is required.")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.ClientSecret),
+                "ServiceToken:ClientSecret is required.")
+            .Validate(options => options.TimeoutSeconds is >= 1 and <= 60,
+                "ServiceToken:TimeoutSeconds must be between 1 and 60.")
             .ValidateOnStart();
+
+        services.AddHttpClient(ServiceTokenProvider.HttpClientName)
+            .ConfigureHttpClient((sp, client) => client.Timeout =
+                TimeSpan.FromSeconds(sp.GetRequiredService<IOptions<ServiceTokenOptions>>().Value.TimeoutSeconds));
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ServiceTokenProvider>();

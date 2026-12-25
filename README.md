@@ -41,7 +41,7 @@ O fluxo principal é **sensor → avaliação de risco → janela de alerta → 
    cp platform/.env.example platform/.env
    ```
 
-   Os itens obrigatórios são `JWT_SIGNING_KEY` e as chaves `*_SERVICE_TOKEN_SIGNING_KEY`, uma por serviço, com pelo menos 32 caracteres e todas diferentes. As fontes externas de polling vêm desligadas (`POLLING_<FONTE>_ENABLED`) e os provedores de notificação (SendGrid, Twilio) são opcionais. Nunca coloque chaves em `appsettings*.json`.
+   Os itens obrigatórios são a senha do administrador do Keycloak (`KEYCLOAK_ADMIN_PASSWORD`), a do usuário de desenvolvimento (`KEYCLOAK_DEV_USER_PASSWORD`) e os segredos `*_CLIENT_SECRET`, um por serviço que chama outro, aleatórios e todos diferentes; sem eles o compose não sobe. As fontes externas de polling vêm desligadas (`POLLING_<FONTE>_ENABLED`) e os provedores de notificação (SendGrid, Twilio) são opcionais. Nunca coloque chaves em `appsettings*.json`.
 
 2. Suba a plataforma:
 
@@ -68,11 +68,24 @@ O fluxo principal é **sensor → avaliação de risco → janela de alerta → 
 | Prometheus | `http://localhost:9090` |
 | Kafka UI | `http://localhost:8080` |
 | Kibana | `http://localhost:5601` |
+| Keycloak | `http://localhost:8081/admin` (`KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD`), realm `sentinel` |
 | MinIO | `http://localhost:9001` |
 
 ### Autenticação
 
-As APIs aceitam tokens JWT HS256 assinados com `JWT_SIGNING_KEY`, com o emissor e o público de `JWT_ISSUER` / `JWT_AUDIENCE`. Os papéis ficam na claim `role` (`<Serviço>.Admin`, `.Read`, `.Write`), e os tenants na claim `tenant_id`, que pode ter vários valores. O repositório não inclui um provedor de identidade: para testar localmente, gere um token com essas claims e essa chave. O modelo completo está no [ADR-0002](./docs/adr/ADR-0002-service-authentication.md).
+O provedor de identidade é o Keycloak do compose, com o realm `sentinel` versionado em `platform/keycloak/realm-sentinel.json`. As APIs aceitam só tokens RS256 dele (emissor `http://localhost:8081/realms/sentinel`, audiência `sentinel`). Os papéis ficam na claim `role` (`<Serviço>.Admin`, `.Read`, `.Write`), e os tenants na claim `tenant_id`, que pode ter vários valores. Os serviços que chamam outros obtêm o próprio token por client credentials. O modelo está no [ADR-0020](./docs/adr/ADR-0020-identity-provider.md), que substitui em parte o [ADR-0002](./docs/adr/ADR-0002-service-authentication.md).
+
+Para chamar uma API localmente, peça um token do usuário `sentinel-dev`, que tem todos os papéis e o tenant `KEYCLOAK_DEV_TENANT_ID`:
+
+```bash
+TOKEN=$(curl -s http://localhost:8081/realms/sentinel/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=sentinel-cli \
+  -d username=sentinel-dev --data-urlencode "password=$KEYCLOAK_DEV_USER_PASSWORD" | jq -r .access_token)
+
+curl -H "Authorization: Bearer $TOKEN" http://localhost:7008/api/v1/tenants-billing/plans
+```
+
+O token vale 5 minutos. Para dar outros tenants ou papéis a um usuário, edite o atributo `tenant_id` e os papéis de realm no console do Keycloak. O realm só é importado quando ainda não existe: depois de mudar o arquivo, recrie o container (`docker compose -f platform/docker-compose.yml up -d --force-recreate keycloak`).
 
 ## Build e testes
 
@@ -143,7 +156,7 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 | Situação | Itens |
 |---|---|
 | Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); medição de requisições de API por tenant (ADR-0016); bibliotecas técnicas compartilhadas em `libs/` (ADR-0017); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
-| Planejado | Deploy em Kubernetes (Helm, autoescala); provedor de identidade |
+| Planejado | Deploy em Kubernetes (Helm, autoescala); Keycloak fora do ambiente local (banco, TLS, login de usuários finais) |
 
 ## Licença
 

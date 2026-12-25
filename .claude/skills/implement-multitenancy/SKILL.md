@@ -11,11 +11,13 @@ decide a partir da identidade autenticada.
 
 ## 1. Modelo existente (não reinvente)
 
-Leia `docs/adr/ADR-0002-service-authentication.md` e `Api/Security` do serviço:
+Leia `docs/adr/ADR-0002-service-authentication.md`, `docs/adr/ADR-0020-identity-provider.md` e `Api/Security` do serviço:
 
-- Token de usuário: emissor `Jwt:Issuer`, tenants na claim multivalorada `tenant_id`, papéis na claim `role`.
-- Token de serviço: emissor próprio listado em `Jwt:TrustedServices`, papéis limitados a `AllowedRoles`, sem
-  tenant (atua em nível de plataforma).
+- Token de usuário: emitido pelo Keycloak (`Jwt:Issuer`), tenants na claim multivalorada `tenant_id`, papéis na claim
+  `role`.
+- Token de serviço: client credentials no Keycloak, marcado com `sentinel_principal=service`
+  (`ClaimsPrincipal.IsServicePrincipal()`, de `Sentinel.Security.AspNetCore`), com os papéis da conta de serviço e
+  sem `.Admin`. Não tem tenant e atua em nível de plataforma.
 - `TenantAccessEvaluator`: `IsServicePrincipal(user)`, `CanAccessTenant(user, tenantId)`, `TenantIds(user)`.
   Cada serviço tem sua cópia; mantenha as cópias em sincronia ao alterar uma delas.
 - Serviços que dependem do estado do tenant consultam tenants-billing pelo `TenantBillingGateway`.
