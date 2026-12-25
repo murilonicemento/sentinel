@@ -83,8 +83,12 @@ public sealed class RiskUpdatedEventHandler : INotificationHandler<RiskUpdatedEv
 
             if (!ShouldEvaluate(config, notification.RiskScore))
             {
-                _logger.LogDebug("Risk score {Score} below threshold {Threshold} for {RiskType}",
-                    notification.RiskScore, config.Threshold, notification.RiskType);
+                // Information, not Debug: a discarded risk-updated is otherwise invisible in compose and production
+                // (AO-15).
+                _logger.LogInformation(
+                    "Risk-updated {EventId} discarded: score {Score} below 80% of the {RiskType} threshold {Threshold} in {Region}",
+                    notification.EventId, notification.RiskScore, notification.RiskType, config.Threshold,
+                    notification.Region);
                 await _idempotencyService.CompleteAsync(notification.EventId, cancellationToken);
                 return;
             }

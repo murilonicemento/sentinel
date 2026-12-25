@@ -199,4 +199,29 @@ public class RiskCalculationService
         < 0.8 => RiskLevel.High,
         _ => RiskLevel.Critical
     };
+
+    /// <summary>
+    /// The lowest score of a level raised by the catalog matrix (RE-20). A single sensor event scores at most about
+    /// 0.3 with the default weights, so without this floor a matrix level never reaches the alert thresholds of
+    /// alert-orchestrator. Each floor classifies back to its own level.
+    /// </summary>
+    public static double ScoreFloor(RiskLevel level) => level switch
+    {
+        RiskLevel.Critical => 0.9,
+        RiskLevel.High => 0.75,
+        RiskLevel.Medium => 0.5,
+        _ => 0.0
+    };
+
+    /// <summary>
+    /// Applies the matrix level to a score: the level never goes down, and a level raised above the score's own
+    /// raises the score to that level's floor.
+    /// </summary>
+    public static (double Score, RiskLevel Level) ApplyMatrixFloor(double score, RiskLevel? matrixLevel)
+    {
+        var scoreLevel = ClassifyRiskLevel(score);
+        return matrixLevel is { } floor && floor > scoreLevel
+            ? (Math.Max(score, ScoreFloor(floor)), floor)
+            : (score, scoreLevel);
+    }
 }

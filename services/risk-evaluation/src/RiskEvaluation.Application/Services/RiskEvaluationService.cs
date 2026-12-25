@@ -52,8 +52,8 @@ public class RiskEvaluationService : IRiskEvaluationService
 
         if (cached != null && IsRecent(cached.CalculatedAt))
         {
-            var cachedLevel = Floor(Enum.Parse<RiskLevel>(cached.Level), matrixLevel);
-            var cachedEvaluation = new RiskEvaluationEntity(latitude, longitude, cached.Score, cachedLevel);
+            var (cachedScore, cachedLevel) = RiskCalculationService.ApplyMatrixFloor(cached.Score, matrixLevel);
+            var cachedEvaluation = new RiskEvaluationEntity(latitude, longitude, cachedScore, cachedLevel);
             await _repository.AddAsync(cachedEvaluation);
             await PublishRiskUpdatedAsync(cachedEvaluation, catalog, source);
             return cachedEvaluation;
@@ -68,19 +68,20 @@ public class RiskEvaluationService : IRiskEvaluationService
                              ?? 1.0;
         var score = Math.Clamp(baseScore * regionalFactor, 0.0, 1.0);
         var scoreLevel = RiskCalculationService.ClassifyRiskLevel(score);
-        var level = Floor(scoreLevel, matrixLevel);
+        var (evaluatedScore, level) = RiskCalculationService.ApplyMatrixFloor(score, matrixLevel);
 
         await _cache.SetAsync(latitude, longitude, new RiskScoreCacheEntry
         {
             Score = score,
-            // The cache keeps the score's own level; the matrix floor depends on each event and is applied on read.
+            // The cache keeps the score and level of the calculation; the matrix floor depends on each event and is
+            // applied on read.
             Level = scoreLevel.ToString(),
             CalculatedAt = DateTime.UtcNow,
             Metrics = metrics,
             Events = events
         });
 
-        var evaluation = new RiskEvaluationEntity(latitude, longitude, score, level);
+        var evaluation = new RiskEvaluationEntity(latitude, longitude, evaluatedScore, level);
         await _repository.AddAsync(evaluation);
 
         await PublishRiskUpdatedAsync(evaluation, catalog, source);
@@ -122,10 +123,6 @@ public class RiskEvaluationService : IRiskEvaluationService
         await _riskUpdatedPublisher.PublishAsync(new RiskUpdatedEvent(eventId, region.Code,
             eventType.ToLowerInvariant(), evaluation.Score, source.TenantId, evaluation.Timestamp, metadata));
     }
-
-    // The catalog matrix can raise the level for an event type and intensity, never lower it.
-    private static RiskLevel Floor(RiskLevel level, RiskLevel? matrixLevel) =>
-        matrixLevel is { } floor && floor > level ? floor : level;
 
     private static bool IsRecent(DateTime calculatedAt) => DateTime.UtcNow - calculatedAt < TimeSpan.FromMinutes(5);
 }
