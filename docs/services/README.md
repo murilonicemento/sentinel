@@ -20,8 +20,9 @@ A data é a da última verificação completa da seção contra o código. Depoi
 correções que ajustaram a própria seção no mesmo commit: geospatial (GEO-15, 2026-11-27, remoção de código sem uso) e
 reporting (ADR-0013, 2026-11-30, persistência). Em 2026-12-23 a medição de requisições de API (ADR-0016) mudou
 ingestion, alert-orchestrator, channels, reporting, tenants-billing e audit-compliance, e cada seção ganhou um parágrafo
-sobre ela; isso não refaz a verificação completa das seções de channels e reporting. Situação conferida com `git log`
-por serviço em 2026-12-23.
+sobre ela; isso não refaz a verificação completa das seções de channels e reporting. Em 2026-12-25 o geospatial ganhou
+o escopo de tenant nas buscas e o índice `geospatial-events-v2` (GEO-16), com a seção ajustada no mesmo commit, sem
+nova verificação completa. Situação conferida com `git log` por serviço em 2026-12-23.
 
 ## Estrutura recomendada para uma especificação nova
 

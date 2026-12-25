@@ -10,6 +10,12 @@ public class GeospatialOperationEvent
     /// </summary>
     public Guid? SourceEventId { get; set; }
 
+    /// <summary>
+    /// Tenant the event belongs to: the tenant of a sensor event. Null for platform records (HTTP operations and sensor
+    /// events published without a tenant), which only service principals see.
+    /// </summary>
+    public Guid? TenantId { get; set; }
+
     public string OperationType { get; set; } = string.Empty;
     public object? Payload { get; set; }
     public object? Result { get; set; }

@@ -71,14 +71,15 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${INGESTION_CLIENT_SECRET}
-      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=ingestion_app;Password=${INGESTION_WRITE_DB_PASSWORD:?defina INGESTION_WRITE_DB_PASSWORD no platform/.env}
       - ConnectionStrings__IngestionReadDatabase=mongodb://ingestion_app:${INGESTION_READ_DB_PASSWORD:?defina INGESTION_READ_DB_PASSWORD no platform/.env}@mongodb:27017/IngestionReadDatabase?authSource=IngestionReadDatabase
-      - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
+      - ConnectionStrings__Redis=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - MinIO__Host=${MinIO__Host:-minio}
       - MinIO__Port=${MinIO__Port:-9000}
-      - MinIO__AccessKey=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
-      - MinIO__SecretKey=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
+      # Usuário do MinIO só com o bucket do ingestion, criado pelo minio-init (não o root).
+      - MinIO__AccessKey=${MINIO_INGESTION_ACCESS_KEY:-ingestion_app}
+      - MinIO__SecretKey=${MINIO_INGESTION_SECRET_KEY:?defina MINIO_INGESTION_SECRET_KEY no platform/.env}
       - Geospatial__BaseUrl=http://geospatial:8080
       - TenantsBilling__BaseUrl=http://tenants-billing:8080
       # Polling (ADR-0005): assinaturas em platform/config/ingestion-polling.json; as chaves vêm do .env.
@@ -107,13 +108,23 @@ services:
     ports:
       - "7001:8080"
     depends_on:
-      - postgres
-      - mongodb
-      - elasticsearch
-      - redis
-      - minio
-      - kafka
-      - geospatial
+      postgres:
+        condition: service_started
+      mongodb:
+        condition: service_started
+      elasticsearch:
+        condition: service_started
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      # O usuário do MinIO precisa existir antes do primeiro upload.
+      minio-init:
+        condition: service_completed_successfully
+      kafka:
+        condition: service_started
+      geospatial:
+        condition: service_started
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -133,8 +144,8 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${RISK_CATALOG_CLIENT_SECRET}
-      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
-      - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
+      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=risk_catalog_app;Password=${RISK_CATALOG_DB_PASSWORD:?defina RISK_CATALOG_DB_PASSWORD no platform/.env}
+      - ConnectionStrings__Redis=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - Redis__MaxMemory=256mb
       - Redis__EvictionPolicy=allkeys-lru
@@ -167,7 +178,7 @@ services:
       - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
       - Jwt__RequireHttpsMetadata=false
       - Elasticsearch__Url=http://elasticsearch:9200
-      - Elasticsearch__DefaultIndex=geospatial-events
+      - Elasticsearch__DefaultIndex=geospatial-events-v2
       - ConnectionStrings__Kafka=kafka:9092
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
@@ -198,7 +209,7 @@ services:
       - ServiceToken__ClientSecret=${RISK_EVALUATION_CLIENT_SECRET}
       - Services__RiskCatalog__BaseUrl=http://risk-catalog:8080
       - ConnectionStrings__MongoDb=mongodb://risk_evaluation_app:${RISK_EVALUATION_DB_PASSWORD:?defina RISK_EVALUATION_DB_PASSWORD no platform/.env}@mongodb:27017/RiskEvaluationDatabase?authSource=RiskEvaluationDatabase
-      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__Redis=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__RiskUpdatedTopic=risk-updated
       - Kafka__GroupId=risk-evaluation-group
@@ -232,9 +243,9 @@ services:
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${ALERT_ORCHESTRATOR_CLIENT_SECRET}
       - Database__UsePostgreSql=true
-      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=alert_orchestrator_app;Password=${ALERT_ORCHESTRATOR_DB_PASSWORD:?defina ALERT_ORCHESTRATOR_DB_PASSWORD no platform/.env}
       - Cache__UseRedis=true
-      - Cache__RedisConnectionString=redis:6379
+      - Cache__RedisConnectionString=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__ConsumerGroupId=alert-orchestrator-group
@@ -270,7 +281,7 @@ services:
       - Jwt__Audience=sentinel
       - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
       - Jwt__RequireHttpsMetadata=false
-      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=tenants_billing_app;Password=${TENANTS_BILLING_DB_PASSWORD:?defina TENANTS_BILLING_DB_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Topic=tenants-billing-events
       - Kafka__AuditTopic=audit-events
@@ -305,8 +316,8 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${CHANNELS_CLIENT_SECRET}
-      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
-      - Redis__Configuration=redis:6379
+      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=channels_app;Password=${CHANNELS_DB_PASSWORD:?defina CHANNELS_DB_PASSWORD no platform/.env}
+      - Redis__Configuration=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__ConsumerGroupId=channels-service-group
@@ -353,12 +364,12 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - Elasticsearch__Uri=http://elasticsearch:9200
       - Elasticsearch__IndexName=reporting-events
-      - Redis__Configuration=redis:6379
+      - Redis__Configuration=redis:6379,password=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Topic=reporting-events
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
-      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=reporting_app;Password=${REPORTING_DB_PASSWORD:?defina REPORTING_DB_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -412,6 +423,13 @@ services:
       - POSTGRES_DB=${POSTGRES_DB:-sentinel}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      # Senhas dos papéis de cada serviço, usadas só pelo init-db/postgres/4-service-roles.sh na criação do volume.
+      - INGESTION_WRITE_DB_PASSWORD=${INGESTION_WRITE_DB_PASSWORD:?defina INGESTION_WRITE_DB_PASSWORD no platform/.env}
+      - RISK_CATALOG_DB_PASSWORD=${RISK_CATALOG_DB_PASSWORD:?defina RISK_CATALOG_DB_PASSWORD no platform/.env}
+      - ALERT_ORCHESTRATOR_DB_PASSWORD=${ALERT_ORCHESTRATOR_DB_PASSWORD:?defina ALERT_ORCHESTRATOR_DB_PASSWORD no platform/.env}
+      - CHANNELS_DB_PASSWORD=${CHANNELS_DB_PASSWORD:?defina CHANNELS_DB_PASSWORD no platform/.env}
+      - TENANTS_BILLING_DB_PASSWORD=${TENANTS_BILLING_DB_PASSWORD:?defina TENANTS_BILLING_DB_PASSWORD no platform/.env}
+      - REPORTING_DB_PASSWORD=${REPORTING_DB_PASSWORD:?defina REPORTING_DB_PASSWORD no platform/.env}
     ports:
       - "5432:5432"
     volumes:
@@ -441,6 +459,10 @@ services:
   redis:
     image: redis:7
     container_name: redis
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
+    # A senha vem do ambiente; o shell a passa ao redis-server, sem gravá-la em arquivo.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
     ports:
       - "6379:6379"
     volumes:
@@ -464,6 +486,22 @@ services:
     volumes:
       - minio-data:/data
     restart: unless-stopped
+    networks:
+      - sentinel-network
+  minio-init:
+    # Cria o usuário do ingestion com acesso só ao bucket dele (init-db/minio/init.sh); a mesma imagem traz o mc.
+    image: cgr.dev/chainguard/minio@sha256:e70b2b1e74d79457f808710483bd726ff364529ca30736eaa15a6ab547d3a5a7
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
+      - MINIO_INGESTION_ACCESS_KEY=${MINIO_INGESTION_ACCESS_KEY:-ingestion_app}
+      - MINIO_INGESTION_SECRET_KEY=${MINIO_INGESTION_SECRET_KEY:?defina MINIO_INGESTION_SECRET_KEY no platform/.env}
+    volumes:
+      - ./init-db/minio:/init:ro
+    depends_on:
+      - minio
+    restart: "no"
     networks:
       - sentinel-network
   kafka:

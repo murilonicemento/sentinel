@@ -1,4 +1,4 @@
-﻿namespace Geospatial.Infrastructure.Messaging.Events;
+namespace Geospatial.Infrastructure.Messaging.Events;
 
 public record SensorEventDetected(
     Guid CollectionId,
@@ -7,4 +7,5 @@ public record SensorEventDetected(
     double Latitude,
     double Longitude,
     DateTime CollectedAt,
-    Guid? EventId = null);
+    Guid? EventId = null,
+    Guid? TenantId = null);

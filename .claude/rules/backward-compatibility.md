@@ -18,19 +18,19 @@ Every service exposes its public contract under `/api/v1/<service>`; the older r
 | ingestion             | NASA FIRMS (`firms.modaps.eosdis.nasa.gov`)          | Fire detections (VIIRS S-NPP NRT CSV, FRP in MW)              | Map key in the request path, from `POLLING_FIRMS_MAP_KEY`                                          |
 | ingestion             | NOAA NCEI CDO v2 (`ncei.noaa.gov/cdo-web/api/v2`)    | `Flood`, `Landslide`, `TemperatureAnomaly`, `HumidityAnomaly` | `token` header, from `POLLING_NOAA_TOKEN`                                                          |
 | ingestion             | Stormglass v2 (`api.stormglass.io/v2/weather/point`) | `WindGust`, `Rainfall`, `PressureChange`                      | Raw key in the `Authorization` header, from `POLLING_STORMGLASS_API_KEY`                           |
-| ingestion             | MinIO (S3)                                           | Raw payloads (`raw/{collectionId}.json`); bucket `sentinel-ingestion-service` | `MinIO:AccessKey` / `SecretKey`, from `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` in compose |
+| ingestion             | MinIO (S3)                                           | Raw payloads (`raw/{collectionId}.json`); bucket `sentinel-ingestion-service` | `MinIO:AccessKey` / `SecretKey`, from `MINIO_INGESTION_ACCESS_KEY` / `MINIO_INGESTION_SECRET_KEY` in compose (a user limited to the bucket, created by `minio-init`) |
 | channels              | SendGrid                                             | Email delivery                                                | `SENDGRID_API_KEY`                                                                                 |
 | channels              | Twilio                                               | SMS and WhatsApp delivery                                     | `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`                                                       |
 | channels              | MQTT broker                                          | MQTT notification channel (`notifications/mqtt`)              | `ChannelsService:Providers:MQTT:Options` (local default `localhost:1883`)                         |
 | channels              | HTTP Push and HTTP Siren                             | Custom push and siren providers                               | `localhost:5010/api/push`, `localhost:5011/api/siren`; `PUSH_API_KEY`, `SIREN_API_KEY`             |
 | all APIs             | Keycloak 26.8.4 (realm `sentinel`, `platform/keycloak/realm-sentinel.json`) | Issues the RS256 user and service tokens (ADR-0020); the realm's roles, claims and clients are a contract with every API | Admin from `KEYCLOAK_ADMIN_*`; client secrets `<SERVICE>_CLIENT_SECRET` in `platform/.env` |
-| geospatial, reporting | Elasticsearch 8.17.4                                 | `geospatial-events` and `reporting-events` indices            | No authentication configured                                                                       |
+| geospatial, reporting | Elasticsearch 8.17.4                                 | `geospatial-events-v2` and `reporting-events` indices         | No authentication configured                                                                       |
 
 Polling subscriptions (tenant, data source, area) live in `platform/config/ingestion-polling.json` (`docs/adr/ADR-0005-external-polling-and-region-identity.md`). Provider credentials never go in `appsettings*.json`.
 
 ### Database Schemas
 
-PostgreSQL 15.5 is used, with one database per service, created by `platform/init-db/postgres/1-database.sql`.
+PostgreSQL 15.5 is used, with one database per service, created by `platform/init-db/postgres/1-database.sql`. Each service connects with its own `<service>_app` role, limited to its database and to row reads and writes (`4-service-roles.sh`); `POSTGRES_USER` owns the tables and runs the schema scripts.
 
 | Database           | Tables and Schema Notes                                                                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` secti
 - **risk-evaluation:** `RiskEvaluations` (exact `double` coordinates; documents stored before RE-18 hold whole-degree integers and stay readable), `RiskModels`, `RiskFactors`, `CatalogVersions` and `CatalogSnapshots`.
 - **audit-compliance:** `AuditComplianceDatabase` with `auditRecords` (append-only, unique index on `SourceService` + `EventId`), `auditExports`, and the GridFS bucket `auditExportFiles`. The custom role `auditComplianceApp` denies `update`/`remove` on `auditRecords`. Index and role definitions live in `platform/init-db/mongodb` and `MongoIndexInitializer`.
 
-**Redis 7**
+**Redis 7** (`requirepass` from `REDIS_PASSWORD`, shared by every service that uses it)
 
 - **ingestion:** Deduplication claims `ing:{tenant}:{dataSource}:{yyyyMMddHHmmss}` (HTTP collections) and `ing:{tenant}:{dataSource}:src:{providerEventId}` (polled readings), with a lease while processing and a TTL after it.
 - **risk-catalog:** Read cache of risk matrices and IDF curves (TTL of 1 hour).
@@ -60,7 +60,7 @@ The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` secti
 
 **Elasticsearch**
 
-- `geospatial-events`: Geospatial operations and consumed sensor events.
+- `geospatial-events-v2` (`Elasticsearch:DefaultIndex`): Geospatial operations and consumed sensor events, with an explicit mapping (`mainPoint` geo_point, `tenantId` keyword) created by the service; searches filter on `tenantId` (GEO-16). The older `geospatial-events` index had a dynamic mapping and no tenant, and is no longer read.
 - `reporting-events`: Derived projection of the `reporting_events` table (ADR-0013); it can be rebuilt from PostgreSQL.
 
 ### Events and Messages

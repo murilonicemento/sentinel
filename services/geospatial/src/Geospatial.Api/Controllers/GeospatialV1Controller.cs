@@ -6,6 +6,7 @@ using Geospatial.Application.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.Http;
+using Sentinel.Security.AspNetCore;
 using Geospatial.Api.OpenApi;
 
 namespace Geospatial.Api.Controllers;
@@ -101,6 +102,7 @@ public class GeospatialV1Controller : ControllerBase
     [HttpPost("events/search-by-radius")]
     [ProducesResponseType<ResponseBaseDTO<PagedResultDTO<GeospatialEventDTO>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     public async Task<IActionResult> SearchByRadius([FromBody] SearchByRadiusRequestDTO request,
         [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken)
     {
@@ -108,9 +110,10 @@ public class GeospatialV1Controller : ControllerBase
         ValidatePoint(request.Center, "center", errors);
         if (request.RadiusMeters <= 0) errors["radiusMeters"] = ["The radiusMeters must be greater than zero."];
         if (errors.Count > 0) return Invalid(errors);
+        if (!TryResolveTenantScope(request.TenantId, out var tenantIds)) return TenantForbidden();
 
         var result = await _searchUseCase.SearchByRadiusAsync(request.Center.Latitude, request.Center.Longitude,
-            request.RadiusMeters, resolvedPage, resolvedPageSize, cancellationToken);
+            request.RadiusMeters, tenantIds, resolvedPage, resolvedPageSize, cancellationToken);
         return Ok(Envelope(result));
     }
 
@@ -118,6 +121,7 @@ public class GeospatialV1Controller : ControllerBase
     [HttpPost("events/search-by-polygon")]
     [ProducesResponseType<ResponseBaseDTO<PagedResultDTO<GeospatialEventDTO>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     public async Task<IActionResult> SearchByPolygon([FromBody] SearchByPolygonRequestDTO request,
         [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken)
     {
@@ -125,9 +129,10 @@ public class GeospatialV1Controller : ControllerBase
         if (request.Polygon.Count < 3) errors["polygon"] = ["The polygon must have at least 3 points."];
         for (var i = 0; i < request.Polygon.Count; i++) ValidatePoint(request.Polygon[i], $"polygon[{i}]", errors);
         if (errors.Count > 0) return Invalid(errors);
+        if (!TryResolveTenantScope(request.TenantId, out var tenantIds)) return TenantForbidden();
 
         var result = await _searchUseCase.SearchByPolygonAsync(
-            request.Polygon.Select(p => (p.Latitude, p.Longitude)).ToList(), resolvedPage, resolvedPageSize,
+            request.Polygon.Select(p => (p.Latitude, p.Longitude)).ToList(), tenantIds, resolvedPage, resolvedPageSize,
             cancellationToken);
         return Ok(Envelope(result));
     }
@@ -137,6 +142,32 @@ public class GeospatialV1Controller : ControllerBase
         if (point.Latitude is < -90 or > 90 || point.Longitude is < -180 or > 180)
             errors[field] = ["Latitude must be between -90 and 90 and longitude between -180 and 180."];
     }
+
+    /// <summary>
+    /// The tenants whose events the caller may search. A service token (platform level, ADR-0020) searches every event,
+    /// or only <paramref name="requested"/>; a user token searches the requested tenant when its <c>tenant_id</c>
+    /// claims include it, or else every tenant in its claims. A user token with no tenant is denied.
+    /// </summary>
+    private bool TryResolveTenantScope(Guid? requested, out IReadOnlyCollection<Guid>? tenantIds)
+    {
+        if (User.IsServicePrincipal())
+        {
+            tenantIds = requested is { } tenant ? [tenant] : null;
+            return true;
+        }
+
+        var authorized = User.TenantIds()
+            .Select(value => Guid.TryParse(value, out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+        tenantIds = requested is { } wanted ? (authorized.Contains(wanted) ? [wanted] : null) : authorized;
+        return tenantIds is { Count: > 0 };
+    }
+
+    // Same answer whether the tenant exists or not, so a search does not reveal other tenants.
+    private IActionResult TenantForbidden() =>
+        new ProblemResult(ApiProblems.Create(HttpContext, StatusCodes.Status403Forbidden, ApiProblems.TenantAccessDenied,
+            "The token is not authorized for the requested tenant."));
 
     private IActionResult Invalid(Dictionary<string, string[]> errors) =>
         new ProblemResult(ApiProblems.Create(HttpContext, StatusCodes.Status400BadRequest, ApiProblems.ValidationError,
