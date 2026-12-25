@@ -229,7 +229,7 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 |---|---|---|
 | `GET /detected-events` | Read | eventos detectados, paginados, só dos tenants da identidade |
 | `GET /detected-events/statistics` | Read | totais, distribuição por tipo e intensidade, com filtro de datas |
-| `POST /data-sources` | Write | cadastra uma fonte de dados com suas permissões de evento |
+| `POST /data-sources` | Write | cadastra uma fonte de dados com suas permissões de evento; o primeiro cadastro de um tenant copia o tenant do tenants-billing para a tabela local `tenant` (ING-24) |
 | `POST /sensor-collections` | Write | registra uma coleta; o domínio (climático ou desastre) vem do tipo de medição da fonte |
 | `POST /climatic-collections`, `POST /disaster-collections` | Write | registra uma coleta de domínio fixo |
 
@@ -239,7 +239,7 @@ As rotas antigas `/api/ingestion/*` foram removidas em 2026-12-23, antes do suns
 
 **Fluxo de uma coleta.**
 
-1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O status do tenant no tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta.
+1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O status do tenant no tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta: um tenant que o ingestion ainda não conhece é lido de `GET /api/v1/tenants-billing/tenants/{id}` e, se estiver ativo, gravado na tabela local na mesma transação da fonte de dados (404 no tenants-billing → `TENANT_NOT_FOUND`; inativo, sem resposta ou desativado na tabela local → `TENANT_INACTIVE`, ING-24).
    Em seguida consulta a quota do tenant (`GET /api/v1/tenants-billing/tenants/{id}/quota`, guardada 30 s por tenant e por instância). Com `events.status` em `HardLimit`, a coleta é recusada antes de qualquer gravação; no polling, o resto das leituras da assinatura é descartado (`result="quota_exceeded"`). Se o tenants-billing não responder, a coleta é aceita (ADR-0015).
 2. Valida as unidades e, só nos envios HTTP, a frequência da fonte (ADR-0005).
 3. Reserva a chave de deduplicação no Redis.
