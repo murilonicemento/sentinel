@@ -7,7 +7,8 @@ namespace Sentinel.Messaging.Reliability;
 /// <summary>
 /// Poll, process and commit loop shared by the service's consumers. Offsets are committed only after
 /// <see cref="ReliableMessageProcessor"/> reports a durable outcome; otherwise the consumer seeks back to the same
-/// offset and pauses, so no message is skipped while a dependency is down.
+/// offset and pauses, so no message is skipped while a dependency is down. A dead-letter replay addressed to another
+/// consumer group (<see cref="DeadLetterReplay"/>) is committed without processing.
 /// </summary>
 public static class ReliableConsumerLoop
 {
@@ -54,6 +55,16 @@ public static class ReliableConsumerLoop
                 }
 
                 if (result?.Message is null) continue;
+
+                if (DeadLetterReplay.IsAddressedToAnotherGroup(result.Message.Headers, processor.ConsumerGroup))
+                {
+                    // A dead-letter replay for another service that reads the same topic: nothing to do here.
+                    logger.LogDebug("{Topic}[{Partition}]@{Offset} is a replay for another consumer group; skipped",
+                        result.Topic, result.Partition.Value, result.Offset.Value);
+                    MessagingMetrics.SkippedReplay(result.Topic);
+                    TryCommit(consumer, result, logger);
+                    continue;
+                }
 
                 bool durable;
                 using (var activity = KafkaTracing.StartProcess(result.Topic, result.Message.Headers,

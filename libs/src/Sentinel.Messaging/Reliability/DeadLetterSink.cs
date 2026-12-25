@@ -30,10 +30,7 @@ public sealed class KafkaDeadLetterSink : IDeadLetterSink, IDisposable
     public async Task PublishAsync(DeadLetterEnvelope envelope, Headers? originalHeaders,
         CancellationToken cancellationToken)
     {
-        var headers = new Headers();
-        if (originalHeaders is not null)
-            foreach (var header in originalHeaders)
-                headers.Add(header.Key, header.GetValueBytes());
+        var headers = DeadLetterReplay.HeadersForDeadLetter(originalHeaders);
         headers.Add("x-error-code", Encoding.UTF8.GetBytes(envelope.ErrorCode));
 
         // The original headers are copied above; a new span replaces their traceparent as a child of the failed

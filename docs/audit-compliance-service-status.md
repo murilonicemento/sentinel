@@ -133,7 +133,7 @@ O usuário `audit_compliance_app` e os índices são criados pelos scripts de `p
 
 ## Procedimentos operacionais
 
-- **Reprocessar mensagens do dead-letter:** depois de corrigir a causa, leia `audit-events-dlq`, extraia o campo `payload` de cada mensagem e publique-o em `audit-events-replay`. O processamento é idempotente, então reenviar um evento já gravado não gera duplicata.
+- **Reprocessar mensagens do dead-letter:** depois de corrigir a causa, rode `tools/src/Sentinel.DeadLetterReplay` com `--dead-letter-topic audit-events-dlq --target-topic audit-events-replay` (`docs/operations/dead-letter-replay.md`); ele republica o `payload` de cada mensagem. O processamento é idempotente, então reenviar um evento já gravado não gera duplicata.
 - **Armazenamento indisponível:** o consumidor para de avançar o offset, registra erros (`audit_processing_failures`) e retoma sozinho quando o MongoDB volta. Acompanhe o lag do grupo `audit-compliance-group`.
 - **Verificação de integridade:** `GET /records/{id}` retorna `integrityVerified`. Um valor `false` indica que o registro mudou depois da ingestão e deve ser tratado como incidente de segurança.
 

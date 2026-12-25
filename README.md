@@ -115,6 +115,9 @@ sentinel/
 ├─ libs/                      # bibliotecas técnicas compartilhadas (ADR-0017)
 │  ├─ src/Sentinel.<Área>
 │  └─ tests/Sentinel.<Área>.Tests
+├─ tools/                     # ferramentas de operação (replay das dead-letters)
+│  ├─ src/Sentinel.DeadLetterReplay
+│  └─ tests/Sentinel.DeadLetterReplay.Tests
 ├─ services/<serviço>/
 │  ├─ src/<Serviço>.{Api,Application,Domain,Infrastructure}
 │  ├─ tests/<Serviço>.{UnitTests,IntegrationTests}
@@ -130,6 +133,7 @@ sentinel/
 │  ├─ services/               # especificação e estado de cada serviço
 │  ├─ adr/                    # decisões de arquitetura
 │  ├─ compliance/             # relatório de validação dos serviços
+│  ├─ operations/             # procedimentos de operação
 │  ├─ claude-code/            # hooks, agents e skills do Claude Code
 │  └─ diagrams/               # diagramas Mermaid (entities/: um por serviço)
 ├─ Directory.Packages.props, global.json
@@ -147,6 +151,7 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 - [Especificações dos serviços](./docs/services/README.md): desenho de cada serviço e a seção "Estado da implementação", com a data em que foi conferida no código.
 - [ADRs](./docs/adr/README.md): índice das decisões de arquitetura, do audit-compliance aos contratos do pipeline (uso, relatórios e auditoria).
 - [Relatório de validação](./docs/compliance/services-validation.md): achados e decisões por serviço, com a lista dos itens abertos no início.
+- [Reprocessar dead-letters](./docs/operations/dead-letter-replay.md): qual caminho usar para cada dead-letter e a ferramenta de replay dirigido.
 - [Diagramas](./docs/diagrams/README.md): arquitetura, sequência, domínio e um diagrama de classes por serviço.
 - [CLAUDE.md](./CLAUDE.md): guia técnico condensado do repositório.
 - [Claude Code](./docs/claude-code/README.md): hooks, subagents e skills que aplicam a constituição no desenvolvimento assistido.
@@ -155,7 +160,7 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 
 | Situação | Itens |
 |---|---|
-| Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); medição de requisições de API por tenant (ADR-0016); bibliotecas técnicas compartilhadas em `libs/` (ADR-0017); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
+| Feito | Os 10 serviços com contrato `/api/v1`, autenticação JWT e isolamento por tenant; consumo Kafka confiável com DLQ e replay dirigido das dead-letters; outbox no ingestion, alert-orchestrator e tenants-billing (ADR-0014); bloqueio da ingestão no hard limit de eventos (ADR-0015); medição de requisições de API por tenant (ADR-0016); bibliotecas técnicas compartilhadas em `libs/` (ADR-0017); polling de fontes externas; pipeline sensor → risco → alerta → notificação; medição de uso, relatórios e auditoria por eventos; observabilidade (logs, métricas, traces, dashboards, alertas); CI com build, formatação, testes e cobertura |
 | Planejado | Deploy em Kubernetes (Helm, autoescala); Keycloak fora do ambiente local (banco, TLS, login de usuários finais) |
 
 ## Licença

@@ -150,8 +150,14 @@ public sealed class TenantUsageConsumerTests
     {
         await ConsumeOnceAsync(UsageTopic, JsonSerializer.Serialize(new TenantUsageEvent(Guid.NewGuid(), 1, 0, 0, 0)));
 
-        var deadLetter = TenantDeadLetterConsumerHostedService.ParseDeadLetterEnvelope(Assert.Single(_sink.Payloads));
+        var payload = Assert.Single(_sink.Payloads);
+        var deadLetter = TenantDeadLetterConsumerHostedService.ParseDeadLetterEnvelope(payload);
         Assert.False(TenantDeadLetterConsumerHostedService.ShouldReplay(deadLetter));
+        // A known rejection, not an unexpected failure (TB-14).
+        using var document = JsonDocument.Parse(payload);
+        Assert.Equal("TENANT_NOT_FOUND", document.RootElement.GetProperty("errorCode").GetString());
+        Assert.Equal(TenantUsageEventConsumerHostedService.UnknownTenantReason,
+            document.RootElement.GetProperty("reason").GetString());
     }
 
     /// <summary>Serializes envelopes exactly like <c>TenantUsageDeadLetterSink</c> would publish them.</summary>

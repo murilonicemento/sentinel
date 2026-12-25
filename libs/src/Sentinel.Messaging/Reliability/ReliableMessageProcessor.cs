@@ -36,6 +36,9 @@ public sealed class ReliableMessageProcessor
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
+    /// <summary>Consumer group recorded in dead letters; a replay addressed to it is reprocessed by this consumer.</summary>
+    public string ConsumerGroup => _consumerGroup;
+
     public async Task<bool> HandleAsync<TKey>(ConsumeResult<TKey, string> result,
         Func<CancellationToken, Task<MessageHandlingResult>> handle, CancellationToken cancellationToken)
     {

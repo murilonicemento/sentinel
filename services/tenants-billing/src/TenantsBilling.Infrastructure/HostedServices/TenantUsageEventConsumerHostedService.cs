@@ -4,7 +4,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using TenantsBilling.Application.Errors;
 using TenantsBilling.Application.Services;
+using TenantsBilling.Domain.Enums;
 using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
 using Sentinel.Messaging.Reliability;
@@ -20,6 +22,7 @@ namespace TenantsBilling.Infrastructure.HostedServices;
 public sealed class TenantUsageEventConsumerHostedService : BackgroundService
 {
     public const string InvalidPayloadReason = "Invalid payload structure";
+    public const string UnknownTenantReason = "The tenant does not exist in tenants-billing";
 
     private readonly Func<IConsumer<Ignore, string>>? _consumerFactory;
     private readonly ILogger<TenantUsageEventConsumerHostedService> _logger;
@@ -94,14 +97,24 @@ public sealed class TenantUsageEventConsumerHostedService : BackgroundService
                             $"{result.Topic}:{result.Partition.Value}:{result.Offset.Value}";
 
         using var scope = _scopeFactory.CreateScope();
-        var status = await scope.ServiceProvider.GetRequiredService<TenantManagementService>().RegisterUsageAsync(
-            usageEvent.TenantId,
-            usageEvent.EventsConsumed,
-            usageEvent.AlertsTriggered,
-            usageEvent.ApiRequests,
-            usageEvent.ChannelUsage,
-            sourceEventId,
-            cancellationToken);
+        TenantQuotaStatus status;
+        try
+        {
+            status = await scope.ServiceProvider.GetRequiredService<TenantManagementService>().RegisterUsageAsync(
+                usageEvent.TenantId,
+                usageEvent.EventsConsumed,
+                usageEvent.AlertsTriggered,
+                usageEvent.ApiRequests,
+                usageEvent.ChannelUsage,
+                sourceEventId,
+                cancellationToken);
+        }
+        catch (TenantsBillingException exception) when (exception.Code == TenantsBillingErrorCodes.TenantNotFound)
+        {
+            // A usage of a tenant tenants-billing does not have is a terminal rejection, not an unexpected failure
+            // (TB-14); the dead-letter consumer does not schedule a replay for it.
+            return MessageHandlingResult.Reject(TenantsBillingErrorCodes.TenantNotFound, UnknownTenantReason);
+        }
 
         _logger.LogInformation("Processed tenant usage event {SourceEventId} for tenant {TenantId}. Status: {Status}",
             sourceEventId, usageEvent.TenantId, status);
