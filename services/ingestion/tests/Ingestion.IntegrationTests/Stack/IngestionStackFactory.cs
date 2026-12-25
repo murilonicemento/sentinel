@@ -211,6 +211,9 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         }
     }
 
+    /// <summary>Active tenants (id and name) that only the tenants-billing stand-in knows.</summary>
+    public ConcurrentDictionary<Guid, string> BillingTenants { get; } = new();
+
     /// <summary>Tenants whose event quota the tenants-billing stand-in reports as exhausted.</summary>
     public ConcurrentDictionary<Guid, bool> ExhaustedEventQuotas { get; } = new();
 
@@ -218,6 +221,11 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
     {
         public Task<bool> ValidateTenantAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
+
+        public Task<TenantLookup> FindTenantAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(stack.BillingTenants.TryGetValue(tenantId, out var name)
+                ? new TenantLookup(TenantLookupStatus.Found, name, IsActive: true)
+                : TenantLookup.NotFound);
 
         public Task<bool> IsEventQuotaExhaustedAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
             Task.FromResult(stack.ExhaustedEventQuotas.ContainsKey(tenantId));

@@ -84,4 +84,54 @@ public class DataSourceApiTests(IngestionStackFactory stack)
 
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
     }
+
+    [Fact]
+    public async Task Register_ForATenantOnlyTenantsBillingKnows_CopiesTheTenantWithTheDataSource()
+    {
+        var tenantId = Guid.NewGuid();
+        stack.BillingTenants[tenantId] = "Defesa Civil RJ";
+        var client = stack.ClientFor("Ingestion.Write", tenantId);
+
+        // Concurrent first registrations of the same tenant: one inserts the tenant, the others find it (ING-24).
+        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(i =>
+            client.PostAsJsonAsync(Route, DataSource(tenantId, $"rain-{i}-{Guid.NewGuid():N}"))));
+
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
+        Assert.Equal("Defesa Civil RJ", await stack.ScalarAsync<string>(
+            "SELECT name FROM tenant WHERE id = @p AND is_active", tenantId));
+        Assert.Equal(6L, await stack.ScalarAsync<long>("SELECT count(*) FROM data_source WHERE tenant_id = @p",
+            tenantId));
+    }
+
+    [Fact]
+    public async Task Register_ForATenantUnknownToTenantsBilling_Returns422AndWritesNothing()
+    {
+        var tenantId = Guid.NewGuid();
+
+        var response = await stack.ClientFor("Ingestion.Write", tenantId)
+            .PostAsJsonAsync(Route, DataSource(tenantId, "rain"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("TENANT_NOT_FOUND",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(0L, await stack.ScalarAsync<long>("SELECT count(*) FROM tenant WHERE id = @p", tenantId));
+    }
+
+    [Fact]
+    public async Task Register_ForATenantDeactivatedLocally_Returns422AndWritesNothing()
+    {
+        var tenantId = Guid.NewGuid();
+        stack.BillingTenants[tenantId] = "Deactivated here";
+        await stack.ScalarAsync<int?>(
+            "INSERT INTO tenant (id, name, is_active) VALUES (@p, 'Deactivated here', false)", tenantId);
+
+        var response = await stack.ClientFor("Ingestion.Write", tenantId)
+            .PostAsJsonAsync(Route, DataSource(tenantId, "rain"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("TENANT_INACTIVE",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(0L, await stack.ScalarAsync<long>("SELECT count(*) FROM data_source WHERE tenant_id = @p",
+            tenantId));
+    }
 }

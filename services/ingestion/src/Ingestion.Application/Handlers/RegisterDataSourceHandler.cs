@@ -44,16 +44,18 @@ public class RegisterDataSourceHandler : IRequestHandler<RegisterDataSourceComma
         RegisterDataSourceCommand request,
         CancellationToken cancellationToken)
     {
-        var tenantExists = await _tenantRepository.ExistsAsync(request.TenantId);
+        // A tenant ingestion has not seen yet is read from tenants-billing, which owns tenants, and copied to the local
+        // table together with its first data source (ING-24).
+        var tenantToRegister = await _tenantRepository.ExistsAsync(request.TenantId)
+            ? null
+            : await FindTenantToRegisterAsync(request.TenantId, cancellationToken);
 
-        if (!tenantExists)
-            throw new IngestionReferenceNotFoundException(IngestionErrorCodes.TenantNotFound,
-                $"Tenant {request.TenantId} not found.");
-
-        var isTenantActive = await _tenantBillingGateway.ValidateTenantAsync(request.TenantId, cancellationToken);
-        if (!isTenantActive)
-            throw new IngestionRuleViolationException(IngestionErrorKind.Unprocessable, IngestionErrorCodes.TenantInactive,
-                $"Tenant {request.TenantId} is not active or is not authorized in Tenants Billing.");
+        if (tenantToRegister is null)
+        {
+            var isTenantActive = await _tenantBillingGateway.ValidateTenantAsync(request.TenantId, cancellationToken);
+            if (!isTenantActive)
+                throw TenantInactive(request.TenantId);
+        }
 
         var existing = await _dataSourceRepository.GetByNameAndTenantAsync(request.Name, request.TenantId);
 
@@ -88,6 +90,9 @@ public class RegisterDataSourceHandler : IRequestHandler<RegisterDataSourceComma
         (Guid dataSourceId, Guid tenantId) registered = default;
         await _unitOfWork.ExecuteAsync(async _ =>
         {
+            // A row deactivated locally keeps the tenant out even when tenants-billing has it active.
+            if (tenantToRegister is not null && !await _tenantRepository.EnsureRegisteredAsync(tenantToRegister))
+                throw TenantInactive(request.TenantId);
             registered = await _dataSourceRepository.RegisterAsync(dataSource);
             if (!await _eventTypePermissionRepository.RegisterManyAsync(eventPermissions))
                 throw new Exception("Unexpected exception occurred.");
@@ -97,6 +102,29 @@ public class RegisterDataSourceHandler : IRequestHandler<RegisterDataSourceComma
 
         return registered;
     }
+
+    private async Task<Tenant> FindTenantToRegisterAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        var lookup = await _tenantBillingGateway.FindTenantAsync(tenantId, cancellationToken);
+        return lookup.Status switch
+        {
+            TenantLookupStatus.NotFound => throw new IngestionReferenceNotFoundException(
+                IngestionErrorCodes.TenantNotFound, $"Tenant {tenantId} not found."),
+            TenantLookupStatus.Found when lookup.IsActive => new Tenant
+            {
+                Id = tenantId,
+                Name = lookup.Name!,
+                IsActive = true,
+                CreatedAt = _timeProvider.GetUtcNow().UtcDateTime
+            },
+            // Inactive, or tenants-billing could not answer: fail closed, as for a tenant already known.
+            _ => throw TenantInactive(tenantId)
+        };
+    }
+
+    private static IngestionRuleViolationException TenantInactive(Guid tenantId) =>
+        new(IngestionErrorKind.Unprocessable, IngestionErrorCodes.TenantInactive,
+            $"Tenant {tenantId} is not active or is not authorized in Tenants Billing.");
 
     // Same JSON as the Kafka publisher of Sentinel.Auditing (default options, PascalCase).
     private static string SerializeAudit(AuditEventEnvelope audit) => JsonSerializer.Serialize(audit);

@@ -7,10 +7,14 @@
 CREATE TABLE IF NOT EXISTS tenant
 (
     id         uuid PRIMARY KEY      DEFAULT gen_random_uuid(),
-    name       varchar(100) NOT NULL,
+    name       varchar(200) NOT NULL,
     is_active  boolean      NOT NULL DEFAULT true,
     created_at timestamptz  NOT NULL DEFAULT now()
 );
+
+-- Cópia local dos tenants do tenants-billing, gravada no primeiro cadastro de fonte de dados (ING-24); o nome tem o
+-- mesmo limite do tenants-billing. Alargar o varchar não reescreve a tabela.
+ALTER TABLE tenant ALTER COLUMN name TYPE varchar(200);
 
 CREATE TABLE IF NOT EXISTS data_source
 (
