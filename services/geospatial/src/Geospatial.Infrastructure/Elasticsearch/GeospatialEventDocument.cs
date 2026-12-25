@@ -8,6 +8,10 @@ public class GeospatialEventDocument
     [Keyword]
     public Guid EventId { get; set; }
 
+    /// <summary>Tenant of the event; absent for platform records. Every tenant-scoped search filters on it.</summary>
+    [Keyword]
+    public Guid? TenantId { get; set; }
+
     [Keyword]
     public string OperationType { get; set; } = string.Empty;
 

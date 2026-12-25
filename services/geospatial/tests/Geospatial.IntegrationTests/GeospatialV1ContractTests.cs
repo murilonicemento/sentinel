@@ -22,7 +22,7 @@ public class GeospatialV1ContractTests
     {
         var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", TestTokens.User(["Geospatial.Read"]));
+            new AuthenticationHeaderValue("Bearer", TestTokens.User(["Geospatial.Read"], [Guid.NewGuid()]));
         return client;
     }
 

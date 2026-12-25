@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Xunit;
@@ -84,6 +85,58 @@ public class ServiceTokenProviderTests
         Assert.Equal("Bearer token-1", downstream.Authorization);
     }
 
+    [Fact]
+    public async Task Handler_RefusedToken_IsRenewedAndTheCallSentOnceMore()
+    {
+        var downstream = new RecordingHandler { RefuseFirst = 1 };
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+
+        var response = await client.PostAsJsonAsync("http://tenants-billing/api/v1/x", new { value = 1 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["Bearer token-1", "Bearer token-2"], downstream.Authorizations);
+        Assert.Equal(["{\"value\":1}", "{\"value\":1}"], downstream.Bodies);
+    }
+
+    [Fact]
+    public async Task Handler_AStillRefusedCall_IsAnsweredWithTheSecond401()
+    {
+        var downstream = new RecordingHandler { RefuseFirst = 5 };
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+
+        var response = await client.GetAsync("http://tenants-billing/api/v1/x");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(2, downstream.Authorizations.Count);
+    }
+
+    [Fact]
+    public async Task Handler_AStreamBody_IsNotResent()
+    {
+        var downstream = new RecordingHandler { RefuseFirst = 1 };
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+
+        var response = await client.PostAsync("http://tenants-billing/api/v1/x",
+            new StreamContent(new MemoryStream("x"u8.ToArray())));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Single(downstream.Authorizations);
+    }
+
+    [Fact]
+    public async Task Invalidate_KeepsATokenRenewedInTheMeantime()
+    {
+        var provider = CreateProvider();
+        var first = await provider.GetTokenAsync();
+        provider.Invalidate(first);
+        var second = await provider.GetTokenAsync();
+
+        provider.Invalidate(first);
+
+        Assert.Equal(second, await provider.GetTokenAsync());
+        Assert.Equal(2, _endpoint.Requests.Count);
+    }
+
     private sealed class TokenEndpoint : HttpMessageHandler
     {
         private int _issued;
@@ -112,13 +165,21 @@ public class ServiceTokenProviderTests
 
     private sealed class RecordingHandler : HttpMessageHandler
     {
-        public string? Authorization { get; private set; }
+        public string? Authorization => Authorizations.LastOrDefault();
+        public List<string> Authorizations { get; } = [];
+        public List<string> Bodies { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+        /// <summary>How many calls are refused with 401 before the others succeed.</summary>
+        public int RefuseFirst { get; init; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
-            Authorization = request.Headers.Authorization?.ToString();
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+            Authorizations.Add(request.Headers.Authorization?.ToString() ?? "");
+            if (request.Content is not null) Bodies.Add(await request.Content.ReadAsStringAsync(cancellationToken));
+            return new HttpResponseMessage(Authorizations.Count <= RefuseFirst
+                ? HttpStatusCode.Unauthorized
+                : HttpStatusCode.OK);
         }
     }
 

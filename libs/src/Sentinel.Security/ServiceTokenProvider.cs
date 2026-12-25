@@ -50,6 +50,18 @@ public sealed class ServiceTokenProvider
         }
     }
 
+    /// <summary>
+    /// Drops <paramref name="token"/> from the cache when a service refused it (for example after the identity
+    /// provider was recreated with new signing keys), so the next call requests a new one. A token renewed in the
+    /// meantime is kept.
+    /// </summary>
+    public void Invalidate(string token)
+    {
+        // A reference write is atomic; a caller racing with this gets either the old token (refused once more) or a
+        // new one.
+        if (string.Equals(_token, token, StringComparison.Ordinal)) _token = null;
+    }
+
     private string? CurrentToken() => _token is not null && _timeProvider.GetUtcNow() < _renewAt ? _token : null;
 
     private async Task<TokenResponse> RequestTokenAsync(CancellationToken cancellationToken)

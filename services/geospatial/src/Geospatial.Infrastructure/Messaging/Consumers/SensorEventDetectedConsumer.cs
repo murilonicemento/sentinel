@@ -74,6 +74,7 @@ public sealed class SensorEventDetectedConsumer : BackgroundService
         {
             CollectionId = evt.CollectionId,
             SourceEventId = evt.EventId,
+            TenantId = evt.TenantId,
             OperationType = SensorEventOperationType,
             Payload = evt,
             Timestamp = evt.CollectedAt,

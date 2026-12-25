@@ -869,7 +869,8 @@
                   "latitude": 1.5,
                   "longitude": 1.5
                 },
-                "radiusMeters": 1.5
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             },
             "text/json": {
@@ -881,7 +882,8 @@
                   "latitude": 1.5,
                   "longitude": 1.5
                 },
-                "radiusMeters": 1.5
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             },
             "application/*\u002Bjson": {
@@ -893,7 +895,8 @@
                   "latitude": 1.5,
                   "longitude": 1.5
                 },
-                "radiusMeters": 1.5
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             }
           },
@@ -914,6 +917,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -942,6 +946,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -970,6 +975,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -1012,6 +1018,25 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/geospatial/events/search-by-radius",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
           }
         }
       }
@@ -1051,7 +1076,8 @@
                     "latitude": 1.5,
                     "longitude": 1.5
                   }
-                ]
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             },
             "text/json": {
@@ -1064,7 +1090,8 @@
                     "latitude": 1.5,
                     "longitude": 1.5
                   }
-                ]
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             },
             "application/*\u002Bjson": {
@@ -1077,7 +1104,8 @@
                     "latitude": 1.5,
                     "longitude": 1.5
                   }
-                ]
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
               }
             }
           },
@@ -1098,6 +1126,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -1126,6 +1155,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -1154,6 +1184,7 @@
                     "items": [
                       {
                         "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                         "operationType": "string",
                         "payload": {},
                         "result": {},
@@ -1193,6 +1224,25 @@
                       "The field is required."
                     ]
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/geospatial/events/search-by-polygon",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
                 }
               }
             }
@@ -1310,6 +1360,7 @@
       "GeospatialEventDTO": {
         "required": [
           "collectionId",
+          "tenantId",
           "operationType",
           "payload",
           "result",
@@ -1321,6 +1372,11 @@
           "collectionId": {
             "type": "string",
             "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "operationType": {
             "type": "string"
@@ -1425,6 +1481,32 @@
             "items": {
               "$ref": "#/components/schemas/PointDTO"
             }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -1556,6 +1638,11 @@
             "items": {
               "$ref": "#/components/schemas/PointDTO"
             }
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         }
       },
@@ -1568,6 +1655,11 @@
           "radiusMeters": {
             "type": "number",
             "format": "double"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         }
       },

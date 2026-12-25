@@ -1,4 +1,4 @@
-﻿using Confluent.Kafka;
+using Confluent.Kafka;
 using Geospatial.Domain.Repositories;
 using Geospatial.Domain.Services;
 using Geospatial.Infrastructure.Elasticsearch;
@@ -40,7 +40,7 @@ public static class ServiceCollectionExtension
 
         var settings = new ConnectionSettings(url)
             .DefaultIndex(options.DefaultIndex)
-            .DefaultMappingFor<GeospatialEventDocument>(m => m.IndexName("geospatial-events"));
+            .DefaultMappingFor<GeospatialEventDocument>(m => m.IndexName(options.DefaultIndex));
 
         services.AddSingleton<IElasticClient>(new ElasticClient(settings));
         return services;

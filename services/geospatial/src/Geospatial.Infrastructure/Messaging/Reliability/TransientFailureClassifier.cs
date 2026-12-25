@@ -10,7 +10,7 @@ public static class TransientFailureClassifier
     public static bool IsTransient(Exception exception) => exception switch
     {
         TimeoutException or SocketException or IOException => true,
-        ElasticsearchUnavailableException => true,
+        ElasticsearchUnavailableException or GeospatialIndexMappingException => true,
         KafkaException kafkaException => !kafkaException.Error.IsFatal,
         _ => exception.InnerException is not null && IsTransient(exception.InnerException)
     };
