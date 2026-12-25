@@ -58,10 +58,11 @@ channels usa os registros de `delivery_attempts`: canais já entregues para o me
 ## Decisões ainda pendentes
 
 - ~~Contrato de `risk-catalog-published` (RE-13)~~ resolvido em 2026-10-27: o consumidor passou a ler o contrato do produtor (`Version` numérico, `Notes`, `PublishedAt`, `PublishedBy`).
-- Procedimento de replay para os novos DLQs (somente tenants-billing e reporting têm replay automatizado).
+- ~~Procedimento de replay para os novos DLQs (somente tenants-billing e reporting têm replay automatizado).~~ Resolvido em 2026-12-25: replay dirigido (ver as atualizações posteriores).
 
 ## Atualizações posteriores
 
 Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
 
 - **Kit em `libs/` (2026-12-23, ADR-0017).** `ReliableConsumerLoop`, `ReliableMessageProcessor`, `IDeadLetterSink`/`KafkaDeadLetterSink`, `DeadLetterEnvelope`, `MessageHandlingResult`, `ConsumerReliabilityOptions` e `MessagingMetrics` estão em `libs/src/Sentinel.Messaging` (namespace `Sentinel.Messaging.Reliability`), sem as cinco cópias. O `TransientFailureClassifier` continua em cada serviço e é passado ao `ReliableMessageProcessor`. A política (commit após tratar, 3 tentativas, dead-letter) não mudou.
+- **Replay dirigido das dead-letters (2026-12-25).** Por decisão do mantenedor, as dead-letters sem replay automático (risk-evaluation, geospatial, alert-orchestrator, channels e audit-compliance) são reprocessadas pela ferramenta `tools/src/Sentinel.DeadLetterReplay`, que republica chave e payload no tópico de origem com o cabeçalho `sentinel-replay-group` (o grupo que falhou) e `sentinel-replay-of` (a posição da dead letter). O `ReliableConsumerLoop` confirma sem processar uma mensagem endereçada a outro grupo (resultado `skipped_replay` em `sentinel_messages_handled_total`), porque os tópicos de sensor têm dois consumidores; os sinks não copiam `sentinel-replay-group` para a dead letter. Não há tópicos novos. Alternativas avaliadas: um tópico `-replay` por serviço, como reporting e tenants-billing (cinco tópicos e assinaturas novas, e ainda uma ferramenta para copiar da dead-letter), e só um runbook com a CLI do Kafka e reset de offsets (manual, e o reset reprocessa tudo depois do offset). O procedimento está em `docs/operations/dead-letter-replay.md`.

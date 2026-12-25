@@ -74,6 +74,9 @@ sentinel/
 │   │   └── Sentinel.Http.AspNetCore/
 │   └── tests/
 │       └── Sentinel.<Area>.Tests/
+├── tools/                         # operational tools (dead-letter replay); may reference libs, not services
+│   ├── src/Sentinel.DeadLetterReplay/
+│   └── tests/Sentinel.DeadLetterReplay.Tests/
 ├── docs/
 │   ├── RFC-Arquitetura.md
 │   └── diagrams/

@@ -12,6 +12,7 @@ decisões e o estado atual da plataforma.
 | Por que uma decisão foi tomada | [`adr/`](adr/README.md) |
 | Achados de conformidade, contrato v1 comum e itens abertos | [`compliance/services-validation.md`](compliance/services-validation.md) |
 | Contrato e estado detalhado do audit-compliance | [`audit-compliance-service-status.md`](audit-compliance-service-status.md) |
+| Reprocessar mensagens das dead-letters | [`operations/dead-letter-replay.md`](operations/dead-letter-replay.md) |
 | Hooks, subagents e skills do Claude Code | [`claude-code/README.md`](claude-code/README.md) |
 
 Comandos de build, testes e execução local estão no [`README.md`](../README.md) da raiz; o guia técnico condensado

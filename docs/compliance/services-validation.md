@@ -7,7 +7,7 @@
 
 > **Como ler este documento.** O baseline (§2) e a matriz de conformidade (§3) são o retrato da auditoria de 2026-10-24 e não foram atualizados depois. O estado atual de cada achado está nas tabelas das §4 e §5: itens riscados foram resolvidos na fase indicada, e o estado de cada serviço está na seção de estado da implementação de `docs/services/<Serviço>.md`. Revisão de alinhamento da documentação: 2026-11-04.
 
-**Itens abertos em 2026-12-23.** Nenhum: todos os achados das §4 e §5 estão resolvidos, decididos ou encerrados.
+**Itens abertos em 2026-12-25.** Nenhum: todos os achados das §4 e §5 estão resolvidos, decididos ou encerrados.
 
 ## 1. Escopo e método
 
@@ -372,7 +372,7 @@ O consumer (`SensorEventDetectedConsumer.cs`) está conforme: commit manual apó
 | TB-11 | P1 | ~~As migrations do tenants-billing nunca eram aplicadas (nem no startup nem pelo `2-schema.sql`), então no compose o banco `tenants_billing` subia sem tabelas~~ **Resolvido na Fase 6:** seção `tenants_billing` do `2-schema.sql` gerada das migrations (inclui `AddTenantUsage`), testada com Postgres 15.5 | `platform/init-db/postgres/2-schema.sql` | 6 |
 | TB-12 | P3 | ~~Não há rota para suspender, reativar ou cancelar um tenant (`SuspendTenantAsync` não é chamado), nem para listar tenants e planos~~ **Resolvido em 2026-11-02:** `PATCH /tenants/{tenantId}/status` (papel Admin e tenant nas claims) segue o ciclo de vida do agregado (`Canceled` é terminal), grava só se o status guardado ainda é o lido e publica `TenantSuspended`, `TenantReactivated` ou `TenantCanceled`; `GET /tenants` (só os tenants da identidade, ou todos para serviço confiável) e `GET /plans`, paginados e ordenados por nome e id | `TenantsBillingV1Endpoints.cs`, `Tenant.cs`, `PostgresTenantRepository.cs` | concluído |
 | TB-13 | P3 | ~~Restos do template `dotnet new classlib`: `Class1.cs` vazio em `TenantsBilling.Domain` e em `TenantsBilling.Infrastructure`, sem uso (encontrado em 2026-11-26)~~ **Resolvido em 2026-11-27:** removidos os dois `Class1.cs` e também os restos de template em teste (`AlertOrchestrator.UnitTests/Class1.cs` e o `UnitTest1` vazio de `TenantsBilling.UnitTests`) | `TenantsBilling.Domain/Class1.cs`, `TenantsBilling.Infrastructure/Class1.cs` | concluído |
-| TB-14 | P3 | Um uso de um tenant que não existe no tenants-billing vai para a dead-letter com `UNEXPECTED_PROCESSING_ERROR`, como se fosse falha inesperada. Acontece com o tenant de desenvolvimento do Keycloak (`KEYCLOAK_DEV_TENANT_ID`), que não existe no billing | `TenantUsageEventConsumerHostedService.cs:97` | aberto |
+| TB-14 | P3 | ~~Um uso de um tenant que não existe no tenants-billing vai para a dead-letter com `UNEXPECTED_PROCESSING_ERROR`, como se fosse falha inesperada. Acontece com o tenant de desenvolvimento do Keycloak (`KEYCLOAK_DEV_TENANT_ID`), que não existe no billing~~ **Resolvido em 2026-12-25:** o consumidor rejeita esse uso com o código `TENANT_NOT_FOUND` (motivo "The tenant does not exist in tenants-billing"), sem a exceção; continua terminal para o consumidor de DLQ, que não o republica | `TenantUsageEventConsumerHostedService.cs`; `TenantUsageConsumerTests.UnknownTenant_IsDeadLetteredAsTerminal` | Unit |
 
 ### 5.10 audit-compliance
 
