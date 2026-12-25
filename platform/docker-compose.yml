@@ -71,14 +71,14 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${INGESTION_CLIENT_SECRET}
-      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
-      - ConnectionStrings__IngestionReadDatabase=mongodb://ingestion_app:${INGESTION_READ_DB_PASSWORD:-ingestion_read_local}@mongodb:27017/IngestionReadDatabase?authSource=IngestionReadDatabase
+      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      - ConnectionStrings__IngestionReadDatabase=mongodb://ingestion_app:${INGESTION_READ_DB_PASSWORD:?defina INGESTION_READ_DB_PASSWORD no platform/.env}@mongodb:27017/IngestionReadDatabase?authSource=IngestionReadDatabase
       - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - MinIO__Host=${MinIO__Host:-minio}
       - MinIO__Port=${MinIO__Port:-9000}
-      - MinIO__AccessKey=${MINIO_ROOT_USER:-minioadmin}
-      - MinIO__SecretKey=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MinIO__AccessKey=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
+      - MinIO__SecretKey=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
       - Geospatial__BaseUrl=http://geospatial:8080
       - TenantsBilling__BaseUrl=http://tenants-billing:8080
       # Polling (ADR-0005): assinaturas em platform/config/ingestion-polling.json; as chaves vêm do .env.
@@ -133,7 +133,7 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${RISK_CATALOG_CLIENT_SECRET}
-      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
       - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - Redis__MaxMemory=256mb
@@ -197,7 +197,7 @@ services:
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${RISK_EVALUATION_CLIENT_SECRET}
       - Services__RiskCatalog__BaseUrl=http://risk-catalog:8080
-      - ConnectionStrings__MongoDb=mongodb://risk_evaluation_app:${RISK_EVALUATION_DB_PASSWORD:-risk_evaluation_local}@mongodb:27017/RiskEvaluationDatabase?authSource=RiskEvaluationDatabase
+      - ConnectionStrings__MongoDb=mongodb://risk_evaluation_app:${RISK_EVALUATION_DB_PASSWORD:?defina RISK_EVALUATION_DB_PASSWORD no platform/.env}@mongodb:27017/RiskEvaluationDatabase?authSource=RiskEvaluationDatabase
       - ConnectionStrings__Redis=redis:6379
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__RiskUpdatedTopic=risk-updated
@@ -232,7 +232,7 @@ services:
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${ALERT_ORCHESTRATOR_CLIENT_SECRET}
       - Database__UsePostgreSql=true
-      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
       - Cache__UseRedis=true
       - Cache__RedisConnectionString=redis:6379
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
@@ -270,7 +270,7 @@ services:
       - Jwt__Audience=sentinel
       - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
       - Jwt__RequireHttpsMetadata=false
-      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Topic=tenants-billing-events
       - Kafka__AuditTopic=audit-events
@@ -305,7 +305,7 @@ services:
       - Jwt__RequireHttpsMetadata=false
       - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
       - ServiceToken__ClientSecret=${CHANNELS_CLIENT_SECRET}
-      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
       - Redis__Configuration=redis:6379
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
       - Kafka__BootstrapServers=kafka:9092
@@ -358,7 +358,7 @@ services:
       - Kafka__Topic=reporting-events
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
-      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -382,7 +382,7 @@ services:
     container_name: audit-compliance
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - MongoDb__ConnectionString=mongodb://audit_compliance_app:${AUDIT_COMPLIANCE_DB_PASSWORD:-audit_compliance_local}@mongodb:27017/AuditComplianceDatabase?authSource=AuditComplianceDatabase
+      - MongoDb__ConnectionString=mongodb://audit_compliance_app:${AUDIT_COMPLIANCE_DB_PASSWORD:?defina AUDIT_COMPLIANCE_DB_PASSWORD no platform/.env}@mongodb:27017/AuditComplianceDatabase?authSource=AuditComplianceDatabase
       - MongoDb__DatabaseName=AuditComplianceDatabase
       - MongoDb__EnsureIndexesOnStartup=false
       - Kafka__BootstrapServers=kafka:9092
@@ -411,7 +411,7 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-sentinel}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
     ports:
       - "5432:5432"
     volumes:
@@ -425,10 +425,10 @@ services:
     container_name: mongodb
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME:-mongoadmin}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:-mongoadmin}
-      - AUDIT_COMPLIANCE_DB_PASSWORD=${AUDIT_COMPLIANCE_DB_PASSWORD:-audit_compliance_local}
-      - INGESTION_READ_DB_PASSWORD=${INGESTION_READ_DB_PASSWORD:-ingestion_read_local}
-      - RISK_EVALUATION_DB_PASSWORD=${RISK_EVALUATION_DB_PASSWORD:-risk_evaluation_local}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:?defina MONGO_INITDB_ROOT_PASSWORD no platform/.env}
+      - AUDIT_COMPLIANCE_DB_PASSWORD=${AUDIT_COMPLIANCE_DB_PASSWORD:?defina AUDIT_COMPLIANCE_DB_PASSWORD no platform/.env}
+      - INGESTION_READ_DB_PASSWORD=${INGESTION_READ_DB_PASSWORD:?defina INGESTION_READ_DB_PASSWORD no platform/.env}
+      - RISK_EVALUATION_DB_PASSWORD=${RISK_EVALUATION_DB_PASSWORD:?defina RISK_EVALUATION_DB_PASSWORD no platform/.env}
     ports:
       - "27017:27017"
     volumes:
@@ -455,8 +455,8 @@ services:
     image: cgr.dev/chainguard/minio@sha256:e70b2b1e74d79457f808710483bd726ff364529ca30736eaa15a6ab547d3a5a7
     container_name: minio
     environment:
-      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
@@ -657,8 +657,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      # Só valem na criação do usuário admin (volume grafana-data); para trocar depois, ver docs/operations/secret-rotation.md
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD no platform/.env}
       - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
       # Destino dos alertas (ADR-0006); sem valor, as notificações falham e os alertas ficam só no Grafana.
       - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-http://alert-receiver.invalid/sentinel}
