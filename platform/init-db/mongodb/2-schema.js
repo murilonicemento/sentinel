@@ -8,8 +8,8 @@ bdr = db.getSiblingDB("RiskEvaluationDatabase");
 
 bdr.createCollection("RiskEvaluations");
 
-bdr.RiskEvaluations.createIndex({ Id: 1 }, { unique: true });
-bdr.RiskEvaluations.createIndex({ Location: 1 });
+// O driver grava RiskEvaluationEntity.Id em _id, que já é único; as consultas filtram por Latitude e Longitude.
+bdr.RiskEvaluations.createIndex({ Latitude: 1, Longitude: 1 });
 bdr.RiskEvaluations.createIndex({ Timestamp: -1 });
 
 db.climaticEvents.createIndex({EventId: 1}, {unique: true});
