@@ -1,3 +1,4 @@
+using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using RiskEvaluation.Domain.Entities;
 using RiskEvaluation.Domain.Enums;
@@ -8,6 +9,17 @@ namespace RiskEvaluation.Infrastructure.Persistence;
 public class RiskFactorRepository : IRiskFactorRepository
 {
     private readonly IMongoCollection<RiskFactor> _collection;
+
+    static RiskFactorRepository()
+    {
+        // The domain entity has no Mongo id; the server-generated _id is ignored when reading (RE-20). Without this a
+        // single stored factor failed every evaluation, which loads all factors.
+        BsonClassMap.TryRegisterClassMap<RiskFactor>(map =>
+        {
+            map.AutoMap();
+            map.SetIgnoreExtraElements(true);
+        });
+    }
 
     public RiskFactorRepository(IMongoDatabase database)
     {

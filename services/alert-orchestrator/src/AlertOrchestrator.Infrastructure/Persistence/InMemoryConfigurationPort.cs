@@ -18,7 +18,15 @@ public sealed class InMemoryConfigurationPort : IAlertConfigurationPort
         ["earthquake"] = new TriggerRuleConfiguration(0.6, TimeSpan.FromMinutes(10), 2, 1, true, false),
         ["landslide"] = new TriggerRuleConfiguration(0.75, TimeSpan.FromMinutes(20), 2, 1, true, false),
         ["storm"] = new TriggerRuleConfiguration(0.65, TimeSpan.FromMinutes(25), 2, 1, false, false),
-        ["heatwave"] = new TriggerRuleConfiguration(0.7, TimeSpan.FromMinutes(60), 2, 1, false, false)
+        ["heatwave"] = new TriggerRuleConfiguration(0.7, TimeSpan.FromMinutes(60), 2, 1, false, false),
+        // The climatic event types ingestion publishes, lower-cased by risk-evaluation (AO-15): rain, wind and
+        // pressure follow the storm rule, temperature and humidity anomalies the heatwave rule. The disaster types
+        // (flood, wildfire, earthquake, landslide) already match the rules above.
+        ["rainfall"] = new TriggerRuleConfiguration(0.65, TimeSpan.FromMinutes(25), 2, 1, false, false),
+        ["windgust"] = new TriggerRuleConfiguration(0.65, TimeSpan.FromMinutes(25), 2, 1, false, false),
+        ["pressurechange"] = new TriggerRuleConfiguration(0.65, TimeSpan.FromMinutes(25), 2, 1, false, false),
+        ["temperatureanomaly"] = new TriggerRuleConfiguration(0.7, TimeSpan.FromMinutes(60), 2, 1, false, false),
+        ["humidityanomaly"] = new TriggerRuleConfiguration(0.7, TimeSpan.FromMinutes(60), 2, 1, false, false)
     };
 
     private readonly ILogger<InMemoryConfigurationPort> _logger;

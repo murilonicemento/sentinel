@@ -298,7 +298,7 @@ public class RiskEvaluationServiceTests
     }
 
     [Fact]
-    public async Task EvaluateRiskAsync_WhenTheMatrixClassifiesTheEventHigher_RaisesTheLevel()
+    public async Task EvaluateRiskAsync_WhenTheMatrixClassifiesTheEventHigher_RaisesTheLevelAndTheScoreToItsFloor()
     {
         _catalogSnapshotsMock.Setup(x => x.GetLatestAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Catalog());
         SetupNoCacheAndNoGeospatialContext(-10, -40);
@@ -307,8 +307,13 @@ public class RiskEvaluationServiceTests
             new RiskEvents { Flood = new EventDetails { Detected = true, Intensity = 6 } },
             new EvaluationSource(-10, -40, "flood", 6));
 
-        Assert.True(result.Score < 0.3);
+        // The base score of one flood event is below 0.3; the Critical matrix level raises it (RE-20).
         Assert.Equal(RiskLevel.Critical, result.Level);
+        Assert.Equal(RiskCalculationService.ScoreFloor(RiskLevel.Critical), result.Score, ScorePrecision);
+        // The cache keeps the calculated score, not the floor: the floor depends on each event.
+        _cacheMock.Verify(x => x.SetAsync(-10, -40,
+            It.Is<RiskScoreCacheEntry>(e => e.Score < 0.3 && e.Level == "Low"), It.IsAny<TimeSpan?>(),
+            It.IsAny<CancellationToken>()));
     }
 
     [Fact]
@@ -335,7 +340,7 @@ public class RiskEvaluationServiceTests
         var result = await _service.EvaluateRiskAsync(-10, -40, new RiskMetrics(), new RiskEvents(),
             new EvaluationSource(-10, -40, "Flood", 8));
 
-        Assert.Equal(0.1, result.Score);
+        Assert.Equal(0.9, result.Score, ScorePrecision);
         Assert.Equal(RiskLevel.Critical, result.Level);
     }
 

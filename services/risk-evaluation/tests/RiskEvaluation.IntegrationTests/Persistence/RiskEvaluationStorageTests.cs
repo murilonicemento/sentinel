@@ -162,6 +162,21 @@ public class RiskEvaluationStorageTests : IClassFixture<StorageFixture>
     }
 
     [Fact]
+    public async Task RiskFactors_StoredWithAMongoId_AreReadBack()
+    {
+        var repository = new RiskFactorRepository(_fixture.Database);
+        await repository.SaveManyAsync([new RiskFactor(Domain.Enums.RiskFactorType.Rainfall, 0, 0.6)]);
+        // A factor inserted by hand gets a server-generated _id too; reading it used to fail every evaluation (RE-20).
+        await _fixture.Database.GetCollection<BsonDocument>("RiskFactors").InsertOneAsync(
+            new BsonDocument { ["Type"] = (int)Domain.Enums.RiskFactorType.WindGust, ["Value"] = 0, ["Weight"] = 0.3 });
+
+        var factors = await repository.GetAllAsync();
+
+        Assert.Equal(0.6, factors.Single(f => f.Type == Domain.Enums.RiskFactorType.Rainfall).Weight);
+        Assert.Equal(0.3, factors.Single(f => f.Type == Domain.Enums.RiskFactorType.WindGust).Weight);
+    }
+
+    [Fact]
     public async Task CatalogSnapshots_RoundTripAndTheLatestVersionWins()
     {
         var repository = new CatalogSnapshotRepository(_fixture.Database);
