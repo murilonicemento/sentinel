@@ -172,7 +172,7 @@ nomeado pelo client.
 
 - Realm, banco e TLS do Keycloak fora do ambiente local, e o fluxo de login de usuários finais (authorization code com
   PKCE) quando houver um front-end.
-- Rotação periódica dos segredos dos clients de serviço.
+- Rotação periódica dos segredos dos clients de serviço. O procedimento existe desde 2026-12-25 (`docs/operations/secret-rotation.md`, script `platform/scripts/rotate-client-secret.sh`); falta definir a periodicidade e, num Keycloak publicado, habilitar a política de rotação de segredo de cliente, que mantém o segredo anterior válido por um período.
 - ~~Validação de tokens no `api-gateway` (pendência herdada do ADR-0002)~~ resolvido em 2026-12-25 (ver "Atualizações posteriores").
 
 ## Atualizações posteriores

@@ -64,7 +64,7 @@ O fluxo principal é **sensor → avaliação de risco → janela de alerta → 
 | APIs | `http://localhost:7001` a `7009`, ou pelo gateway em `http://localhost:7000/gateway/v1/<serviço>` |
 | Health checks | `/health/live` e `/health/ready` em cada serviço, sem autenticação |
 | Documentação da API (Scalar) | `/scalar` em cada serviço, em ambiente `Development` |
-| Grafana | `http://localhost:3000` (admin / admin), com dashboards e alertas já provisionados |
+| Grafana | `http://localhost:3000` (`GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` do `platform/.env`), com dashboards e alertas já provisionados |
 | Prometheus | `http://localhost:9090` |
 | Kafka UI | `http://localhost:8080` |
 | Kibana | `http://localhost:5601` |
@@ -152,6 +152,7 @@ O ponto de entrada é o [índice da documentação](./docs/README.md).
 - [ADRs](./docs/adr/README.md): índice das decisões de arquitetura, do audit-compliance aos contratos do pipeline (uso, relatórios e auditoria).
 - [Relatório de validação](./docs/compliance/services-validation.md): achados e decisões por serviço, com a lista dos itens abertos no início.
 - [Reprocessar dead-letters](./docs/operations/dead-letter-replay.md): qual caminho usar para cada dead-letter e a ferramenta de replay dirigido.
+- [Rotação de segredos](./docs/operations/secret-rotation.md): como trocar cada segredo do `platform/.env` e as lacunas que ainda existem.
 - [Diagramas](./docs/diagrams/README.md): arquitetura, sequência, domínio e um diagrama de classes por serviço.
 - [CLAUDE.md](./CLAUDE.md): guia técnico condensado do repositório.
 - [Claude Code](./docs/claude-code/README.md): hooks, subagents e skills que aplicam a constituição no desenvolvimento assistido.
