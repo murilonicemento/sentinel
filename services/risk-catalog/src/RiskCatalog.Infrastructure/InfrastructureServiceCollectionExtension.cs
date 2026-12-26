@@ -14,6 +14,7 @@ using RiskCatalog.Infrastructure.Persistence.DatabaseContext;
 using RiskCatalog.Infrastructure.Persistence.Repositories;
 using StackExchange.Redis;
 using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace RiskCatalog.Infrastructure;
 
@@ -71,7 +72,7 @@ public static class InfrastructureServiceCollectionExtension
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
                 return new ProducerBuilder<Null, string>(config).Build();
             })

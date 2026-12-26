@@ -17,8 +17,11 @@ using Sentinel.Auditing;
 using Sentinel.Observability;
 using Sentinel.Http;
 using Sentinel.Security.AspNetCore;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
 
 // Add services to the container.
 builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapperFilter>(); });

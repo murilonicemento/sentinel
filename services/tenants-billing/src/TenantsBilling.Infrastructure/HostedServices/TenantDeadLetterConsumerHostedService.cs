@@ -50,7 +50,7 @@ public sealed class TenantDeadLetterConsumerHostedService : BackgroundService
             EnableIdempotence = true,
             Acks = Acks.All,
             MessageTimeoutMs = 30_000
-        }).Build();
+        }.WithSentinelSecurity()).Build();
         var consumer = new ConsumerBuilder<Ignore, string>(ReliableConsumerLoop.CreateConfig(bootstrapServers, groupId))
             .SetErrorHandler((_, error) => _logger.LogError("Kafka consumer error: {Reason}", error.Reason))
             .Build();

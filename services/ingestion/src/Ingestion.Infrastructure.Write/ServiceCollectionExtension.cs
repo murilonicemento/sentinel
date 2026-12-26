@@ -28,6 +28,7 @@ using Polly.Extensions.Http;
 using Polly.Retry;
 using StackExchange.Redis;
 using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace Ingestion.Infrastructure.Write;
 
@@ -95,7 +96,7 @@ public static class ServiceCollectionExtension
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
                 return new ProducerBuilder<Null, string>(config).Build();
             })

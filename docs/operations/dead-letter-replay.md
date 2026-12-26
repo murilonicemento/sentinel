@@ -37,9 +37,13 @@ payloads na saída, porque as dead-letters levam dados dos tenants; o acesso a e
 
 1. Corrija a causa e faça o deploy da correção.
 2. Liste o que seria reprocessado (sem `--execute`, a ferramenta só lista). Fora do compose, use o endereço do Kafka do
-   ambiente; no compose, o listener do host é `localhost:9093`.
+   ambiente; no compose, o listener do host é `localhost:9093`. O Kafka exige o usuário SASL/SCRAM `dead-letter-replay`,
+   que só lê as dead-letters da tabela acima e só publica nos tópicos de origem delas
+   (`platform/init-db/kafka/topics-and-acls.sh`). A ferramenta lê as credenciais do ambiente, nunca da linha de comando:
 
    ```bash
+   export KafkaSecurity__Username=dead-letter-replay
+   export KafkaSecurity__Password="$(grep '^KAFKA_DEAD_LETTER_REPLAY_PASSWORD=' platform/.env | cut -d= -f2-)"
    dotnet run --project tools/src/Sentinel.DeadLetterReplay -- \
      --bootstrap-servers localhost:9093 --dead-letter-topic risk-evaluation-dead-letter
    ```

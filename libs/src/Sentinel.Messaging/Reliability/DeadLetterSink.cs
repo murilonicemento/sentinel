@@ -24,7 +24,7 @@ public sealed class KafkaDeadLetterSink : IDeadLetterSink, IDisposable
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30_000
-        }).Build();
+        }.WithSentinelSecurity()).Build();
     }
 
     public async Task PublishAsync(DeadLetterEnvelope envelope, Headers? originalHeaders,

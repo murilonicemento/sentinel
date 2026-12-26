@@ -12,6 +12,7 @@ using TenantsBilling.Infrastructure.Messaging.Outbox;
 using TenantsBilling.Infrastructure.Persistence;
 using TenantsBilling.Infrastructure.Persistence.Repositories;
 using Sentinel.Auditing;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure;
 
@@ -58,7 +59,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ITenantUsageRepository, InMemoryTenantUsageRepository>();
             services.AddSingleton<IUnitOfWork, InMemoryUnitOfWork>();
             services.AddSingleton<IProducer<Null, string>>(_ =>
-                new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafkaBootstrapServers })
+                new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafkaBootstrapServers }.WithSentinelSecurity())
                     .Build());
             services.AddSingleton<ITenantEventPublisher>(sp =>
                 new KafkaTenantEventPublisher(sp.GetRequiredService<IProducer<Null, string>>(), kafkaTopic));

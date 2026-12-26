@@ -73,11 +73,11 @@ public sealed class SigningKeyRotationTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// IdentityModel keeps the previous configuration as "last known good" for an hour, so a token signed before the
-    /// key change is still accepted until it expires (Keycloak issues them for 5 minutes).
+    /// A key the identity provider no longer publishes stops validating tokens at once, without IdentityModel's
+    /// "last known good" configuration accepting them for up to an hour.
     /// </summary>
     [Fact]
-    public async Task TokenSignedWithThePreviousKey_IsAcceptedUntilItExpires()
+    public async Task TokenSignedWithAKeyTheProviderDropped_IsRefused()
     {
         var previous = _idp.Token();
         Assert.Equal(HttpStatusCode.OK, await CallAsync(previous));
@@ -85,7 +85,7 @@ public sealed class SigningKeyRotationTests : IAsyncLifetime
         _idp.Rotate();
         Assert.Equal(HttpStatusCode.OK, await CallAsync(_idp.Token()));
 
-        Assert.Equal(HttpStatusCode.OK, await CallAsync(previous));
+        Assert.Equal(HttpStatusCode.Unauthorized, await CallAsync(previous));
     }
 
     [Fact]

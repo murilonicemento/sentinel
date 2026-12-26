@@ -23,6 +23,7 @@ using Sentinel.Auditing;
 using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Http;
+using Sentinel.Messaging;
 
 namespace Ingestion.Api;
 
@@ -31,6 +32,8 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        // Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+        KafkaClientSecurity.Configure(builder.Configuration);
         AddPollingSubscriptionsFile(builder);
 
         Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;

@@ -10,8 +10,11 @@ using Sentinel.Observability;
 using Sentinel.Http;
 using Sentinel.Auditing;
 using TenantsBilling.Application.Auditing;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
 
 builder.AddSentinelObservability("tenants-billing");
 builder.Services.AddOpenApi(options => options

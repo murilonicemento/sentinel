@@ -14,7 +14,7 @@ public sealed class KafkaEventPublisher : IEventPublisher
 
     public KafkaEventPublisher(string bootstrapServers, string topic, ILogger<KafkaEventPublisher> logger)
     {
-        var config = new ProducerConfig { BootstrapServers = bootstrapServers };
+        var config = new ProducerConfig { BootstrapServers = bootstrapServers }.WithSentinelSecurity();
         _producer = new ProducerBuilder<string, string>(config).Build();
         _topic = topic;
         _logger = logger;

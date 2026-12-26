@@ -31,7 +31,7 @@ public sealed class KafkaReportingReplayPublisher : IReportingReplayPublisher
             Acks = Acks.All,
             MessageSendMaxRetries = 3,
             RetryBackoffMs = 1000
-        };
+        }.WithSentinelSecurity();
 
         using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
         var messageBody = ReportingKafkaConsumerHostedService.BuildReprocessingMessage(payload, sourceTopic, requestedBy);

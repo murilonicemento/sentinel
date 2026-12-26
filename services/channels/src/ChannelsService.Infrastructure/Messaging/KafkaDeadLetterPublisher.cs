@@ -35,7 +35,7 @@ public sealed class KafkaDeadLetterPublisher : IDeadLetterPublisher, IAsyncDispo
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        };
+        }.WithSentinelSecurity();
 
         _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
     }

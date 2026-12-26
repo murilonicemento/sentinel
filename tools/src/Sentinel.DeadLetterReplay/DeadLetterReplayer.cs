@@ -1,4 +1,5 @@
 using Confluent.Kafka;
+using Sentinel.Messaging;
 
 namespace Sentinel.DeadLetterReplay;
 
@@ -22,7 +23,7 @@ internal sealed class DeadLetterReplayer(ReplayOptions options, TextWriter outpu
             EnableAutoCommit = false,
             EnableAutoOffsetStore = false,
             AutoOffsetReset = AutoOffsetReset.Earliest
-        }).Build();
+        }.WithSentinelSecurity()).Build();
         using var producer = options.Execute
             ? new ProducerBuilder<string?, string>(new ProducerConfig
             {
@@ -30,7 +31,7 @@ internal sealed class DeadLetterReplayer(ReplayOptions options, TextWriter outpu
                 Acks = Acks.All,
                 EnableIdempotence = true,
                 MessageTimeoutMs = 30_000
-            }).Build()
+            }.WithSentinelSecurity()).Build()
             : null;
 
         // Only up to the end the topic has now: dead letters that arrive while the tool runs wait for the next run.
@@ -109,7 +110,7 @@ internal sealed class DeadLetterReplayer(ReplayOptions options, TextWriter outpu
 
     private List<int> ReadPartitions()
     {
-        using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = options.BootstrapServers })
+        using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = options.BootstrapServers }.WithSentinelSecurity())
             .Build();
         var topic = admin.GetMetadata(options.DeadLetterTopic, TimeSpan.FromSeconds(10)).Topics.Single();
         if (topic.Error.IsError)

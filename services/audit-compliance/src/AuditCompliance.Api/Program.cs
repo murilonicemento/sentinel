@@ -15,8 +15,11 @@ using Sentinel.Metering;
 using Sentinel.Observability;
 using Sentinel.Security.AspNetCore;
 using Sentinel.Http;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
 
 builder.AddSentinelObservability("audit-compliance", activitySources: [AuditTelemetry.ActivitySourceName],
     meters: [AuditMetrics.MeterName, "Microsoft.AspNetCore.Server.Kestrel"]);

@@ -100,6 +100,9 @@ services:
       - Polling__Rainfall__ApiKey=${POLLING_STORMGLASS_API_KEY:-}
       - Polling__PressureChange__Enabled=${POLLING_PRESSURE_CHANGE_ENABLED:-false}
       - Polling__PressureChange__ApiKey=${POLLING_STORMGLASS_API_KEY:-}
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=ingestion
+      - KafkaSecurity__Password=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     volumes:
@@ -150,6 +153,9 @@ services:
       - Redis__MaxMemory=256mb
       - Redis__EvictionPolicy=allkeys-lru
       - GEOSPATIAL_SERVICE_URL=http://geospatial:8080
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=risk-catalog
+      - KafkaSecurity__Password=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -180,6 +186,9 @@ services:
       - Elasticsearch__Url=http://elasticsearch:9200
       - Elasticsearch__DefaultIndex=geospatial-events-v2
       - ConnectionStrings__Kafka=kafka:9092
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=geospatial
+      - KafkaSecurity__Password=${KAFKA_GEOSPATIAL_PASSWORD:?defina KAFKA_GEOSPATIAL_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -213,6 +222,9 @@ services:
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__RiskUpdatedTopic=risk-updated
       - Kafka__GroupId=risk-evaluation-group
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=risk-evaluation
+      - KafkaSecurity__Password=${KAFKA_RISK_EVALUATION_PASSWORD:?defina KAFKA_RISK_EVALUATION_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -256,6 +268,9 @@ services:
       - Kafka__Topics__TenantUsage=tenant-usage-events
       - Kafka__Topics__Reporting=reporting-events
       - Kafka__Topics__Audit=audit-events
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=alert-orchestrator
+      - KafkaSecurity__Password=${KAFKA_ALERT_ORCHESTRATOR_PASSWORD:?defina KAFKA_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -290,6 +305,9 @@ services:
       - Kafka__ReplayTopic=tenant-usage-events-replay
       - Kafka__ConsumerGroupId=tenants-billing-consumer-group
       - Kafka__DeadLetterConsumerGroupId=tenants-billing-dlq-group
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=tenants-billing
+      - KafkaSecurity__Password=${KAFKA_TENANTS_BILLING_PASSWORD:?defina KAFKA_TENANTS_BILLING_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -327,6 +345,9 @@ services:
       - Kafka__AlertCommandsTopic=alert-commands
       - Kafka__TenantUsageTopic=tenant-usage-events
       - Kafka__ReportingTopic=reporting-events
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=channels
+      - KafkaSecurity__Password=${KAFKA_CHANNELS_PASSWORD:?defina KAFKA_CHANNELS_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
       # Provider credentials are optional locally; without them deliveries fail and go to notification-events-dlq.
@@ -370,6 +391,9 @@ services:
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
       - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=reporting_app;Password=${REPORTING_DB_PASSWORD:?defina REPORTING_DB_PASSWORD no platform/.env}
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=reporting
+      - KafkaSecurity__Password=${KAFKA_REPORTING_PASSWORD:?defina KAFKA_REPORTING_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -405,6 +429,9 @@ services:
       - Jwt__Audience=sentinel
       - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
       - Jwt__RequireHttpsMetadata=false
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/topics-and-acls.sh.
+      - KafkaSecurity__Username=audit-compliance
+      - KafkaSecurity__Password=${KAFKA_AUDIT_COMPLIANCE_PASSWORD:?defina KAFKA_AUDIT_COMPLIANCE_PASSWORD no platform/.env}
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
@@ -510,15 +537,27 @@ services:
     environment:
       - KAFKA_BROKER_ID=1
       - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
-      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9093
-      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # SASL/SCRAM-SHA-512 nos dois listeners (rede interna e host) e ACLs por serviço (init-db/kafka).
+      - KAFKA_LISTENERS=INTERNAL://0.0.0.0:9092,HOST://0.0.0.0:9093
+      - KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:9092,HOST://localhost:9093
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:SASL_PLAINTEXT,HOST:SASL_PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL
+      - KAFKA_SASL_ENABLED_MECHANISMS=SCRAM-SHA-512
+      - KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL=SCRAM-SHA-512
+      - KAFKA_LISTENER_NAME_INTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";
+      - KAFKA_LISTENER_NAME_HOST_SCRAM___SHA___512_SASL_JAAS_CONFIG=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";
+      - KAFKA_AUTHORIZER_CLASS_NAME=kafka.security.authorizer.AclAuthorizer
+      - KAFKA_SUPER_USERS=User:admin
+      - KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND=false
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
     ports:
       - "9092:9092"
       - "9093:9093"
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_started
+      kafka-scram-init:
+        condition: service_completed_successfully
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -528,73 +567,44 @@ services:
     environment:
       - ZOOKEEPER_CLIENT_PORT=2181
       - ZOOKEEPER_TICK_TIME=2000
-    ports:
-      - "2181:2181"
+    # Sem porta no host: as credenciais SCRAM e as ACLs do Kafka ficam aqui, e o ZooKeeper não tem autenticação.
     restart: unless-stopped
     networks:
       - sentinel-network
+  kafka-scram-init:
+    # Usuários SASL/SCRAM do Kafka, um por serviço (init-db/kafka/scram-users.sh), criados no ZooKeeper antes do broker.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/scram-users.sh"]
+    environment:
+      - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
+      - KAFKA_INGESTION_PASSWORD=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
+      - KAFKA_RISK_CATALOG_PASSWORD=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
+      - KAFKA_GEOSPATIAL_PASSWORD=${KAFKA_GEOSPATIAL_PASSWORD:?defina KAFKA_GEOSPATIAL_PASSWORD no platform/.env}
+      - KAFKA_RISK_EVALUATION_PASSWORD=${KAFKA_RISK_EVALUATION_PASSWORD:?defina KAFKA_RISK_EVALUATION_PASSWORD no platform/.env}
+      - KAFKA_ALERT_ORCHESTRATOR_PASSWORD=${KAFKA_ALERT_ORCHESTRATOR_PASSWORD:?defina KAFKA_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
+      - KAFKA_CHANNELS_PASSWORD=${KAFKA_CHANNELS_PASSWORD:?defina KAFKA_CHANNELS_PASSWORD no platform/.env}
+      - KAFKA_REPORTING_PASSWORD=${KAFKA_REPORTING_PASSWORD:?defina KAFKA_REPORTING_PASSWORD no platform/.env}
+      - KAFKA_TENANTS_BILLING_PASSWORD=${KAFKA_TENANTS_BILLING_PASSWORD:?defina KAFKA_TENANTS_BILLING_PASSWORD no platform/.env}
+      - KAFKA_AUDIT_COMPLIANCE_PASSWORD=${KAFKA_AUDIT_COMPLIANCE_PASSWORD:?defina KAFKA_AUDIT_COMPLIANCE_PASSWORD no platform/.env}
+      - KAFKA_DEAD_LETTER_REPLAY_PASSWORD=${KAFKA_DEAD_LETTER_REPLAY_PASSWORD:?defina KAFKA_DEAD_LETTER_REPLAY_PASSWORD no platform/.env}
+    volumes:
+      - ./init-db/kafka:/init:ro
+    depends_on:
+      - zookeeper
+    restart: "no"
+    networks:
+      - sentinel-network
   kafka-init:
-    image: confluentinc/cp-kafka:latest
+    # Tópicos e ACLs (init-db/kafka/topics-and-acls.sh), como admin.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/topics-and-acls.sh"]
+    environment:
+      - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
+    volumes:
+      - ./init-db/kafka:/init:ro
     depends_on:
       - kafka
-    entrypoint: ["/bin/sh", "-c"]
-    command: |
-      "
-      echo 'Esperando Kafka subir...'
-      sleep 10
-
-      echo 'Criando tópicos...'
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-catalog-published --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic disaster-event-detected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic climatic-event-detected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-evaluated --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic geospatial-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-updated --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-orchestrator-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-commands --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenants-billing-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events-replay --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events-replay --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-orchestrator-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-evaluation-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic notification-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic notification-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic channels-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events-replay --partitions 1 --replication-factor 1
-
-      echo 'Tópicos criados:'
-      kafka-topics --bootstrap-server kafka:9092 --list
-      "
-    restart: no
+    restart: "no"
     networks:
       - sentinel-network
   kafkaui:
@@ -609,6 +619,9 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_PLAINTEXT
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: SCRAM-SHA-512
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";'
     restart: unless-stopped
     networks:
       - sentinel-network

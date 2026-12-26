@@ -55,7 +55,7 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             AllowAutoCreateTopics = true,
             EnablePartitionEof = true,
             TopicMetadataRefreshIntervalMs = ReliableConsumerLoop.TopicMetadataRefreshIntervalMs
-        };
+        }.WithSentinelSecurity();
 
         var deadLetterTopic = _configuration["Kafka:DeadLetterTopic"] ?? "reporting-events-dead-letter";
         var maxAttempts = int.TryParse(_configuration["Kafka:MaxProcessingAttempts"], out var attempts) && attempts > 0 ? attempts : 3;
@@ -417,7 +417,7 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             Acks = Acks.All,
             MessageSendMaxRetries = 3,
             RetryBackoffMs = 1000
-        };
+        }.WithSentinelSecurity();
 
         using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
         var messageBody = BuildDeadLetterMessage(payload, sourceTopic, reason, attempts, partition, offset);

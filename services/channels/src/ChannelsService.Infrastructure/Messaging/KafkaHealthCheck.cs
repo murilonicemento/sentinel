@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Confluent.Kafka;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure.Messaging;
 
@@ -37,7 +38,7 @@ public sealed class KafkaHealthCheck : IHealthCheck
             using var adminClient = new AdminClientBuilder(new ClientConfig
             {
                 BootstrapServers = bootstrapServers
-            }).Build();
+            }.WithSentinelSecurity()).Build();
 
             var metadata = adminClient.GetMetadata(TimeSpan.FromSeconds(5));
             var topicMetadata = metadata.Topics.FirstOrDefault(t => string.Equals(t.Topic, topic, StringComparison.OrdinalIgnoreCase));

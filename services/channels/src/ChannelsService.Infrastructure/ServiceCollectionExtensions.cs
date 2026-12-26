@@ -16,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sentinel.Auditing;
 using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure;
 
@@ -84,7 +85,7 @@ public static class ServiceCollectionExtensions
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
                 return new ProducerBuilder<Null, string>(config).Build();
             })
