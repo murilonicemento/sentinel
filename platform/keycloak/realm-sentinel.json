@@ -457,5 +457,45 @@
         }
       }
     ]
+  },
+  "clientProfiles": {
+    "profiles": [
+      {
+        "name": "sentinel-service-secret-rotation",
+        "description": "Rotação de segredo dos clientes de serviço com sobreposição: ao gerar um segredo novo, o anterior vale por mais 1 h (docs/operations/secret-rotation.md). O segredo não vence sozinho (10 anos): a troca é feita pelo platform/scripts/rotate-client-secret.sh.",
+        "executors": [
+          {
+            "executor": "secret-rotation",
+            "configuration": {
+              "expiration-period": "315360000",
+              "rotated-expiration-period": "3600",
+              "remaining-rotation-period": "864000"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "clientPolicies": {
+    "policies": [
+      {
+        "name": "sentinel-service-secret-rotation",
+        "description": "Clientes confidenciais (os clientes de serviço) usam o perfil sentinel-service-secret-rotation.",
+        "enabled": true,
+        "conditions": [
+          {
+            "condition": "client-access-type",
+            "configuration": {
+              "type": [
+                "confidential"
+              ]
+            }
+          }
+        ],
+        "profiles": [
+          "sentinel-service-secret-rotation"
+        ]
+      }
+    ]
   }
 }

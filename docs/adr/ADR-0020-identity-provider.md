@@ -172,7 +172,7 @@ nomeado pelo client.
 
 - Realm, banco e TLS do Keycloak fora do ambiente local, e o fluxo de login de usuários finais (authorization code com
   PKCE) quando houver um front-end.
-- Rotação periódica dos segredos dos clients de serviço. O procedimento existe desde 2026-12-25 (`docs/operations/secret-rotation.md`, script `platform/scripts/rotate-client-secret.sh`); falta definir a periodicidade e, num Keycloak publicado, habilitar a política de rotação de segredo de cliente, que mantém o segredo anterior válido por um período.
+- Rotação periódica dos segredos dos clients de serviço. O procedimento existe desde 2026-12-25 (`docs/operations/secret-rotation.md`, script `platform/scripts/rotate-client-secret.sh`); falta definir a periodicidade. A política de rotação com sobreposição está no realm desde 2026-12-26 (ver "Atualizações posteriores").
 - ~~Validação de tokens no `api-gateway` (pendência herdada do ADR-0002)~~ resolvido em 2026-12-25 (ver "Atualizações posteriores").
 
 ## Atualizações posteriores
@@ -196,3 +196,11 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   token depois de uma troca de chave voltava a receber `401`: era a falha intermitente de `SigningKeyRotationTests` no
   CI. O switch passou para o `runtimeconfig.json` de todo host (`Directory.Build.props`, copiado pelos Dockerfiles), e o
   `SetSwitch` ficou só para hosts de fora do repositório.
+- **Segredo anterior válido durante a rotação (2026-12-26, X-44).** Trocar o segredo de um client de serviço recusava
+  o antigo na hora, e o serviço, que ainda o usava, não renovava o token até ser recriado. O realm passou a ter a
+  política `sentinel-service-secret-rotation` (`clientPolicies` e `clientProfiles` em
+  `platform/keycloak/realm-sentinel.json`, executor `secret-rotation` do Keycloak, feature suportada e ligada por
+  padrão), aplicada aos clients confidenciais: um segredo gerado pelo Keycloak deixa o anterior válido por mais 1 h
+  (`rotated-expiration-period`). O segredo não vence sozinho (`expiration-period` de 10 anos): a troca continua sendo
+  feita pelo operador, com `platform/scripts/rotate-client-secret.sh`, que agora gera o segredo pelo Keycloak, grava o
+  `.env`, recria o serviço e só então revoga o anterior.
