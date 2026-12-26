@@ -189,3 +189,10 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
 
   A ordem do pipeline é limitação de taxa, autenticação, autorização e Ocelot. Assim, uma rajada de tokens inválidos
   também conta no limite por IP. Health checks e `/metrics` continuam sem token.
+- **Switch de releitura bloqueante em toda a partida do processo (2026-12-26, X-40).** O IdentityModel lê
+  `Switch.Microsoft.IdentityModel.UpdateConfigAsBlocking` uma vez só, quando cria o primeiro `JsonWebTokenHandler` ou
+  `ConfigurationManager`, e guarda o valor. O `AppContext.SetSwitch` de `AddSentinelAuthentication` chegava tarde quando
+  algo criava um deles antes (nos testes, o `JsonWebTokenHandler` estático do `TestIdentityProvider`), e o primeiro
+  token depois de uma troca de chave voltava a receber `401`: era a falha intermitente de `SigningKeyRotationTests` no
+  CI. O switch passou para o `runtimeconfig.json` de todo host (`Directory.Build.props`, copiado pelos Dockerfiles), e o
+  `SetSwitch` ficou só para hosts de fora do repositório.

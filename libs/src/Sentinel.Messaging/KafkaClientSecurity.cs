@@ -7,8 +7,10 @@ namespace Sentinel.Messaging;
 /// The Kafka credentials of this process. Each service is one Kafka principal (SASL/SCRAM user, whose ACLs list the
 /// topics and consumer groups it may use), so the credentials are read once at startup from the
 /// <c>KafkaSecurity</c> section and applied to every producer, consumer and admin client with
-/// <see cref="WithSentinelSecurity{TConfig}"/>. Without <c>KafkaSecurity:Username</c> the clients connect without
-/// authentication, as local runs and Testcontainers brokers do.
+/// <see cref="WithSentinelSecurity{TConfig}"/>. With <c>KafkaSecurity:CaLocation</c> (the PEM file of the CA that signed
+/// the broker certificate) the connection uses TLS and checks the broker's certificate and host name (ADR-0021). Without
+/// <c>KafkaSecurity:Username</c> the clients connect without authentication, and without <c>CaLocation</c> without TLS,
+/// as local runs and Testcontainers brokers do.
 /// </summary>
 public static class KafkaClientSecurity
 {
@@ -23,10 +25,15 @@ public static class KafkaClientSecurity
     public static void Configure(IConfiguration configuration)
     {
         var section = configuration.GetSection(SectionName);
+        var caLocation = section["CaLocation"];
+        if (string.IsNullOrWhiteSpace(caLocation)) caLocation = null;
+        else if (!File.Exists(caLocation))
+            throw new InvalidOperationException($"{SectionName}:CaLocation names a file that does not exist.");
+
         var username = section["Username"];
         if (string.IsNullOrWhiteSpace(username))
         {
-            _settings = null;
+            _settings = caLocation is null ? null : new Settings(null, null, SaslMechanism.ScramSha512, caLocation);
             return;
         }
 
@@ -41,7 +48,7 @@ public static class KafkaClientSecurity
             throw new InvalidOperationException(
                 $"{SectionName}:Mechanism must be one of {string.Join(", ", Enum.GetNames<SaslMechanism>())}.");
 
-        _settings = new Settings(username, secret, mechanism);
+        _settings = new Settings(username, secret, mechanism, caLocation);
     }
 
     /// <summary>The Kafka principal of this process, or <c>null</c> when it connects without authentication.</summary>
@@ -52,7 +59,21 @@ public static class KafkaClientSecurity
     {
         if (_settings is not { } settings) return config;
 
-        config.SecurityProtocol = SecurityProtocol.SaslPlaintext;
+        var tls = settings.CaLocation is not null;
+        if (tls)
+        {
+            config.SslCaLocation = settings.CaLocation;
+            config.EnableSslCertificateVerification = true;
+            config.SslEndpointIdentificationAlgorithm = SslEndpointIdentificationAlgorithm.Https;
+        }
+
+        if (settings.Username is null)
+        {
+            config.SecurityProtocol = SecurityProtocol.Ssl;
+            return config;
+        }
+
+        config.SecurityProtocol = tls ? SecurityProtocol.SaslSsl : SecurityProtocol.SaslPlaintext;
         config.SaslMechanism = settings.Mechanism;
         config.SaslUsername = settings.Username;
         config.SaslPassword = settings.Secret;
@@ -62,7 +83,7 @@ public static class KafkaClientSecurity
     /// <summary>Forgets the credentials. For tests only.</summary>
     public static void Reset() => _settings = null;
 
-    private sealed record Settings(string Username, string Secret, SaslMechanism Mechanism)
+    private sealed record Settings(string? Username, string? Secret, SaslMechanism Mechanism, string? CaLocation)
     {
         // Keeps the secret out of logs and exception messages if the record is ever printed.
         public override string ToString() => $"{Username} ({Mechanism})";

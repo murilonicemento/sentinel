@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Runtime switches every host of the repository starts with (written to each executable's and test project's
+    runtimeconfig.json, so they hold before any code runs).
+
+    UpdateConfigAsBlocking: a token signed with a key the API does not know yet (the identity provider rotated its keys)
+    waits for the JWKS reread instead of being refused with 401 while the reread runs in the background (ADR-0020).
+    IdentityModel reads the switch once, when its first JsonWebTokenHandler or ConfigurationManager is created, and keeps
+    the value: AddSentinelAuthentication also sets it, but only in time if nothing in the process created one before.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Switch.Microsoft.IdentityModel.UpdateConfigAsBlocking" Value="true" />
+  </ItemGroup>
+</Project>

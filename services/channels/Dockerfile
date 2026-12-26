@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY --from=repo-root Directory.Packages.props /
+COPY --from=repo-root Directory.Build.props /
 # Shared technical libraries (ADR-0017), at the path the ProjectReferences resolve to from /src.
 COPY --from=repo-root libs /libs
 COPY ["src/ChannelsService.Api/ChannelsService.Api.csproj", "src/ChannelsService.Api/"]

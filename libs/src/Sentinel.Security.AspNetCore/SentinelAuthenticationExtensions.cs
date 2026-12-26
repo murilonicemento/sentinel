@@ -32,7 +32,10 @@ public static class SentinelAuthenticationExtensions
         // rereads the JWKS and validates again; by default the reread runs in the background and the token is checked
         // against the old keys, so the first request after a key change was refused with 401. Blocking makes that
         // request wait for the new keys. Rereads stay limited to one per RefreshInterval (5 min), so tokens with keys
-        // the provider never published do not reach it on every request.
+        // the provider never published do not reach it on every request. IdentityModel reads the switch once, when its
+        // first token handler or configuration manager is created, so the hosts of this repository get it from
+        // runtimeconfig.json (Directory.Build.props); setting it here covers a host without that file, as long as
+        // nothing created one of them before.
         AppContext.SetSwitch(UpdateConfigAsBlockingSwitch, true);
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

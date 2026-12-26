@@ -159,3 +159,28 @@ public sealed class SigningKeyRotationTests : IAsyncLifetime
         }
     }
 }
+
+public sealed class BlockingKeyRefreshSwitchTests
+{
+    /// <summary>
+    /// IdentityModel reads UpdateConfigAsBlocking once, when its first token handler or configuration manager is
+    /// created, and keeps the value. A JsonWebTokenHandler created before AddSentinelAuthentication (as
+    /// TestIdentityProvider's static one) used to fix it at false for the process, and the first token after a rotation
+    /// was refused whenever another test class started first. In a class of its own, with no setup, so nothing sets the
+    /// switch before the handler below is created. The switch now comes from runtimeconfig.json
+    /// (Directory.Build.props), so it holds whatever runs first. Reads IdentityModel's internal value on purpose: it is
+    /// the one the configuration manager uses.
+    /// </summary>
+    [Fact]
+    public void BlockingKeyRefresh_HoldsForTheWholeProcess()
+    {
+        _ = new JsonWebTokenHandler();
+        var switches = typeof(SecurityKey).Assembly.GetType("Microsoft.IdentityModel.Tokens.AppContextSwitches");
+        var blocking = switches?.GetProperty("UpdateConfigAsBlocking",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public |
+            System.Reflection.BindingFlags.NonPublic);
+
+        Assert.NotNull(blocking);
+        Assert.Equal(true, blocking.GetValue(null));
+    }
+}

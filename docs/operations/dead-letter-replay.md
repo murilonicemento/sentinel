@@ -39,11 +39,15 @@ payloads na saída, porque as dead-letters levam dados dos tenants; o acesso a e
 2. Liste o que seria reprocessado (sem `--execute`, a ferramenta só lista). Fora do compose, use o endereço do Kafka do
    ambiente; no compose, o listener do host é `localhost:9093`. O Kafka exige o usuário SASL/SCRAM `dead-letter-replay`,
    que só lê as dead-letters da tabela acima e só publica nos tópicos de origem delas
-   (`platform/init-db/kafka/acls.sh`). A ferramenta lê as credenciais do ambiente, nunca da linha de comando:
+   (`platform/init-db/kafka/acls.sh`). A ferramenta lê as credenciais do ambiente, nunca da linha de comando. O listener
+   usa TLS: `KafkaSecurity__CaLocation` aponta para o `ca.crt` da CA local (copiado do volume `kafka-ca`,
+   `docs/operations/secret-rotation.md`); sem ele a ferramenta tenta sem TLS e o broker recusa a conexão:
 
    ```bash
+   docker run --rm -v platform_kafka-ca:/ca:ro --entrypoint cat confluentinc/cp-kafka:7.6.0 /ca/ca.crt > /tmp/sentinel-kafka-ca.crt
    export KafkaSecurity__Username=dead-letter-replay
    export KafkaSecurity__Password="$(grep '^KAFKA_DEAD_LETTER_REPLAY_PASSWORD=' platform/.env | cut -d= -f2-)"
+   export KafkaSecurity__CaLocation=/tmp/sentinel-kafka-ca.crt
    dotnet run --project tools/src/Sentinel.DeadLetterReplay -- \
      --bootstrap-servers localhost:9093 --dead-letter-topic risk-evaluation-dead-letter
    ```

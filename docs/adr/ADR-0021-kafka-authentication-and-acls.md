@@ -76,3 +76,10 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   `platform/init-db/kafka/acls.sh`, gravadas no ZooKeeper pelo `kafka-security-init` (antes `kafka-scram-init`) logo
   depois dos usuários e antes do broker subir; o `kafka-init` cria só os tópicos (`topics.sh`). As decisões 2 e 3
   continuam valendo com esses nomes.
+- **TLS nos listeners (2026-12-26, X-41).** Por decisão do mantenedor, os dois listeners do broker passaram para
+  `SASL_SSL`: o SCRAM continua autenticando cada serviço, agora dentro de TLS. O `kafka-certs-init`
+  (`platform/init-db/kafka/certs.sh`) cria uma CA local e o certificado do broker (nomes `kafka` e `localhost`) em
+  volumes próprios; os clientes recebem só o `ca.crt`, por `KafkaSecurity:CaLocation`, e validam o certificado e o nome
+  do broker (`KafkaClientSecurity` usa `SASL_SSL` quando o arquivo é configurado e falha na subida se ele não existe).
+  Sem `CaLocation` nada muda, como nos brokers do Testcontainers. Não há mTLS: a identidade de cada serviço continua
+  sendo o usuário SCRAM. A autenticação do ZooKeeper (ou KRaft) segue pendente.
