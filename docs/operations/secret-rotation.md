@@ -10,8 +10,9 @@ ainda não existem: não há gerenciador de segredos configurado (ver [Lacunas](
 
 - **Ordem:** crie o segredo novo, aplique-o em quem o valida, atualize quem o usa, confira que funciona e só então
   revogue o antigo (`.claude/rules/backward-compatibility.md`). Quando o sistema que valida aceita um só valor por vez
-  (todos os itens abaixo, exceto as chaves de provedores que aceitam duas ativas), a troca no validador e a recriação de
-  quem usa ficam no mesmo passo, uma logo depois da outra.
+  (todos os itens abaixo, exceto os segredos de cliente do Keycloak, cujo anterior vale por 1 h, e as chaves de
+  provedores que aceitam duas ativas), a troca no validador e a recriação de quem usa ficam no mesmo passo, uma logo
+  depois da outra.
 - **Nunca** imprima, registre em log ou cole em ticket um segredo. Gere com `openssl rand -base64 48 | tr -d '/+=\n'`.
 - **Suspeita de vazamento:** rotacione na hora e trate como incidente (`.claude/rules/security.md`, "Security Incident
   Escalation").
@@ -46,27 +47,36 @@ ainda não existem: não há gerenciador de segredos configurado (ver [Lacunas](
 
 ## Segredo de cliente do Keycloak
 
-Use o script, que para no primeiro erro, não imprime o segredo e só grava o `.env` depois que o Keycloak aceitou o
-valor novo e recusou o antigo:
+O realm tem a política `sentinel-service-secret-rotation` (`clientPolicies` em `platform/keycloak/realm-sentinel.json`),
+aplicada aos clientes confidenciais: quando o Keycloak gera um segredo novo, o anterior continua válido por mais 1 h. O
+serviço segue renovando o token com o segredo antigo até ser recriado com o novo, sem nenhum `401`. O segredo não vence
+sozinho (a política o deixa válido por 10 anos); a troca é sempre feita pelo script, que para no primeiro erro e não
+imprime o segredo:
 
 ```bash
 COMPOSE_FILE=platform/docker-compose.yml platform/scripts/rotate-client-secret.sh channels
 ```
 
-Ele gera o segredo, troca-o no cliente pelo Keycloak em execução (API de administração, com
-`KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD` do `.env`), confere que o segredo novo obtém token e o antigo não,
-grava `<CLIENTE>_CLIENT_SECRET` no `.env` e recria o serviço. Saída esperada:
+Ele confere que o realm tem a política e que o segredo do `.env` vale, pede um segredo novo ao Keycloak em execução
+(API de administração, com `KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD` do `.env`), grava
+`<CLIENTE>_CLIENT_SECRET` no `.env` logo em seguida, confere que o novo e o antigo obtêm token, recria o serviço,
+espera o `/health/ready` dele e só então revoga o antigo. Saída esperada:
 
 ```text
-Keycloak: channels now accepts only the new secret.
 platform/.env: CHANNELS_CLIENT_SECRET updated.
-Service channels recreated with the new secret.
+Keycloak: channels accepts the new secret, and the old one for 1 h.
+Service channels recreated with the new secret and ready.
+Keycloak: old secret of channels revoked.
 ```
 
-- Entre a troca no Keycloak e a recriação, o serviço usa o token que já tem em cache (vida de 300 s,
-  `accessTokenLifespan`); se ele vencer nesse intervalo, a renovação falha até o serviço subir de novo.
-- O serviço `keycloak` não tem volume: ao ser recriado, importa o realm de novo com os segredos do `.env`. Como o script
-  grava o `.env`, o segredo novo sobrevive à recriação (verificado).
+- Com `--keep-old` o script não revoga o antigo, que vence sozinho dentro da hora: use quando outra cópia do serviço
+  (por exemplo, a de um desenvolvedor com User Secrets) ainda usa o segredo antigo.
+- Uma falha depois da geração deixa o segredo novo no `.env` e o antigo válido até o fim da hora: recrie o serviço nesse
+  intervalo (`docker compose ... up -d --no-deps --force-recreate <serviço>`).
+- Um Keycloak que subiu antes de a política entrar no realm não a tem (o realm é importado só quando o container é
+  criado), e o script para sem trocar nada: recrie o `keycloak` antes.
+- O serviço `keycloak` não tem volume: ao ser recriado, importa o realm de novo com os segredos do `.env`, sem o segredo
+  anterior. Como o script grava o `.env`, o segredo novo sobrevive à recriação (verificado).
 - Confira: `docker logs <serviço>` sem `401` nas chamadas a outros serviços, e o `/health/ready` do serviço.
 
 ## PostgreSQL
@@ -322,8 +332,6 @@ Não verificado: a stack local roda sem chaves de provedor.
 
 - **Sem gerenciador de segredos.** As regras pedem Azure Key Vault ou o gerenciador aprovado fora do ambiente local
   (`.claude/rules/configuration.md`); nada disso está configurado. Fica para o deploy em Kubernetes.
-- **Sem sobreposição nos segredos de cliente.** O Keycloak aceita um segredo por cliente nesta configuração; a política de
-  rotação de segredo de cliente do Keycloak (segredo anterior válido por um período) não está habilitada no realm.
 - **ZooKeeper sem TLS.** O ZooKeeper exige autenticação desde 2026-12-26, mas a sessão do broker com ele trafega em
   claro na rede do compose (o DIGEST-MD5 não expõe a senha). TLS no ZooKeeper ou o modo KRaft (sem ZooKeeper) seguem
   em aberto.
