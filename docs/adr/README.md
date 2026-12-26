@@ -28,6 +28,7 @@ não é reescrito depois: mudanças posteriores entram numa seção "Atualizaç�
 | [0019](ADR-0019-platform-configuration-audit.md) | Auditoria das ações de configuração e humanas dos demais serviços, envelope em `Sentinel.Auditing` e escopo `platform` no audit-compliance | 2026-12-23 | Aceito | 0001, 0002, 0011, 0014, 0017 |
 | [0020](ADR-0020-identity-provider.md) | Keycloak como provedor de identidade: tokens RS256 validados pelo discovery (`Sentinel.Security.AspNetCore`) e client credentials entre serviços, sem HS256 | 2026-12-23 | Aceito | 0001, 0002, 0017, 0019 |
 | [0021](ADR-0021-kafka-authentication-and-acls.md) | Kafka com SASL/SCRAM-SHA-512, um usuário por serviço e ACLs por tópico e grupo; credenciais aplicadas por `KafkaClientSecurity` (`Sentinel.Messaging`) | 2026-12-25 | Aceito | 0002, 0003, 0012, 0017, 0020 |
+| [0022](ADR-0022-platform-read-role.md) | Papel `Platform.Read`: leitura de todos os tenants, sem escrita | 2026-12-26 | Proposto | 0002, 0016, 0017, 0019, 0020 |
 
 ## Status
 
