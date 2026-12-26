@@ -210,7 +210,7 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
     com os `.Admin`;
   - o client público `sentinel-portal`, só com authorization code e PKCE `S256` obrigatório, redirecionamento e CORS
     para `http://localhost:5173` e `preferred_username` no ID token. É o login do portal de visualização
-    (`docs/frontend/portal-plataforma.md`); outro ambiente precisa de um client com as URLs dele;
+    (repositório próprio, ADR-0022); outro ambiente precisa de um client com as URLs dele;
   - o usuário de desenvolvimento `sentinel-platform-reader`, só com `Platform.Read` e sem tenant, com a mesma senha do
     `sentinel-dev` (`KEYCLOAK_DEV_USER_PASSWORD`).
 

@@ -248,7 +248,7 @@
     {
       "clientId": "sentinel-portal",
       "name": "Sentinel Portal (desenvolvimento)",
-      "description": "Public client of the read-only platform portal: authorization code with PKCE S256 from http://localhost:5173 (docs/frontend/portal-plataforma.md, ADR-0022).",
+      "description": "Public client of the read-only platform portal: authorization code with PKCE S256 from http://localhost:5173 (ADR-0022).",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,

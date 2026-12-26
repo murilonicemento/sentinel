@@ -160,4 +160,3 @@ O código segue as decisões acima e o ADR continua proposto até ser aceito.
   - `403` nas escritas, nas operações do geospatial e nas exportações (também com `Audit.Export`);
   - nenhuma ampliação de escrita com um papel `.Write`;
   - nenhuma cobrança de `ApiRequests`.
-- **Portal:** o guia de implementação do frontend está em `docs/frontend/portal-plataforma.md`.
