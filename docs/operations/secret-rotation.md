@@ -203,6 +203,46 @@ começo dos tópicos recriados.
 Verificado: depois do `kafka-security-init` e da recriação do channels, a senha antiga é recusada (`invalid credentials`),
 e o channels volta pronto, no grupo `channels-service-group`. A troca da senha de `admin` não foi testada.
 
+### Certificado TLS do Kafka
+
+Os dois listeners do broker usam `SASL_SSL` (ADR-0021). O `kafka-certs-init` (`init-db/kafka/certs.sh`) cria, na
+primeira subida, uma CA local e o certificado do broker, válido para `kafka` e `localhost` por 825 dias, em três volumes:
+`kafka-ca-key` (a chave da CA, só esse container), `kafka-ca` (o `ca.crt`, montado só leitura nos serviços em
+`/etc/sentinel/kafka`, que o leem por `KafkaSecurity:CaLocation`) e `kafka-broker-tls` (a chave e o certificado do
+broker, só o broker). A cada subida ele reaproveita o que existe e reemite o certificado do broker quando faltam menos
+de 30 dias para expirar. Nenhuma chave vai para o `.env` ou para o repositório.
+
+Para renovar o certificado do broker antes disso (por exemplo, se a chave dele vazou), de dentro de `platform/`:
+
+```bash
+docker run --rm -u 0 -v platform_kafka-broker-tls:/b --entrypoint rm confluentinc/cp-kafka:7.6.0 /b/broker.pem
+docker compose -f docker-compose.yml run --rm --no-deps kafka-certs-init
+docker compose -f docker-compose.yml up -d --no-deps --force-recreate kafka kafka-init
+```
+
+A CA não muda, então os serviços não precisam ser recriados: reconectam ao broker novo sozinhos. Como em toda recriação
+do Kafka, as mensagens não consumidas se perdem.
+
+Para trocar a CA (por exemplo, se a chave dela vazou), apague os três volumes e suba a stack de novo; serviços,
+`kafka-init` e Kafka UI passam a ler a CA nova na subida:
+
+```bash
+docker compose -f docker-compose.yml down
+docker volume rm platform_kafka-ca-key platform_kafka-ca platform_kafka-broker-tls
+docker compose -f docker-compose.yml up -d
+```
+
+Um cliente no host (como a ferramenta de replay, `docs/operations/dead-letter-replay.md`) precisa do `ca.crt`:
+
+```bash
+docker run --rm -v platform_kafka-ca:/ca:ro --entrypoint cat confluentinc/cp-kafka:7.6.0 /ca/ca.crt > /tmp/sentinel-kafka-ca.crt
+```
+
+Verificado em 2026-12-26: o handshake é TLS 1.3 e valida o nome (`kafka` e `localhost` passam, outro nome falha com
+`Hostname mismatch`), um cliente sem TLS é recusado, e o pipeline corre com lag 0 em todos os grupos. A renovação acima
+foi feita com a stack no ar: certificado com outro serial e serviços prontos, sem erro de TLS. A troca da CA não foi
+testada.
+
 ## Administrador e usuário de desenvolvimento do Keycloak
 
 Sem volume, o Keycloak cria o admin (`KC_BOOTSTRAP_ADMIN_*`) e importa o realm a cada recriação. Troque
@@ -250,10 +290,11 @@ Não verificado: a stack local roda sem chaves de provedor.
   (`.claude/rules/configuration.md`); nada disso está configurado. Fica para o deploy em Kubernetes.
 - **Sem sobreposição nos segredos de cliente.** O Keycloak aceita um segredo por cliente nesta configuração; a política de
   rotação de segredo de cliente do Keycloak (segredo anterior válido por um período) não está habilitada no realm.
-- **Kafka sem TLS e ZooKeeper sem autenticação.** O SCRAM protege a senha no handshake, mas as mensagens trafegam em
-  texto puro na rede do compose (`SASL_PLAINTEXT`). O ZooKeeper, onde ficam os usuários SCRAM e as ACLs, não tem
-  autenticação nem porta no host; quem alcança a rede do compose pode alterá-los. TLS e o modo KRaft (sem ZooKeeper)
-  ficam para o deploy fora do compose.
+- **ZooKeeper sem autenticação.** O tráfego dos clientes com o Kafka usa TLS desde 2026-12-26, mas o ZooKeeper, onde
+  ficam os usuários SCRAM e as ACLs, não tem autenticação nem porta no host; quem alcança a rede do compose pode
+  alterá-los. A autenticação do ZooKeeper ou o modo KRaft (sem ZooKeeper) seguem em aberto.
+- **CA local sem revogação.** A CA do Kafka é criada pelo próprio compose e não tem lista de revogação: um certificado
+  vazado deixa de valer só com a troca da CA.
 - **Reenvio só de corpo em memória.** O `ServiceTokenHandler` reenvia após `401` chamadas sem corpo ou com corpo em
   memória (JSON, bytes); um corpo em stream não pode ser lido de novo e recebe o `401`. Nenhum cliente de serviço usa
   stream hoje.

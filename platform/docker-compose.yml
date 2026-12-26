@@ -103,9 +103,11 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=ingestion
       - KafkaSecurity__Password=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     volumes:
+      - kafka-ca:/etc/sentinel/kafka:ro
       # Assinaturas de polling (tenant, fonte de dados, área); sem segredos. Ver ADR-0005.
       - ./config/ingestion-polling.json:/app/appsettings.Polling.json:ro
     ports:
@@ -156,8 +158,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=risk-catalog
       - KafkaSecurity__Password=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7002:8080"
     depends_on:
@@ -189,8 +195,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=geospatial
       - KafkaSecurity__Password=${KAFKA_GEOSPATIAL_PASSWORD:?defina KAFKA_GEOSPATIAL_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7003:8080"
     depends_on:
@@ -225,8 +235,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=risk-evaluation
       - KafkaSecurity__Password=${KAFKA_RISK_EVALUATION_PASSWORD:?defina KAFKA_RISK_EVALUATION_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7004:8080"
     depends_on:
@@ -271,8 +285,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=alert-orchestrator
       - KafkaSecurity__Password=${KAFKA_ALERT_ORCHESTRATOR_PASSWORD:?defina KAFKA_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7005:8080"
     depends_on:
@@ -308,8 +326,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=tenants-billing
       - KafkaSecurity__Password=${KAFKA_TENANTS_BILLING_PASSWORD:?defina KAFKA_TENANTS_BILLING_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7006:8080"
     depends_on:
@@ -348,6 +370,7 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=channels
       - KafkaSecurity__Password=${KAFKA_CHANNELS_PASSWORD:?defina KAFKA_CHANNELS_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
       # Provider credentials are optional locally; without them deliveries fail and go to notification-events-dlq.
@@ -358,6 +381,9 @@ services:
       - ChannelsService__Providers__WhatsApp__Options__AuthToken=${TWILIO_AUTH_TOKEN:-}
       - ChannelsService__Providers__Push__Options__ApiKey=${PUSH_API_KEY:-}
       - ChannelsService__Providers__Siren__Options__ApiKey=${SIREN_API_KEY:-}
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7008:8080"
     depends_on:
@@ -394,8 +420,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=reporting
       - KafkaSecurity__Password=${KAFKA_REPORTING_PASSWORD:?defina KAFKA_REPORTING_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7009:8080"
     depends_on:
@@ -432,8 +462,12 @@ services:
       # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
       - KafkaSecurity__Username=audit-compliance
       - KafkaSecurity__Password=${KAFKA_AUDIT_COMPLIANCE_PASSWORD:?defina KAFKA_AUDIT_COMPLIANCE_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7007:8080"
     depends_on:
@@ -545,10 +579,11 @@ services:
     environment:
       - KAFKA_BROKER_ID=1
       - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
-      # SASL/SCRAM-SHA-512 nos dois listeners (rede interna e host) e ACLs por serviço (init-db/kafka).
+      # SASL/SCRAM-SHA-512 sobre TLS nos dois listeners (rede interna e host) e ACLs por serviço (init-db/kafka).
+      # O certificado vale para kafka e localhost e é assinado pela CA local do kafka-certs-init.
       - KAFKA_LISTENERS=INTERNAL://0.0.0.0:9092,HOST://0.0.0.0:9093
       - KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:9092,HOST://localhost:9093
-      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:SASL_PLAINTEXT,HOST:SASL_PLAINTEXT
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:SASL_SSL,HOST:SASL_SSL
       - KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL
       - KAFKA_SASL_ENABLED_MECHANISMS=SCRAM-SHA-512
       - KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL=SCRAM-SHA-512
@@ -558,6 +593,14 @@ services:
       - KAFKA_SUPER_USERS=User:admin
       - KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND=false
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_SSL_KEYSTORE_TYPE=PEM
+      - KAFKA_SSL_KEYSTORE_LOCATION=/etc/kafka/tls/broker.pem
+      - KAFKA_SSL_TRUSTSTORE_TYPE=PEM
+      - KAFKA_SSL_TRUSTSTORE_LOCATION=/etc/kafka/tls/ca.crt
+      - KAFKA_SSL_CLIENT_AUTH=none
+      - KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM=https
+    volumes:
+      - kafka-broker-tls:/etc/kafka/tls:ro
     ports:
       - "9092:9092"
       - "9093:9093"
@@ -565,6 +608,8 @@ services:
       zookeeper:
         condition: service_started
       kafka-security-init:
+        condition: service_completed_successfully
+      kafka-certs-init:
         condition: service_completed_successfully
     restart: unless-stopped
     networks:
@@ -577,6 +622,20 @@ services:
       - ZOOKEEPER_TICK_TIME=2000
     # Sem porta no host: as credenciais SCRAM e as ACLs do Kafka ficam aqui, e o ZooKeeper não tem autenticação.
     restart: unless-stopped
+    networks:
+      - sentinel-network
+  kafka-certs-init:
+    # CA local e certificado do broker para o TLS do Kafka (init-db/kafka/certs.sh), criados uma vez nos volumes.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/certs.sh"]
+    # root só para dar ao appuser (uid 1000) do broker os arquivos dele nos volumes novos.
+    user: "0"
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - kafka-ca-key:/ca-key
+      - kafka-ca:/ca
+      - kafka-broker-tls:/broker
+    restart: "no"
     networks:
       - sentinel-network
   kafka-security-init:
@@ -611,6 +670,7 @@ services:
       - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
     volumes:
       - ./init-db/kafka:/init:ro
+      - kafka-ca:/ca:ro
     depends_on:
       - kafka
     restart: "no"
@@ -619,6 +679,8 @@ services:
   kafkaui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
+    volumes:
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "8080:8080"
     depends_on:
@@ -628,7 +690,9 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
-      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_PLAINTEXT
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_SSL
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: PEM
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_LOCATION: /etc/sentinel/kafka/ca.crt
       KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: SCRAM-SHA-512
       KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";'
     restart: unless-stopped
@@ -744,5 +808,9 @@ volumes:
   loki-data:
   tempo-data:
   grafana-data:
+  # TLS do Kafka (kafka-certs-init): a chave da CA, a CA pública (clientes) e a chave e o certificado do broker.
+  kafka-ca-key:
+  kafka-ca:
+  kafka-broker-tls:
 networks:
   sentinel-network:

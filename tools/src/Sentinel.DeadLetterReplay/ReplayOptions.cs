@@ -49,7 +49,8 @@ internal sealed record ReplayOptions
 
         Kafka credentials (SASL/SCRAM) come from the environment: KafkaSecurity__Username and
         KafkaSecurity__Password (KafkaSecurity__Mechanism defaults to ScramSha512). Without them it connects
-        without authentication.
+        without authentication. KafkaSecurity__CaLocation (the PEM file of the broker's CA) turns on TLS; the
+        compose broker requires it.
         """;
 
     /// <summary>Parses the arguments; returns null and an error message when they are invalid.</summary>

@@ -52,6 +52,72 @@ public sealed class KafkaClientSecurityTests : IDisposable
     }
 
     [Fact]
+    public void WithACaFile_ClientsUseTlsAndCheckTheBrokerCertificate()
+    {
+        var ca = Path.GetTempFileName();
+        try
+        {
+            Configure(new()
+            {
+                ["KafkaSecurity:Username"] = "geospatial",
+                ["KafkaSecurity:Password"] = "unit-test-only", // sentinel:allow-secret
+                ["KafkaSecurity:CaLocation"] = ca
+            });
+
+            var producer = new ProducerConfig { BootstrapServers = "kafka:9092" }.WithSentinelSecurity();
+            var consumer = ReliableConsumerLoop.CreateConfig("kafka:9092", "geospatial-service-consumer");
+            var admin = new AdminClientConfig { BootstrapServers = "kafka:9092" }.WithSentinelSecurity();
+
+            foreach (var config in new ClientConfig[] { producer, consumer, admin })
+            {
+                Assert.Equal(SecurityProtocol.SaslSsl, config.SecurityProtocol);
+                Assert.Equal(ca, config.SslCaLocation);
+                Assert.True(config.EnableSslCertificateVerification);
+                Assert.Equal(SslEndpointIdentificationAlgorithm.Https, config.SslEndpointIdentificationAlgorithm);
+                Assert.Equal("geospatial", config.SaslUsername);
+            }
+        }
+        finally
+        {
+            File.Delete(ca);
+        }
+    }
+
+    [Fact]
+    public void WithACaFileAndNoUsername_ClientsUseTlsWithoutAuthentication()
+    {
+        var ca = Path.GetTempFileName();
+        try
+        {
+            Configure(new() { ["KafkaSecurity:CaLocation"] = ca });
+
+            var config = new ProducerConfig { BootstrapServers = "kafka:9092" }.WithSentinelSecurity();
+
+            Assert.Equal(SecurityProtocol.Ssl, config.SecurityProtocol);
+            Assert.Equal(ca, config.SslCaLocation);
+            Assert.Null(config.SaslUsername);
+        }
+        finally
+        {
+            File.Delete(ca);
+        }
+    }
+
+    [Fact]
+    public void AMissingCaFile_FailsAtStartupNamingTheKey()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Configure(new()
+        {
+            ["KafkaSecurity:Username"] = "geospatial",
+            ["KafkaSecurity:Password"] = "unit-test-only", // sentinel:allow-secret
+            ["KafkaSecurity:CaLocation"] = "/nonexistent/ca.crt"
+        }));
+
+        Assert.Contains("KafkaSecurity:CaLocation", error.Message);
+        Assert.DoesNotContain("unit-test-only", error.Message);
+    }
+
+    [Fact]
     public void MechanismCanBeChosen()
     {
         Configure(new()

@@ -10,7 +10,11 @@ umask 077
 admin_config="$(mktemp)"
 trap 'rm -f "$admin_config"' EXIT
 {
-  echo "security.protocol=SASL_PLAINTEXT"
+  # TLS with the local CA of kafka-certs-init (volume kafka-ca), checking the broker's host name.
+  echo "security.protocol=SASL_SSL"
+  echo "ssl.truststore.type=PEM"
+  echo "ssl.truststore.location=/ca/ca.crt"
+  echo "ssl.endpoint.identification.algorithm=https"
   echo "sasl.mechanism=SCRAM-SHA-512"
   printf 'sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" %s="%s";\n' \
     password "${KAFKA_ADMIN_PASSWORD:?KAFKA_ADMIN_PASSWORD is not set}"
