@@ -24,7 +24,7 @@ public sealed class KafkaRiskUpdatedPublisher : IRiskUpdatedPublisher, IDisposab
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }).Build();
+        }.WithSentinelSecurity()).Build();
         _topic = topic;
         _logger = logger;
     }

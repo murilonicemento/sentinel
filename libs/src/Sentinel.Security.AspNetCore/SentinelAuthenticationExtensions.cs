@@ -66,6 +66,16 @@ public static class SentinelAuthenticationExtensions
                 };
             });
 
+        // The JWKS is the only source of signing keys: a key the identity provider stopped publishing (a recreated
+        // Keycloak, a key removed after a leak) stops validating tokens at once. IdentityModel's "last known good"
+        // configuration would accept tokens signed with the previous keys for up to an hour. Registered after
+        // AddJwtBearer, so it runs once the configuration manager exists.
+        services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
+        {
+            if (options.ConfigurationManager is BaseConfigurationManager manager)
+                manager.UseLastKnownGoodConfiguration = false;
+        });
+
         return services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
     }

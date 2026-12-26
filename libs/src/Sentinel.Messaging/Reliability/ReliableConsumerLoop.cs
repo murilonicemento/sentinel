@@ -19,7 +19,7 @@ public static class ReliableConsumerLoop
     /// </summary>
     public const int TopicMetadataRefreshIntervalMs = 30_000;
 
-    public static ConsumerConfig CreateConfig(string bootstrapServers, string groupId) => new()
+    public static ConsumerConfig CreateConfig(string bootstrapServers, string groupId) => new ConsumerConfig
     {
         BootstrapServers = bootstrapServers,
         GroupId = groupId,
@@ -28,7 +28,7 @@ public static class ReliableConsumerLoop
         EnableAutoOffsetStore = false,
         EnablePartitionEof = false,
         TopicMetadataRefreshIntervalMs = TopicMetadataRefreshIntervalMs
-    };
+    }.WithSentinelSecurity();
 
     /// <summary>Runs the loop on a dedicated thread, because <c>Consume</c> blocks.</summary>
     public static Task Start<TKey>(IConsumer<TKey, string> consumer, IReadOnlyCollection<string> topics,

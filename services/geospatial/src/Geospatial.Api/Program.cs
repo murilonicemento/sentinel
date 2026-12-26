@@ -11,8 +11,11 @@ using Scalar.AspNetCore;
 using Serilog;
 using Sentinel.Observability;
 using Sentinel.Http;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()

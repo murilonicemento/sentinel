@@ -46,6 +46,10 @@ internal sealed record ReplayOptions
           --until-offset <n>            only dead-letter offsets before n (with --partition)
           --max <n>                     replay at most n dead letters
           --execute                     publish; without it, only lists what would be replayed
+
+        Kafka credentials (SASL/SCRAM) come from the environment: KafkaSecurity__Username and
+        KafkaSecurity__Password (KafkaSecurity__Mechanism defaults to ScramSha512). Without them it connects
+        without authentication.
         """;
 
     /// <summary>Parses the arguments; returns null and an error message when they are invalid.</summary>

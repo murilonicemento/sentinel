@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nest;
 using Sentinel.Messaging.Reliability;
+using Sentinel.Messaging;
 
 namespace Geospatial.Infrastructure;
 
@@ -71,7 +72,7 @@ public static class ServiceCollectionExtension
                 Acks = Acks.All,
                 EnableIdempotence = true,
                 MessageTimeoutMs = 5000
-            };
+            }.WithSentinelSecurity();
 
             return new ProducerBuilder<Null, string>(config).Build();
         });

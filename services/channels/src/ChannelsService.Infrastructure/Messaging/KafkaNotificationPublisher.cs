@@ -27,7 +27,7 @@ public sealed class KafkaNotificationPublisher : INotificationPublisher, IAsyncD
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        };
+        }.WithSentinelSecurity();
 
         _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
     }
