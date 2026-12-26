@@ -64,3 +64,15 @@ alcançava o mesmo. O runbook de rotação de segredos registrava a lacuna ("Kaf
 
 - TLS nos listeners e autenticação do ZooKeeper (ou KRaft) no deploy fora do compose.
 - Avaliar OAUTHBEARER com o Keycloak no lugar do SCRAM.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **ACLs gravadas antes do broker (2026-12-26, X-36).** Na subida da stack inteira, os serviços conectavam antes de o
+  `kafka-init` criar as ACLs, e o produtor idempotente do ingestion e do alert-orchestrator recebia
+  `CLUSTER_AUTHORIZATION_FAILED` ao pedir o producer id. O librdkafka trata esse erro como fatal: o produtor ficava
+  inutilizável até o processo reiniciar, e os eventos paravam no outbox. As ACLs passaram para
+  `platform/init-db/kafka/acls.sh`, gravadas no ZooKeeper pelo `kafka-security-init` (antes `kafka-scram-init`) logo
+  depois dos usuários e antes do broker subir; o `kafka-init` cria só os tópicos (`topics.sh`). As decisões 2 e 3
+  continuam valendo com esses nomes.

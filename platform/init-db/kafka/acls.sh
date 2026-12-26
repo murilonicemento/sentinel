@@ -1,48 +1,17 @@
 #!/usr/bin/env bash
-# Topics and ACLs of the Kafka broker. Runs in the kafka-init container on every start of the stack (the broker has no
-# volume, so topics and ACLs are created again each time); every command is idempotent.
+# ACLs of the Kafka broker, written to ZooKeeper by the kafka-security-init container before the broker starts, after
+# scram-users.sh. They must exist before any client connects: an idempotent producer that asks for its producer id while
+# the broker has no ACL for it gets CLUSTER_AUTHORIZATION_FAILED, which librdkafka treats as fatal, and stays unusable
+# until the process restarts. Every command is idempotent.
 #
 # Each service is a SASL/SCRAM user (scram-users.sh) and may only read the topics it consumes, with its own consumer
 # groups, and write the topics it produces (.claude/rules/backward-compatibility.md, "Events and Messages"). The broker
-# denies everything else (allow.everyone.if.no.acl.found=false). When a service starts reading or writing a topic, add
-# the ACL here.
+# denies everything else (allow.everyone.if.no.acl.found=false). When a service starts reading or writing a topic, or
+# uses a new consumer group, add the ACL here. The topics themselves are created by topics.sh.
 set -euo pipefail
 
-bootstrap="kafka:9092"
-
-umask 077
-admin_config="$(mktemp)"
-trap 'rm -f "$admin_config"' EXIT
-{
-  echo "security.protocol=SASL_PLAINTEXT"
-  echo "sasl.mechanism=SCRAM-SHA-512"
-  printf 'sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" %s="%s";\n' \
-    password "${KAFKA_ADMIN_PASSWORD:?KAFKA_ADMIN_PASSWORD is not set}"
-} >"$admin_config"
-
-echo "Esperando o Kafka..."
-attempt=0
-until kafka-topics --bootstrap-server "$bootstrap" --command-config "$admin_config" --list >/dev/null 2>&1; do
-  attempt=$((attempt + 1))
-  [ "$attempt" -lt 60 ] || { echo "kafka-init: Kafka did not answer" >&2; exit 1; }
-  sleep 2
-done
-
-echo "Criando tópicos..."
-for topic in \
-  risk-catalog-published disaster-event-detected climatic-event-detected risk-evaluated geospatial-dead-letter \
-  risk-updated alert-orchestrator-events alert-commands tenants-billing-events \
-  tenant-usage-events tenant-usage-events-dlq tenant-usage-events-replay \
-  audit-events audit-events-replay audit-events-dlq \
-  alert-orchestrator-dead-letter risk-evaluation-dead-letter \
-  notification-events notification-events-dlq channels-dead-letter \
-  reporting-events reporting-events-dead-letter reporting-events-replay; do
-  kafka-topics --bootstrap-server "$bootstrap" --command-config "$admin_config" --create --if-not-exists \
-    --topic "$topic" --partitions 1 --replication-factor 1 >/dev/null
-done
-
 acl() {
-  kafka-acls --bootstrap-server "$bootstrap" --command-config "$admin_config" --add "$@" >/dev/null
+  kafka-acls --authorizer-properties zookeeper.connect=zookeeper:2181 --add "$@" >/dev/null
 }
 
 # One kafka-acls call per user and operation (each call starts a JVM).
@@ -105,6 +74,4 @@ write_acl dead-letter-replay disaster-event-detected climatic-event-detected ris
 acl --allow-principal "User:dead-letter-replay" --operation Read --operation Describe \
   --group sentinel-dead-letter-replay- --resource-pattern-type prefixed
 
-echo "Tópicos:"
-kafka-topics --bootstrap-server "$bootstrap" --command-config "$admin_config" --list
-echo "kafka-init: topics and ACLs ready."
+echo "kafka-security-init: ACLs set."

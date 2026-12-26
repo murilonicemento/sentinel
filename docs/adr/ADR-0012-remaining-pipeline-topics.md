@@ -51,3 +51,6 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   (`kafka-topics --delete`), depois de confirmar o passo 1. Os documentos indexados mantêm o `OperationType`
   `sensor-event-detected`, e as janelas sem tenant abertas por `region-intersected` continuam legíveis. `risk-evaluated`,
   que só o `kafka-init` cria, não fazia parte desta decisão e continua (X-24). Registro em X-29.
+- **`risk-evaluated` removido (2026-12-26, X-37).** Sem produtor nem consumidor no código, criado só pelo `kafka-init`, o
+  tópico saiu de `platform/init-db/kafka/topics.sh` e da tabela de tópicos. O broker do compose não tem volume, então o
+  tópico some na próxima recriação do Kafka; num broker com volume, apague-o com `kafka-topics --delete`.
