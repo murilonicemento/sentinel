@@ -6,6 +6,6 @@ public interface IRecentScoresCache
     Task<RiskScoreCacheEntry?> GetAsync(double latitude, double longitude, CancellationToken cancellationToken = default);
     Task SetAsync(double latitude, double longitude, RiskScoreCacheEntry entry, TimeSpan? expiration = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Removes every cached score; returns how many entries were removed.</summary>
+    /// <summary>Makes every cached score unreachable (a new generation); returns the new generation.</summary>
     Task<long> InvalidateAllAsync(CancellationToken cancellationToken = default);
 }

@@ -20,7 +20,7 @@ public sealed class KafkaDeadLetterPublisher : IDisposable
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30_000
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
     }
 
     public void Dispose()

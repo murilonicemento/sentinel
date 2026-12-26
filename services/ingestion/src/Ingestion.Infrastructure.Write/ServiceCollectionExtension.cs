@@ -98,7 +98,7 @@ public static class ServiceCollectionExtension
                     MessageTimeoutMs = 5000
                 }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
             .AddSingleton<IPublisher, SensorEventDetectedPublisher>();
 

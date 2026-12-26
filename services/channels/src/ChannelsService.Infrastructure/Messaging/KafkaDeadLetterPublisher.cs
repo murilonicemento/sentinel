@@ -37,7 +37,7 @@ public sealed class KafkaDeadLetterPublisher : IDeadLetterPublisher, IAsyncDispo
             EnableIdempotence = true
         }.WithSentinelSecurity();
 
-        _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
+        _producer = new ProducerBuilder<Null, string>(kafkaConfig).BuildRecoverable();
     }
 
     public async Task PublishAsync(NotificationEvent notification, DeliveryResultDTO resultDto, CancellationToken cancellationToken)

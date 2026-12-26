@@ -29,7 +29,7 @@ public sealed class TenantUsageDeadLetterSink : IDeadLetterSink, IDisposable
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30_000
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
     }
 
     public async Task PublishAsync(DeadLetterEnvelope envelope, Headers? originalHeaders,

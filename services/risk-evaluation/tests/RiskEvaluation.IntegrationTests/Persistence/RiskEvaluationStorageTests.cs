@@ -8,7 +8,6 @@ using RiskEvaluation.Infrastructure.Messaging;
 using RiskEvaluation.Infrastructure.Persistence;
 using StackExchange.Redis;
 using Testcontainers.MongoDb;
-using Testcontainers.Redis;
 
 namespace RiskEvaluation.IntegrationTests.Persistence;
 
@@ -18,7 +17,8 @@ public sealed class StorageFixture : IAsyncLifetime
     // when the real mongod started under the load of the whole solution run (exit 48, "Address already in use").
     private readonly MongoDbContainer _mongo = new MongoDbBuilder("mongo:7").WithUsername(string.Empty).WithPassword(string.Empty)
         .Build();
-    private readonly RedisContainer _redis = new RedisBuilder("redis:7").Build();
+    // Redis with the platform ACLs, connected as the risk-evaluation user (no SCAN, only its own prefixes).
+    private readonly PlatformRedis _redis = new();
 
     public IMongoDatabase Database { get; private set; } = null!;
     public IConnectionMultiplexer Redis { get; private set; } = null!;
@@ -30,7 +30,7 @@ public sealed class StorageFixture : IAsyncLifetime
             new MongoDB.Bson.Serialization.Serializers.GuidSerializer(GuidRepresentation.Standard));
         await Task.WhenAll(_mongo.StartAsync(), _redis.StartAsync());
         Database = new MongoClient(_mongo.GetConnectionString()).GetDatabase("RiskEvaluationDatabase");
-        Redis = await ConnectionMultiplexer.ConnectAsync(_redis.GetConnectionString() + ",allowAdmin=true");
+        Redis = await ConnectionMultiplexer.ConnectAsync(_redis.ConnectionString);
     }
 
     public async Task DisposeAsync()
@@ -67,7 +67,7 @@ public class RiskEvaluationStorageTests : IClassFixture<StorageFixture>
     }
 
     [Fact]
-    public async Task InvalidateAll_RemovesOnlyCachedScores()
+    public async Task InvalidateAll_MakesOnlyCachedScoresUnreachable()
     {
         var cache = new RedisRecentScoresCache(_fixture.Redis, NullLogger<RedisRecentScoresCache>.Instance);
         var database = _fixture.Redis.GetDatabase();
@@ -75,9 +75,13 @@ public class RiskEvaluationStorageTests : IClassFixture<StorageFixture>
         await cache.SetAsync(-22, -43, new RiskScoreCacheEntry { Score = 0.9, Level = "High" });
         await database.StringSetAsync("risk-evaluation:consumed:v1:other", "done");
 
-        var removed = await cache.InvalidateAllAsync();
+        var first = await cache.InvalidateAllAsync();
 
-        Assert.True(removed >= 2);
+        Assert.Null(await cache.GetAsync(-23, -46));
+        Assert.Null(await cache.GetAsync(-22, -43));
+        await cache.SetAsync(-23, -46, new RiskScoreCacheEntry { Score = 0.5, Level = "Medium" });
+        Assert.Equal(0.5, (await cache.GetAsync(-23, -46))!.Score);
+        Assert.Equal(first + 1, await cache.InvalidateAllAsync());
         Assert.Null(await cache.GetAsync(-23, -46));
         Assert.True(await database.KeyExistsAsync("risk-evaluation:consumed:v1:other"));
     }

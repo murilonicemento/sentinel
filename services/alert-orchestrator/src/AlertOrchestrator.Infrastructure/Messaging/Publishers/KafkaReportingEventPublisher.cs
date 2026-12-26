@@ -22,7 +22,7 @@ public sealed class KafkaReportingEventPublisher : IReportingEventPublisher, IDi
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         _topic = topic;
         _logger = logger;
     }

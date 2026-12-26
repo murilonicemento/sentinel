@@ -6,8 +6,18 @@ using StackExchange.Redis;
 
 namespace RiskCatalog.Infrastructure.Cache;
 
+/// <summary>
+/// The read cache in Redis. Keys keep their logical form (<c>risk-matrix:FLOOD:3:0</c>) for the Application and are
+/// stored under <c>risk-catalog:cache:v2:</c>, stamped with the generation of every prefix of the key
+/// (<c>risk-matrix:</c>, <c>risk-matrix:FLOOD:</c>, ...). <see cref="RemoveByPatternAsync"/> bumps the generation of
+/// the pattern's prefix, which makes every key under it unreachable at once; the old entries expire by their TTL. No
+/// command lists the keyspace: the service's Redis user may not run SCAN or KEYS (platform/init-db/redis/start.sh).
+/// </summary>
 public class RedisCacheService : ICacheService
 {
+    private const string CacheNamespace = "risk-catalog:cache:v2:";
+    private const string GenerationNamespace = "risk-catalog:generation:";
+
     private readonly IDatabase _database;
     private readonly IConnectionMultiplexer _connectionMultiplexer;
     private readonly ILogger<RedisCacheService> _logger;
@@ -33,7 +43,7 @@ public class RedisCacheService : ICacheService
     {
         try
         {
-            var cachedValue = await _database.StringGetAsync(key);
+            var cachedValue = await _database.StringGetAsync(await StoredKeyAsync(key));
 
             if (!cachedValue.HasValue)
             {
@@ -62,7 +72,7 @@ public class RedisCacheService : ICacheService
             var serializedValue = JsonSerializer.Serialize(value, _jsonOptions);
             var defaultExpiration = expiration ?? TimeSpan.FromHours(1);
 
-            await _database.StringSetAsync(key, serializedValue, defaultExpiration);
+            await _database.StringSetAsync(await StoredKeyAsync(key), serializedValue, defaultExpiration);
 
             _logger.LogDebug(
                 "Value cached successfully. Key: {key}, Expiration: {expiration}",
@@ -79,7 +89,7 @@ public class RedisCacheService : ICacheService
     {
         try
         {
-            await _database.KeyDeleteAsync(key);
+            await _database.KeyDeleteAsync(await StoredKeyAsync(key));
 
             _logger.LogDebug("Key removed from cache: {key}", key);
         }
@@ -93,27 +103,10 @@ public class RedisCacheService : ICacheService
     {
         try
         {
-            var server = _connectionMultiplexer.GetServer(_connectionMultiplexer.GetEndPoints().First());
-            var keysLength = 0;
+            var generation = await _database.StringIncrementAsync(GenerationNamespace + PatternPrefix(pattern));
 
-            await foreach (var key in server.KeysAsync(pattern: pattern, pageSize: 100)
-                               .WithCancellation(cancellationToken))
-            {
-                await _database.KeyDeleteAsync(key);
-                keysLength++;
-            }
-
-            if (keysLength > 0)
-            {
-                _logger.LogInformation(
-                    "Removed {count} keys from cache matching pattern: {pattern}",
-                    keysLength,
-                    pattern);
-            }
-            else
-            {
-                _logger.LogDebug("No keys found matching pattern: {pattern}", pattern);
-            }
+            _logger.LogDebug("Cache entries under {pattern} invalidated (generation {generation})", pattern,
+                generation);
         }
         catch (Exception ex)
         {
@@ -126,13 +119,42 @@ public class RedisCacheService : ICacheService
     {
         try
         {
-            return await _database.KeyExistsAsync(key);
+            return await _database.KeyExistsAsync(await StoredKeyAsync(key));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to check if key exists in cache: {key}", key);
             return false;
         }
+    }
+
+    /// <summary>The prefixes of a key, at each ':' (<c>a:</c>, <c>a:b:</c> for <c>a:b:c</c>).</summary>
+    private static IReadOnlyList<string> Prefixes(string key)
+    {
+        var prefixes = new List<string>();
+        for (var index = key.IndexOf(':'); index >= 0; index = key.IndexOf(':', index + 1))
+            prefixes.Add(key[..(index + 1)]);
+        return prefixes;
+    }
+
+    /// <summary>The prefix a pattern invalidates: only "&lt;prefix&gt;:*" patterns are supported.</summary>
+    private static string PatternPrefix(string pattern)
+    {
+        var prefix = pattern.EndsWith(":*", StringComparison.Ordinal) ? pattern[..^1] : null;
+        if (prefix is null || prefix.IndexOfAny(['*', '?', '[']) >= 0)
+            throw new ArgumentException($"Cache pattern '{pattern}' is not '<prefix>:*'.", nameof(pattern));
+        return prefix;
+    }
+
+    private async Task<RedisKey> StoredKeyAsync(string key)
+    {
+        var prefixes = Prefixes(key);
+        if (prefixes.Count == 0) return CacheNamespace + "-:" + key;
+
+        var generations = await _database.StringGetAsync(
+            prefixes.Select(prefix => (RedisKey)(GenerationNamespace + prefix)).ToArray());
+        var stamp = string.Join('.', generations.Select(generation => generation.IsNull ? "0" : generation.ToString()));
+        return CacheNamespace + stamp + ":" + key;
     }
 
     private void RegisterCallbacks()

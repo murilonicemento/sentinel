@@ -194,7 +194,7 @@ public sealed class ReportingDeadLetterConsumerHostedService : BackgroundService
             RetryBackoffMs = 1000
         }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var message = new Message<Null, string>
         {
             Value = replayPayload,

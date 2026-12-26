@@ -201,4 +201,4 @@ As rotas antigas `/api/event-types/*` e `/api/risk-model/*` foram removidas em 2
 
 **Validação geográfica.** Ao criar um parâmetro regional, o serviço chama o geospatial: `contains-point` para o centro e `intersects` para o polígono, contra os limites do Brasil. Usa as rotas v1 (`/api/v1/geospatial/operations/*`, X-25).
 
-**Persistência.** PostgreSQL `risk_catalog` (`event_type`, `severity`, `severity_criterion`, `idf_curve`, `regional_parameter`, `risk_matrix`, `users`; migrations EF Core, seção do `2-schema.sql`) e Redis como cache de leitura de matrizes e curvas IDF (TTL de 1 hora).
+**Persistência.** PostgreSQL `risk_catalog` (`event_type`, `severity`, `severity_criterion`, `idf_curve`, `regional_parameter`, `risk_matrix`, `users`; migrations EF Core, seção do `2-schema.sql`) e Redis como cache de leitura de tipos de evento, critérios de severidade, matrizes, curvas IDF e parâmetros regionais (TTL de 1 hora), sob `risk-catalog:cache:v2:`. A invalidação incrementa a geração do prefixo (`risk-catalog:generation:<prefixo>`) em vez de listar as chaves, porque o usuário Redis do serviço não pode usar `SCAN`; as entradas antigas expiram pelo TTL.

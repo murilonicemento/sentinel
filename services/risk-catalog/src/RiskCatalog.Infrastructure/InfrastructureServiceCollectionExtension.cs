@@ -74,7 +74,7 @@ public static class InfrastructureServiceCollectionExtension
                     MessageTimeoutMs = 5000
                 }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
             .AddScoped<IPublisher, KafkaPublisher>()
             // audit-events, published after each change of the catalog (ADR-0019).

@@ -151,7 +151,7 @@ Root: o MinIO lê `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` do ambiente a cada p
 
 Cada serviço entra no Redis com o próprio usuário ACL (`user=<serviço>` na connection string, senha
 `REDIS_<SERVIÇO>_PASSWORD`), limitado aos prefixos de chave dele e sem comandos perigosos (`FLUSHALL`, `KEYS`, `CONFIG`,
-`ACL`...). O `platform/init-db/redis/start.sh` grava o arquivo de ACL a partir do ambiente do container a cada subida,
+`ACL`...) nem `SCAN`/`RANDOMKEY`, que listariam os nomes das chaves dos outros serviços. O `platform/init-db/redis/start.sh` grava o arquivo de ACL a partir do ambiente do container a cada subida,
 fora do volume; o usuário `default`, com `REDIS_PASSWORD`, é só de operadores.
 
 Como as senhas vêm do ambiente do container, uma troca recria o Redis (um `ACL SETUSER` sem recriar seria desfeito no
@@ -254,10 +254,6 @@ Não verificado: a stack local roda sem chaves de provedor.
   texto puro na rede do compose (`SASL_PLAINTEXT`). O ZooKeeper, onde ficam os usuários SCRAM e as ACLs, não tem
   autenticação nem porta no host; quem alcança a rede do compose pode alterá-los. TLS e o modo KRaft (sem ZooKeeper)
   ficam para o deploy fora do compose.
-- **Nomes de chave visíveis entre serviços no Redis.** As ACLs limitam leitura e escrita aos prefixos de cada serviço,
-  mas o `SCAN`, que o risk-catalog e o risk-evaluation usam para invalidar caches, lista os nomes de todas as chaves (o
-  Redis não filtra `SCAN` pelos padrões da ACL). Os nomes levam ids de tenant e de evento; os valores continuam
-  inacessíveis.
 - **Reenvio só de corpo em memória.** O `ServiceTokenHandler` reenvia após `401` chamadas sem corpo ou com corpo em
   memória (JSON, bytes); um corpo em stream não pode ser lido de novo e recebe o `401`. Nenhum cliente de serviço usa
   stream hoje.

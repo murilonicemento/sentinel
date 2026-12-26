@@ -18,6 +18,8 @@ using Sentinel.Messaging;
 var builder = WebApplication.CreateBuilder(args);
 // Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
 KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
