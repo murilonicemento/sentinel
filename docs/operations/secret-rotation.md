@@ -32,9 +32,10 @@ ainda não existem: não há gerenciador de segredos configurado (ver [Lacunas](
 | `MONGO_INITDB_ROOT_PASSWORD` | operadores e o script de inicialização | MongoDB (`admin`) | [changeUserPassword](#mongodb) no banco `admin` | não |
 | `MINIO_INGESTION_SECRET_KEY` (usuário `MINIO_INGESTION_ACCESS_KEY`) | ingestion (`MinIO:AccessKey` / `SecretKey`) | MinIO (usuário só com o bucket `sentinel-ingestion-service`) | [minio-init](#minio) | sim |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | operadores e o `minio-init` | MinIO | [recriar o MinIO](#minio) | não |
-| `REDIS_PASSWORD` | ingestion, risk-catalog, risk-evaluation, alert-orchestrator, channels, reporting | Redis (`requirepass`) | [recriar o Redis e quem usa](#redis) | sim |
-| `KAFKA_INGESTION_`, `KAFKA_RISK_CATALOG_`, `KAFKA_GEOSPATIAL_`, `KAFKA_RISK_EVALUATION_`, `KAFKA_ALERT_ORCHESTRATOR_`, `KAFKA_CHANNELS_`, `KAFKA_REPORTING_`, `KAFKA_TENANTS_BILLING_`, `KAFKA_AUDIT_COMPLIANCE_PASSWORD` | o serviço de mesmo nome (`KafkaSecurity:Password`) | Kafka (usuário SCRAM do serviço, com as ACLs dele) | [kafka-scram-init](#kafka) | sim (channels) |
-| `KAFKA_DEAD_LETTER_REPLAY_PASSWORD` | operadores, com `tools/src/Sentinel.DeadLetterReplay` | Kafka (usuário `dead-letter-replay`) | [kafka-scram-init](#kafka) | não |
+| `REDIS_INGESTION_`, `REDIS_RISK_CATALOG_`, `REDIS_RISK_EVALUATION_`, `REDIS_ALERT_ORCHESTRATOR_`, `REDIS_CHANNELS_`, `REDIS_REPORTING_PASSWORD` | o serviço de mesmo nome (`user=<serviço>` na connection string) | Redis (usuário ACL só com os prefixos do serviço) | [recriar o Redis e o serviço](#redis) | sim (channels) |
+| `REDIS_PASSWORD` | operadores | Redis (usuário `default`) | [recriar o Redis](#redis) | não |
+| `KAFKA_INGESTION_`, `KAFKA_RISK_CATALOG_`, `KAFKA_GEOSPATIAL_`, `KAFKA_RISK_EVALUATION_`, `KAFKA_ALERT_ORCHESTRATOR_`, `KAFKA_CHANNELS_`, `KAFKA_REPORTING_`, `KAFKA_TENANTS_BILLING_`, `KAFKA_AUDIT_COMPLIANCE_PASSWORD` | o serviço de mesmo nome (`KafkaSecurity:Password`) | Kafka (usuário SCRAM do serviço, com as ACLs dele) | [kafka-security-init](#kafka) | sim (channels) |
+| `KAFKA_DEAD_LETTER_REPLAY_PASSWORD` | operadores, com `tools/src/Sentinel.DeadLetterReplay` | Kafka (usuário `dead-letter-replay`) | [kafka-security-init](#kafka) | não |
 | `KAFKA_ADMIN_PASSWORD` | o broker (entre brokers), o `kafka-init`, o Kafka UI e operadores | Kafka (superusuário `admin`) | [recriar o Kafka](#kafka) | não |
 | `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DEV_USER_PASSWORD` | operadores; usuário de desenvolvimento `sentinel-dev` | Keycloak | [recriar o Keycloak](#administrador-e-usuário-de-desenvolvimento-do-keycloak) | não |
 | `GRAFANA_ADMIN_PASSWORD` | operadores | Grafana (volume `grafana-data`) | [grafana cli](#grafana) | sim |
@@ -148,52 +149,58 @@ Root: o MinIO lê `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` do ambiente a cada p
 
 ## Redis
 
-O Redis sobe com `--requirepass` a partir de `REDIS_PASSWORD`, e os seis serviços que o usam recebem a senha na
-connection string. O valor não fica em volume, então a troca é recriar o Redis e quem o usa no mesmo passo, de dentro de
-`platform/`:
+Cada serviço entra no Redis com o próprio usuário ACL (`user=<serviço>` na connection string, senha
+`REDIS_<SERVIÇO>_PASSWORD`), limitado aos prefixos de chave dele e sem comandos perigosos (`FLUSHALL`, `KEYS`, `CONFIG`,
+`ACL`...). O `platform/init-db/redis/start.sh` grava o arquivo de ACL a partir do ambiente do container a cada subida,
+fora do volume; o usuário `default`, com `REDIS_PASSWORD`, é só de operadores.
+
+Como as senhas vêm do ambiente do container, uma troca recria o Redis (um `ACL SETUSER` sem recriar seria desfeito no
+próximo restart). Mude a variável no `.env` e, de dentro de `platform/`, recrie o Redis e o serviço:
 
 ```bash
-docker compose -f docker-compose.yml up -d --no-deps --force-recreate redis ingestion risk-catalog risk-evaluation alert-orchestrator channels reporting
+docker compose -f docker-compose.yml up -d --no-deps --force-recreate redis channels
 ```
 
-Durante a recriação, os serviços ficam sem Redis por alguns segundos, e o que depende dele (deduplicação, idempotência,
-cooldowns, caches) falha nesse intervalo; os consumidores Kafka tratam a falha como transitória e tentam de novo
-(ADR-0003). O comportamento de cada serviço nesse intervalo não foi verificado.
+Para `REDIS_PASSWORD`, basta recriar `redis`. Durante a recriação, os seis serviços ficam sem Redis por alguns segundos e
+reconectam sozinhos; o que depende dele (deduplicação, idempotência, cooldowns, caches) falha nesse intervalo, e os
+consumidores Kafka tratam a falha como transitória e tentam de novo (ADR-0003). O comportamento de cada serviço nesse
+intervalo não foi verificado.
 
-Verificado: a senha antiga é recusada e os seis serviços voltam com o check `redis` saudável.
+Verificado: depois de recriar `redis` e `channels`, a senha antiga do channels recebe `WRONGPASS`, o channels volta
+pronto, e os outros cinco serviços reconectam e ficam saudáveis.
 
 ## Kafka
 
 Cada serviço entra no Kafka com o próprio usuário SASL/SCRAM-SHA-512 (`KafkaSecurity:Username` / `Password`, aplicados
 a todo produtor, consumidor e cliente de administração por `KafkaClientSecurity` de `libs/src/Sentinel.Messaging`), e as
-ACLs de `platform/init-db/kafka/topics-and-acls.sh` dizem o que cada um lê, publica e com que grupos de consumo; o resto
-é negado. Os usuários ficam no ZooKeeper e são gravados pelo `kafka-scram-init` (`init-db/kafka/scram-users.sh`) a cada
-subida, antes do broker. O broker lê a troca do ZooKeeper sem reiniciar; conexões já autenticadas seguem abertas, e a
+ACLs de `platform/init-db/kafka/acls.sh` dizem o que cada um lê, publica e com que grupos de consumo; o resto é negado.
+Usuários e ACLs ficam no ZooKeeper e são gravados pelo `kafka-security-init` (`init-db/kafka/scram-users.sh` e
+`acls.sh`) a cada subida, antes do broker. O broker lê a troca do ZooKeeper sem reiniciar; conexões já autenticadas seguem abertas, e a
 senha nova vale a partir da próxima autenticação.
 
 Para trocar a senha de um serviço, mude a variável no `.env` e, de dentro de `platform/`, grave os usuários de novo e
 recrie o serviço:
 
 ```bash
-docker compose -f docker-compose.yml run --rm --no-deps kafka-scram-init
+docker compose -f docker-compose.yml run --rm --no-deps kafka-security-init
 docker compose -f docker-compose.yml up -d --no-deps --force-recreate channels
 ```
 
 Entre os dois comandos, o serviço mantém as conexões que já tinha, mas uma reconexão com a senha antiga é recusada.
 
 A senha de `admin` também é a do broker entre brokers e a do Kafka UI, lida do ambiente na subida. Para trocá-la,
-recrie o Kafka depois do `kafka-scram-init`:
+recrie o Kafka depois do `kafka-security-init`:
 
 ```bash
-docker compose -f docker-compose.yml run --rm --no-deps kafka-scram-init
+docker compose -f docker-compose.yml run --rm --no-deps kafka-security-init
 docker compose -f docker-compose.yml up -d --force-recreate kafka kafka-init kafkaui
 ```
 
-O Kafka não tem volume: recriá-lo perde as mensagens que ainda não foram consumidas, e o `kafka-init` cria os tópicos e
-as ACLs de novo (as ACLs ficam no ZooKeeper e sobrevivem; os comandos são idempotentes). Os consumidores seguem do
+O Kafka não tem volume: recriá-lo perde as mensagens que ainda não foram consumidas, e o `kafka-init` cria os tópicos de
+novo (usuários e ACLs ficam no ZooKeeper e sobrevivem; os comandos são idempotentes). Os consumidores seguem do
 começo dos tópicos recriados.
 
-Verificado: depois do `kafka-scram-init` e da recriação do channels, a senha antiga é recusada (`invalid credentials`),
+Verificado: depois do `kafka-security-init` e da recriação do channels, a senha antiga é recusada (`invalid credentials`),
 e o channels volta pronto, no grupo `channels-service-group`. A troca da senha de `admin` não foi testada.
 
 ## Administrador e usuário de desenvolvimento do Keycloak
@@ -247,8 +254,10 @@ Não verificado: a stack local roda sem chaves de provedor.
   texto puro na rede do compose (`SASL_PLAINTEXT`). O ZooKeeper, onde ficam os usuários SCRAM e as ACLs, não tem
   autenticação nem porta no host; quem alcança a rede do compose pode alterá-los. TLS e o modo KRaft (sem ZooKeeper)
   ficam para o deploy fora do compose.
-- **Redis com uma senha só.** Os seis serviços compartilham a mesma senha (sem ACL por usuário), e as chaves de cada um
-  se separam só pelo prefixo. ACLs do Redis por serviço ficam para quando houver deploy fora do compose.
+- **Nomes de chave visíveis entre serviços no Redis.** As ACLs limitam leitura e escrita aos prefixos de cada serviço,
+  mas o `SCAN`, que o risk-catalog e o risk-evaluation usam para invalidar caches, lista os nomes de todas as chaves (o
+  Redis não filtra `SCAN` pelos padrões da ACL). Os nomes levam ids de tenant e de evento; os valores continuam
+  inacessíveis.
 - **Reenvio só de corpo em memória.** O `ServiceTokenHandler` reenvia após `401` chamadas sem corpo ou com corpo em
   memória (JSON, bytes); um corpo em stream não pode ser lido de novo e recebe o `401`. Nenhum cliente de serviço usa
   stream hoje.

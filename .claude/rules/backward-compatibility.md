@@ -49,7 +49,7 @@ The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` secti
 - **risk-evaluation:** `RiskEvaluations` (exact `double` coordinates; documents stored before RE-18 hold whole-degree integers and stay readable), `RiskModels`, `RiskFactors`, `CatalogVersions` and `CatalogSnapshots`.
 - **audit-compliance:** `AuditComplianceDatabase` with `auditRecords` (append-only, unique index on `SourceService` + `EventId`), `auditExports`, and the GridFS bucket `auditExportFiles`. The custom role `auditComplianceApp` denies `update`/`remove` on `auditRecords`. Index and role definitions live in `platform/init-db/mongodb` and `MongoIndexInitializer`.
 
-**Redis 7** (`requirepass` from `REDIS_PASSWORD`, shared by every service that uses it)
+**Redis 7** (one ACL user per service, `REDIS_<SERVICE>_PASSWORD`, limited to the key prefixes below by `platform/init-db/redis/start.sh`; the `default` user with `REDIS_PASSWORD` is for operators). A new key prefix needs its pattern in that script, or the service gets `NOPERM`.
 
 - **ingestion:** Deduplication claims `ing:{tenant}:{dataSource}:{yyyyMMddHHmmss}` (HTTP collections) and `ing:{tenant}:{dataSource}:src:{providerEventId}` (polled readings), with a lease while processing and a TTL after it.
 - **risk-catalog:** Read cache of risk matrices and IDF curves (TTL of 1 hour).
@@ -60,21 +60,20 @@ The `risk_catalog`, `alert_orchestrator`, `channels` and `tenants_billing` secti
 
 **Elasticsearch**
 
-- `geospatial-events-v2` (`Elasticsearch:DefaultIndex`): Geospatial operations and consumed sensor events, with an explicit mapping (`mainPoint` geo_point, `tenantId` keyword) created by the service; searches filter on `tenantId` (GEO-16). The older `geospatial-events` index had a dynamic mapping and no tenant, and is no longer read.
+- `geospatial-events-v2` (`Elasticsearch:DefaultIndex`): Geospatial operations and consumed sensor events, with an explicit mapping (`mainPoint` geo_point, `tenantId` keyword) created by the service; searches filter on `tenantId` (GEO-16). The older `geospatial-events` index (dynamic mapping, no tenant) was no longer read and was deleted on 2026-12-26 (X-37; `DELETE /geospatial-events` on an environment that still has it).
 - `reporting-events`: Derived projection of the `reporting_events` table (ADR-0013); it can be rebuilt from PostgreSQL.
 
 ### Events and Messages
 
 Producers and consumers were verified in the code. A topic with no producer or no consumer is a known integration gap (X-24 in `docs/compliance/services-validation.md`), not proof that the topic is unused: keep it until the gap is resolved.
 
-The broker enforces this table (ADR-0021): each service is a SASL/SCRAM user whose ACLs in `platform/init-db/kafka/topics-and-acls.sh` allow reading the topics it consumes (with its consumer groups) and writing the topics it produces, and nothing else. Treat the Kafka user names, the consumer group names and the ACL script as compatibility-sensitive: renaming a group or moving a producer to another topic without updating the ACLs fails with `GROUP_AUTHORIZATION_FAILED` / `TOPIC_AUTHORIZATION_FAILED`.
+The broker enforces this table (ADR-0021): each service is a SASL/SCRAM user whose ACLs in `platform/init-db/kafka/acls.sh` (written to ZooKeeper before the broker starts) allow reading the topics it consumes (with its consumer groups) and writing the topics it produces, and nothing else. Treat the Kafka user names, the consumer group names and the ACL script as compatibility-sensitive: renaming a group or moving a producer to another topic without updating the ACLs fails with `GROUP_AUTHORIZATION_FAILED` / `TOPIC_AUTHORIZATION_FAILED`.
 
 | Topic                                                       | Producer                                                                | Consumer                       | Payload                                                                                                                                  |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `disaster-event-detected` / `climatic-event-detected`       | ingestion outbox (`{domain}-event-detected`)                            | risk-evaluation, geospatial (ADR-0012) | `SensorEventDetected { CollectionId, EventType, Intensity, Latitude, Longitude, CollectedAt, EventId, TenantId }` (`TenantId` since ADR-0008; absent in older messages) |
 | `risk-catalog-published`                                    | risk-catalog                                                            | risk-evaluation                | `{ Version: int, Notes, PublishedAt, PublishedBy }`                                                                                      |
 | `risk-updated` (`Kafka:RiskUpdatedTopic`)                   | risk-evaluation (ADR-0008), keyed `{tenant}:{region}`                   | alert-orchestrator             | `RiskUpdatedEvent { EventId, Region, RiskType, RiskScore, TenantId, Timestamp, Metadata }`; `Region` is the catalog `regionCode`, `TenantId` is required |
-| `risk-evaluated`                                            | None                                                                    | None                           | Created by `kafka-init` only                                                                                                             |
 | `alert-orchestrator-events`                                 | alert-orchestrator (outbox, ADR-0014)                                   | None (output topic by decision, ADR-0012) | `AlertWindowOpened`, `AlertTriggered`, `AlertConfirmed`, `AlertEscalated`, `AlertClosed`, `AlertWindowExpired`                           |
 | `alert-commands`                                            | alert-orchestrator (outbox, ADR-0014)                                   | channels (ADR-0008)            | `TriggerAlertCommand` (PascalCase, `EscalationLevel` as a number, `TenantId` required by channels)                                      |
 | `notification-events` / `notification-events-dlq`           | channels (reprocessing endpoint) / channels (undelivered notifications, including alert commands) | channels / None | `NotificationEvent { EventId, TenantId, UserId, EventType, CorrelationId, PriorityEnum, Message, Channels, FallbackEnabled, Metadata }` |
