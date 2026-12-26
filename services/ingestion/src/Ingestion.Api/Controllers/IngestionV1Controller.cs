@@ -129,8 +129,9 @@ public class IngestionV1Controller : ControllerBase
         return Accepted(Envelope(StatusCodes.Status202Accepted, new CollectionAcceptedDTO(dataSourceId)));
     }
 
+    // Only the reads use this scope: a service or a user with Platform.Read sees every tenant (ADR-0022).
     private TenantAccessScope Scope() =>
-        _tenantAccess.IsServicePrincipal(User)
+        _tenantAccess.ReadsAllTenants(User)
             ? TenantAccessScope.Platform
             : TenantAccessScope.ForTenants(_tenantAccess.TenantIds(User)
                 .Select(id => Guid.TryParse(id, out var tenantId) ? tenantId : (Guid?)null)

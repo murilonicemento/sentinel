@@ -109,7 +109,7 @@ public class ChannelsV1Controller : ControllerBase
             return new ProblemResult(ApiProblems.Create(HttpContext, StatusCodes.Status400BadRequest,
                 ApiProblems.ValidationError, "One or more fields are invalid.", errors));
 
-        var scope = _tenantAccess.IsServicePrincipal(User)
+        var scope = _tenantAccess.ReadsAllTenants(User)
             ? TenantAccessScope.Platform
             : TenantAccessScope.ForTenants(_tenantAccess.TenantIds(User));
         var result = await _attemptQueryService.GetPageByEventAsync(eventId, scope, resolvedPage, resolvedPageSize,

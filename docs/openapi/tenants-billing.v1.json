@@ -119,7 +119,7 @@
         "tags": [
           "Tenants \u0026 Billing v1"
         ],
-        "description": "Tenants the identity belongs to (every tenant for a trusted service), ordered by name and then id. Optional status filter: Active, Suspended, Canceled or Pending.",
+        "description": "Tenants the identity belongs to (every tenant for a trusted service or a user with Platform.Read), ordered by name and then id. Optional status filter: Active, Suspended, Canceled or Pending.",
         "parameters": [
           {
             "name": "page",

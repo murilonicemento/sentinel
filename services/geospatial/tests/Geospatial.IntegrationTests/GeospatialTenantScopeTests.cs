@@ -9,7 +9,7 @@ namespace Geospatial.IntegrationTests;
 
 /// <summary>
 /// The event searches return only the tenants the token is authorized for: a user token its <c>tenant_id</c> claims,
-/// a service token every event (platform level, ADR-0020).
+/// a service token or a user with <c>Platform.Read</c> every event (platform level, ADR-0020 and ADR-0022).
 /// </summary>
 [Collection(GeospatialApiCollection.Name)]
 public sealed class GeospatialTenantScopeTests
@@ -96,5 +96,35 @@ public sealed class GeospatialTenantScopeTests
 
         Assert.Equal(HttpStatusCode.OK, (await service.PostAsJsonAsync(Radius, RadiusBody(TenantA))).StatusCode);
         Assert.Equal([TenantA], _factory.Events.LastTenantScope!);
+    }
+
+    [Theory]
+    [InlineData(Radius)]
+    [InlineData(Polygon)]
+    public async Task APlatformReader_SearchesEveryEvent_OrTheRequestedTenant(string path)
+    {
+        var reader = Client(TestTokens.User(["Platform.Read"], []));
+
+        var all = await reader.PostAsJsonAsync(path, path == Radius ? RadiusBody() : PolygonBody());
+        Assert.Equal(HttpStatusCode.OK, all.StatusCode);
+        Assert.Null(_factory.Events.LastTenantScope);
+
+        var one = await reader.PostAsJsonAsync(path, path == Radius ? RadiusBody(TenantB) : PolygonBody(TenantB));
+        Assert.Equal(HttpStatusCode.OK, one.StatusCode);
+        Assert.Equal([TenantB], _factory.Events.LastTenantScope!);
+    }
+
+    [Theory]
+    [InlineData("contains-point")]
+    [InlineData("within-radius")]
+    [InlineData("intersects")]
+    [InlineData("distance")]
+    [InlineData("evaluate-batch")]
+    public async Task APlatformReader_IsDeniedTheOperations_BecauseTheyIndex(string operation)
+    {
+        var response = await Client(TestTokens.User(["Platform.Read"], [TenantA]))
+            .PostAsJsonAsync($"/api/v1/geospatial/operations/{operation}", new { });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }

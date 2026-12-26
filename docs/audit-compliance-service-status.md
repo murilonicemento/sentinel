@@ -20,7 +20,7 @@ Estado verificado no código em 2026-12-23.
 | Observabilidade | Serilog (console e Loki), métricas OpenTelemetry em `/metrics`, traces exportados por OTLP ao Tempo (ADR-0004) com propagação de `traceparent` vindo do Kafka, health checks `/health/live`, `/health/ready` e `/health`. Alerta "audit-compliance: mensagens no DLQ" e painéis de dead-letter e falhas de processamento no dashboard de mensageria (ADR-0006). |
 | Medição de requisições | Cada requisição de usuário bem-sucedida a `/api/v1/audit-compliance` conta para o tenant do `X-Tenant-Id` validado e sai em `tenant-usage-events`, somada por tenant a cada minuto (ADR-0016). O escopo `platform` não é medido. |
 | Produtores | tenants-billing (`TenantCreated`, `TenantUpdated`, `PlanCreated`), alert-orchestrator (`AlertConfirmed`) e ingestion (`DataSourceRegistered`) pelo outbox transacional; risk-catalog (`RiskCatalogChanged`, `RiskCatalogPublished`), risk-evaluation (`RiskModelUpdated`), channels e reporting (`DeadLetterReprocessed`) direto no Kafka depois de gravar (ADR-0011, ADR-0019). O envelope e o ator vêm de `libs/src/Sentinel.Auditing*`. |
-| Escopo de plataforma | `X-Tenant-Id: platform` consulta, detalha e exporta os registros sem tenant; só `Audit.Admin` (ADR-0019). |
+| Escopo de plataforma | `X-Tenant-Id: platform` consulta, detalha e exporta os registros sem tenant; só `Audit.Admin` (ADR-0019). `Platform.Read` consulta e detalha, sem exportar (ADR-0022). |
 | Plataforma | Serviço no `docker-compose` (porta 7007), tópicos no `kafka-init`, usuário, papel e índices em `platform/init-db/mongodb`, job no Prometheus e rotas no `api-gateway`. |
 
 ## Não implementado / pendente
@@ -66,12 +66,12 @@ Códigos de rejeição enviados ao dead-letter: `MALFORMED_MESSAGE`, `MISSING_RE
 
 ## API
 
-Base: `/api/v1/audit-compliance`. Todas as rotas exigem `Authorization: Bearer <jwt>` e `X-Tenant-Id`: o UUID de um tenant das claims `tenant_id`, ou `platform` para os registros sem tenant (só `Audit.Admin`).
+Base: `/api/v1/audit-compliance`. Todas as rotas exigem `Authorization: Bearer <jwt>` e `X-Tenant-Id`: o UUID de um tenant das claims `tenant_id`, ou `platform` para os registros sem tenant (só `Audit.Admin`). Nas rotas `/records`, `Platform.Read` aceita qualquer tenant e `platform`; nas exportações, não (ADR-0022).
 
 | Método | Rota | Papel | Respostas |
 | --- | --- | --- | --- |
-| GET | `/records` | `Audit.Read` | 200, 400, 401, 403, 429 |
-| GET | `/records/{id}` | `Audit.Read` (estados exigem também `Audit.Sensitive`) | 200, 400, 401, 403, 404, 429 |
+| GET | `/records` | `Audit.Read` ou `Platform.Read` | 200, 400, 401, 403, 429 |
+| GET | `/records/{id}` | `Audit.Read` ou `Platform.Read` (estados exigem também `Audit.Sensitive`) | 200, 400, 401, 403, 404, 429 |
 | POST | `/exports` | `Audit.Export` | 202 (`Location`), 400, 401, 403, 422, 429 |
 | GET | `/exports/{id}` | `Audit.Export` | 200, 400, 401, 403, 404, 429 |
 | GET | `/exports/{id}/download` | `Audit.Export` | 200 (arquivo), 400, 401, 403, 404, 409, 410, 429 |

@@ -85,7 +85,8 @@ public static class SentinelAuthenticationExtensions
 
     // A service token names the calling service in azp (its client id); sub is the id of its service account, which
     // means nothing in audit records, so the client id takes its place. Admin roles are never granted to a service
-    // (ADR-0002 §4): one assigned by mistake in the identity provider is dropped here.
+    // (ADR-0002 §4), nor Platform.Read, which is a person's role (ADR-0022): one assigned by mistake in the identity
+    // provider is dropped here.
     private static void NormalizeServicePrincipal(ClaimsPrincipal principal)
     {
         if (principal.Identity is not ClaimsIdentity identity) return;
@@ -98,7 +99,9 @@ public static class SentinelAuthenticationExtensions
 
         foreach (var role in identity.FindAll(SentinelClaims.Role).ToList())
         {
-            if (role.Value.EndsWith(".Admin", StringComparison.OrdinalIgnoreCase)) identity.RemoveClaim(role);
+            if (role.Value.EndsWith(".Admin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(role.Value, SentinelPlatformRoles.Read, StringComparison.OrdinalIgnoreCase))
+                identity.RemoveClaim(role);
         }
     }
 }

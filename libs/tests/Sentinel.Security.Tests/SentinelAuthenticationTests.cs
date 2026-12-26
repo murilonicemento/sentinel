@@ -38,6 +38,7 @@ public sealed class SentinelAuthenticationTests : IAsyncLifetime
         {
             name = user.Identity!.Name,
             service = user.IsServicePrincipal(),
+            platformRead = user.HasPlatformRead(),
             roles = user.FindAll(SentinelClaims.Role).Select(c => c.Value).ToArray(),
             tenants = user.TenantIds()
         }));
@@ -79,6 +80,39 @@ public sealed class SentinelAuthenticationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("\"name\":\"ingestion\"", body);
         Assert.Contains("\"service\":true", body);
+        Assert.Contains("\"roles\":[\"TenantsBilling.Read\"]", body);
+    }
+
+    [Fact]
+    public async Task UserToken_WithPlatformRead_HasPlatformRead()
+    {
+        var response = await GetAsync("/whoami",
+            TestIdentityProvider.UserToken("operator-1", [SentinelPlatformRoles.Read]));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"platformRead\":true", body);
+        Assert.Contains("\"tenants\":[]", body);
+    }
+
+    [Fact]
+    public async Task UserToken_WithoutPlatformRead_DoesNotHavePlatformRead()
+    {
+        var response = await GetAsync("/whoami",
+            TestIdentityProvider.UserToken("user-1", ["Ingestion.Read"], ["tenant-a"]));
+
+        Assert.Contains("\"platformRead\":false", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task ServiceToken_LosesPlatformRead()
+    {
+        var response = await GetAsync("/whoami",
+            TestIdentityProvider.ServiceToken("ingestion", ["TenantsBilling.Read", SentinelPlatformRoles.Read]));
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("\"platformRead\":false", body);
         Assert.Contains("\"roles\":[\"TenantsBilling.Read\"]", body);
     }
 

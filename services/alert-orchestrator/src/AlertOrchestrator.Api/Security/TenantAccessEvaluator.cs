@@ -7,6 +7,8 @@ namespace AlertOrchestrator.Api.Security;
 /// <summary>
 /// Decides whether an authenticated principal may act on a tenant. User tokens must carry the tenant in their
 /// <c>tenant_id</c> claims; service tokens (client credentials, ADR-0020) act at platform level and carry no tenant.
+/// A user with <c>Platform.Read</c> reads every tenant, but only through <see cref="CanReadTenant(ClaimsPrincipal, Guid)"/>
+/// and <see cref="ReadsAllTenants"/>, never through <c>CanAccessTenant</c>, which guards writes (ADR-0022).
 /// </summary>
 public sealed class TenantAccessEvaluator
 {
@@ -42,6 +44,39 @@ public sealed class TenantAccessEvaluator
             return false;
 
         if (Guid.TryParse(tenantId, out var id)) ApiRequestAttribution.Mark(_httpContextAccessor?.HttpContext, id);
+        return true;
+    }
+
+    /// <summary>Whether a read may see this tenant: a member, a service, or a user with <c>Platform.Read</c>.</summary>
+    public bool CanReadTenant(ClaimsPrincipal user, Guid tenantId)
+    {
+        if (CanAccessTenant(user, tenantId)) return true;
+        if (!user.HasPlatformRead()) return false;
+
+        PlatformReadAccess.Record(_httpContextAccessor?.HttpContext, tenantId.ToString());
+        return true;
+    }
+
+    /// <inheritdoc cref="CanReadTenant(ClaimsPrincipal, Guid)"/>
+    public bool CanReadTenant(ClaimsPrincipal user, string? tenantId)
+    {
+        if (CanAccessTenant(user, tenantId)) return true;
+        if (string.IsNullOrWhiteSpace(tenantId) || !user.HasPlatformRead()) return false;
+
+        PlatformReadAccess.Record(_httpContextAccessor?.HttpContext, tenantId);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether a read covers every tenant instead of the token's: a service, or a user with <c>Platform.Read</c>.
+    /// Only for reads; writes keep the scope of <see cref="IsServicePrincipal"/>.
+    /// </summary>
+    public bool ReadsAllTenants(ClaimsPrincipal user)
+    {
+        if (IsServicePrincipal(user)) return true;
+        if (!user.HasPlatformRead()) return false;
+
+        PlatformReadAccess.Record(_httpContextAccessor?.HttpContext, null);
         return true;
     }
 

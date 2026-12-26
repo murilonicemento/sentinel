@@ -16,6 +16,9 @@ public static class JwtAuthenticationExtensions
             .AddPolicy(GeospatialPolicies.Read, policy => policy
                 .RequireClaim(SentinelClaims.Subject)
                 .RequireRole(GeospatialRoles.Admin, GeospatialRoles.Read))
+            .AddPolicy(GeospatialPolicies.SearchEvents, policy => policy
+                .RequireClaim(SentinelClaims.Subject)
+                .RequireRole(GeospatialRoles.Admin, GeospatialRoles.Read, SentinelPlatformRoles.Read))
             .AddPolicy(GeospatialPolicies.Write, policy => policy
                 .RequireClaim(SentinelClaims.Subject)
                 .RequireRole(GeospatialRoles.Admin, GeospatialRoles.Write));

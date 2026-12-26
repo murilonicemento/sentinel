@@ -15,7 +15,7 @@ public static class JwtAuthenticationExtensions
         services.AddSentinelAuthentication(configuration)
             .AddPolicy(ChannelsServicePolicies.Read, policy => policy
                 .RequireClaim(SentinelClaims.Subject)
-                .RequireRole(ChannelsServiceRoles.Admin, ChannelsServiceRoles.Read))
+                .RequireRole(ChannelsServiceRoles.Admin, ChannelsServiceRoles.Read, SentinelPlatformRoles.Read))
             .AddPolicy(ChannelsServicePolicies.Write, policy => policy
                 .RequireClaim(SentinelClaims.Subject)
                 .RequireRole(ChannelsServiceRoles.Admin, ChannelsServiceRoles.Write));

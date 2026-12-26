@@ -10,7 +10,8 @@ namespace AuditCompliance.Api.Security;
 /// claims <c>tenant_id</c> da identidade autenticada. O valor informado pelo cliente nunca é aceito
 /// sem essa validação. O valor <c>platform</c> seleciona os registros de ações que não pertencem a
 /// nenhum tenant (catálogo de risco, modelo de risco, planos; ADR-0019) e exige o papel
-/// <c>Audit.Admin</c>.
+/// <c>Audit.Admin</c>. Onde <see cref="AllowPlatformRead"/> está ligado (só as consultas de registros), o papel
+/// <c>Platform.Read</c> também lê qualquer tenant e o escopo <c>platform</c> (ADR-0022); as exportações não o ligam.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
@@ -19,6 +20,9 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
     public const string PlatformScope = "platform";
     private const string ItemKey = "AuditCompliance.TenantId";
     private const string PlatformItemKey = "AuditCompliance.PlatformScope";
+
+    /// <summary>Aceita <c>Platform.Read</c> no lugar da pertença ao tenant e do <c>Audit.Admin</c>.</summary>
+    public bool AllowPlatformRead { get; set; }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
@@ -34,7 +38,8 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
 
         if (string.Equals(values[0], PlatformScope, StringComparison.OrdinalIgnoreCase))
         {
-            if (!httpContext.User.IsInRole(AuditRoles.Admin))
+            var platformRead = AllowPlatformRead && httpContext.User.HasPlatformRead();
+            if (!httpContext.User.IsInRole(AuditRoles.Admin) && !platformRead)
             {
                 context.Result = ApiProblems.Create(httpContext, StatusCodes.Status403Forbidden,
                     "PLATFORM_ACCESS_DENIED", $"Only {AuditRoles.Admin} can read the platform scope.");
@@ -42,6 +47,8 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
             }
 
             // Platform records belong to no tenant, so the request is not metered (ADR-0016).
+            if (platformRead && !httpContext.User.IsInRole(AuditRoles.Admin))
+                PlatformReadAccess.Record(httpContext, PlatformScope);
             httpContext.Items[PlatformItemKey] = true;
             await next();
             return;
@@ -56,6 +63,15 @@ public sealed class TenantContextAttribute : Attribute, IAsyncActionFilter
 
         var isMember = httpContext.User.FindAll(SentinelClaims.TenantId)
             .Any(claim => Guid.TryParse(claim.Value, out var memberTenant) && memberTenant == tenantId);
+
+        if (!isMember && AllowPlatformRead && httpContext.User.HasPlatformRead())
+        {
+            // Read of another tenant through Platform.Read: logged, and not metered (ADR-0022).
+            PlatformReadAccess.Record(httpContext, tenantId.ToString());
+            httpContext.Items[ItemKey] = tenantId;
+            await next();
+            return;
+        }
 
         if (!isMember)
         {
