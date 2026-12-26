@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Sentinel.Messaging.Reliability;
 
 namespace AlertOrchestrator.UnitTests.Messaging;
 
@@ -29,20 +30,14 @@ public class EventConsumerPollingTests
     private readonly RecordingDeadLetterSink _deadLetters = new();
 
     private ReliableMessageProcessor Processor() =>
-        new(_deadLetters, "alert-orchestrator-group", FastRetries, NullLogger.Instance);
+        new(_deadLetters, "alert-orchestrator-group", FastRetries, TransientFailureClassifier.IsTransient,
+            NullLogger.Instance);
 
     private RiskUpdatedEventConsumer CreateRiskUpdatedConsumer()
     {
         var services = new ServiceCollection().AddSingleton(_mediator.Object).BuildServiceProvider();
         return new RiskUpdatedEventConsumer(_consumer.Object, Topic, services, Processor(), FastRetries,
             NullLogger<RiskUpdatedEventConsumer>.Instance);
-    }
-
-    private RegionIntersectedEventConsumer CreateRegionIntersectedConsumer()
-    {
-        var services = new ServiceCollection().AddSingleton(_mediator.Object).BuildServiceProvider();
-        return new RegionIntersectedEventConsumer(_consumer.Object, "region-intersected", services, Processor(),
-            FastRetries, NullLogger<RegionIntersectedEventConsumer>.Instance);
     }
 
     private static ConsumeResult<string, string> MessageAt(long offset, string value) => new()
@@ -101,22 +96,6 @@ public class EventConsumerPollingTests
     {
         var observed = SetupEmptyPolls(pollsToObserve: 3);
         var consumer = CreateRiskUpdatedConsumer();
-
-        // A poll loop running synchronously inside StartAsync would block host startup indefinitely.
-        await Task.Run(() => consumer.StartAsync(CancellationToken.None)).WaitAsync(WaitTimeout);
-
-        await observed.Task.WaitAsync(WaitTimeout);
-        await consumer.StopAsync(CancellationToken.None);
-
-        _consumer.Verify(c => c.Consume(It.IsAny<TimeSpan>()), Times.AtLeast(3));
-        _consumer.Verify(c => c.Close(), Times.Once);
-    }
-
-    [Fact]
-    public async Task RegionIntersectedConsumer_EmptyPolls_KeepsPollingUntilStopped()
-    {
-        var observed = SetupEmptyPolls(pollsToObserve: 3);
-        var consumer = CreateRegionIntersectedConsumer();
 
         // A poll loop running synchronously inside StartAsync would block host startup indefinitely.
         await Task.Run(() => consumer.StartAsync(CancellationToken.None)).WaitAsync(WaitTimeout);

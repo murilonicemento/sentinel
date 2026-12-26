@@ -54,7 +54,7 @@ public class IntersectsUseCase : IIntersectsUseCase
         };
 
         // A calculation is recorded, not announced: an intersection asked over HTTP is not a detected event, so it
-        // publishes nothing to region-intersected (X-24).
+        // publishes no event (X-24; the region-intersected topic was removed, ADR-0012).
         await _eventRepository.IndexAsync(evt, cancellationToken);
 
         return result;

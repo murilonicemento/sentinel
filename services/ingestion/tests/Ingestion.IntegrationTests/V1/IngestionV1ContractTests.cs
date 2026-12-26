@@ -186,12 +186,11 @@ public class IngestionV1ContractTests : IClassFixture<IngestionV1ApiFactory>
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await Client("Ingestion.Write", Guid.NewGuid()).PostAsJsonAsync(
             "/api/ingestion/climatic", Collection(Guid.NewGuid()));
 
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/ingestion", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

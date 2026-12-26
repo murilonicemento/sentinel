@@ -9,6 +9,7 @@ using TenantsBilling.Domain.Repositories;
 using TenantsBilling.Infrastructure.Persistence;
 using TenantsBilling.Infrastructure.Persistence.Repositories;
 using Testcontainers.PostgreSql;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.IntegrationTests.Persistence;
 
@@ -133,7 +134,7 @@ public class TenantUsagePersistenceTests : IClassFixture<TenantsBillingPostgresF
         public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public AuditActor Get() => AuditActor.System;
+        public AuditActor Get() => TenantAuditEvents.SystemActor;
     }
 
     private sealed class NullPublisher : ITenantEventPublisher

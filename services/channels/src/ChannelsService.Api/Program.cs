@@ -2,15 +2,24 @@ using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json.Serialization;
 using ChannelsService.Api.Contracts;
-using ChannelsService.Api.Observability;
 using ChannelsService.Api.Security;
 using ChannelsService.Application;
 using ChannelsService.Infrastructure;
 using ChannelsService.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
+using ChannelsService.Application.Services;
+using Sentinel.Auditing;
+using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Http;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -18,8 +27,12 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
     });
+// .NET 9 builds the OpenAPI schemas from these options, so they mirror the controllers' enum format.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -84,6 +97,19 @@ if (!string.IsNullOrWhiteSpace(redisConnection))
 // Kafka feeds the consumer, not the HTTP API, so it is reported on /health but does not gate readiness.
 healthChecks.AddCheck<KafkaHealthCheck>("kafka", tags: ["kafka", "messaging"]);
 
+// The actor of audited actions is the validated token's subject (ADR-0019).
+builder.Services.AddHttpCurrentActor(DeadLetterReprocessor.AuditSource,
+    (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
+
+// API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddApiRequestMetering(
+    builder.Configuration["Kafka:BootstrapServers"]
+        ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+    builder.Configuration["ApiRequestMetering:Topic"]
+        ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
 var app = builder.Build();
 
 app.UseSentinelRequestLogging();
@@ -105,6 +131,7 @@ app.UseWhen(ApiProblems.IsVersionedApi, versioned => versioned.UseStatusCodePage
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ApiRequestMeteringMiddleware>();
 app.MapControllers();
 app.MapSentinelOperationalEndpoints();
 

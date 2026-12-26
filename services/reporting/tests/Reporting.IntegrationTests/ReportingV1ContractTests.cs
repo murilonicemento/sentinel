@@ -118,12 +118,10 @@ public class ReportingV1ContractTests : IClassFixture<ReportingApiFactory>
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await _factory.CreateReaderClient("tenant-a").GetAsync("/api/reporting/tenants/tenant-a/summary");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/reporting", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

@@ -31,6 +31,5 @@ public class CompositionTests : IClassFixture<AlertOrchestratorApiFactory>
         using var scope = _factory.Services.CreateScope();
 
         Assert.NotEmpty(scope.ServiceProvider.GetServices<INotificationHandler<RiskUpdatedEvent>>());
-        Assert.NotEmpty(scope.ServiceProvider.GetServices<INotificationHandler<RegionIntersectedEvent>>());
     }
 }

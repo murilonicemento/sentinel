@@ -22,7 +22,7 @@ public class GeospatialV1ContractTests
     {
         var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", TestTokens.User(["Geospatial.Read"]));
+            new AuthenticationHeaderValue("Bearer", TestTokens.User(["Geospatial.Read"], [Guid.NewGuid()]));
         return client;
     }
 
@@ -96,7 +96,7 @@ public class GeospatialV1ContractTests
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await Reader().PostAsJsonAsync("/api/geospatial/distance", new
         {
@@ -104,8 +104,6 @@ public class GeospatialV1ContractTests
             to = new { latitude = 0, longitude = 1 }
         });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/geospatial", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

@@ -3,10 +3,13 @@ using ChannelsService.Api.Contracts;
 using ChannelsService.Api.Security;
 using ChannelsService.Application.DTOs;
 using ChannelsService.Application.Interfaces;
+using ChannelsService.Application.Services;
 using ChannelsService.Domain.Enums;
 using ChannelsService.Domain.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
+using ChannelsService.Api.OpenApi;
 
 namespace ChannelsService.Api.Controllers;
 
@@ -54,18 +57,18 @@ public class ChannelsV1Controller : ControllerBase
 
     private readonly INotificationDispatchService _dispatchService;
     private readonly IDeliveryAttemptQueryService _attemptQueryService;
-    private readonly INotificationPublisher _notificationPublisher;
+    private readonly DeadLetterReprocessor _reprocessor;
     private readonly TenantAccessEvaluator _tenantAccess;
 
     public ChannelsV1Controller(
         INotificationDispatchService dispatchService,
         IDeliveryAttemptQueryService attemptQueryService,
-        INotificationPublisher notificationPublisher,
+        DeadLetterReprocessor reprocessor,
         TenantAccessEvaluator tenantAccess)
     {
         _dispatchService = dispatchService;
         _attemptQueryService = attemptQueryService;
-        _notificationPublisher = notificationPublisher;
+        _reprocessor = reprocessor;
         _tenantAccess = tenantAccess;
     }
 
@@ -74,6 +77,7 @@ public class ChannelsV1Controller : ControllerBase
     /// to the dead-letter topic and 502 is returned.
     /// </summary>
     [HttpPost("notifications")]
+    [OpenApiRequestExample<SendNotificationExample>]
     [Authorize(Policy = ChannelsServicePolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<DeliveryResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -105,7 +109,7 @@ public class ChannelsV1Controller : ControllerBase
             return new ProblemResult(ApiProblems.Create(HttpContext, StatusCodes.Status400BadRequest,
                 ApiProblems.ValidationError, "One or more fields are invalid.", errors));
 
-        var scope = _tenantAccess.IsServicePrincipal(User)
+        var scope = _tenantAccess.ReadsAllTenants(User)
             ? TenantAccessScope.Platform
             : TenantAccessScope.ForTenants(_tenantAccess.TenantIds(User));
         var result = await _attemptQueryService.GetPageByEventAsync(eventId, scope, resolvedPage, resolvedPageSize,
@@ -124,7 +128,7 @@ public class ChannelsV1Controller : ControllerBase
     {
         if (!_tenantAccess.CanAccessTenant(User, request.TenantId)) return TenantAccessDenied();
 
-        await _notificationPublisher.PublishAsync(request.ToEvent(), cancellationToken);
+        await _reprocessor.ReprocessAsync(request.ToEvent(), cancellationToken);
         return Accepted(Envelope(StatusCodes.Status202Accepted, new ReprocessResultDTO(request.EventId)));
     }
 

@@ -1,0 +1,1546 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Ingestion.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/ingestion/detected-events": {
+      "get": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDetectedEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "domain": "string",
+                        "eventType": "string",
+                        "intensity": 1.5,
+                        "latitude": 1.5,
+                        "longitude": 1.5,
+                        "collectedAt": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDetectedEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "domain": "string",
+                        "eventType": "string",
+                        "intensity": 1.5,
+                        "latitude": 1.5,
+                        "longitude": 1.5,
+                        "collectedAt": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDetectedEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "domain": "string",
+                        "eventType": "string",
+                        "intensity": 1.5,
+                        "latitude": 1.5,
+                        "longitude": 1.5,
+                        "collectedAt": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/detected-events",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ingestion/detected-events/statistics": {
+      "get": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "parameters": [
+          {
+            "name": "initialDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDetectedEventStatisticsDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "totalEvents": 1,
+                    "totalByType": {
+                      "key": 1
+                    },
+                    "minIntensity": 1.5,
+                    "maxIntensity": 1.5,
+                    "averageIntensity": 1.5
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDetectedEventStatisticsDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "totalEvents": 1,
+                    "totalByType": {
+                      "key": 1
+                    },
+                    "minIntensity": 1.5,
+                    "maxIntensity": 1.5,
+                    "averageIntensity": 1.5
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDetectedEventStatisticsDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "totalEvents": 1,
+                    "totalByType": {
+                      "key": 1
+                    },
+                    "minIntensity": 1.5,
+                    "maxIntensity": 1.5,
+                    "averageIntensity": 1.5
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/detected-events/statistics",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ingestion/data-sources": {
+      "post": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDataSourceCommand"
+              },
+              "example": {
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "name": "Rain gauge - Tiete river",
+                "dataSourceType": "Sensor",
+                "measurementType": "Rainfall",
+                "endpoint": "https://sensors.example.com/rain-gauge-01",
+                "collectionFrequency": "Hourly",
+                "eventPermissions": [
+                  {
+                    "eventDomain": "Climatic",
+                    "eventType": "Rainfall"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDataSourceCommand"
+              },
+              "example": {
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "name": "Rain gauge - Tiete river",
+                "dataSourceType": "Sensor",
+                "measurementType": "Rainfall",
+                "endpoint": "https://sensors.example.com/rain-gauge-01",
+                "collectionFrequency": "Hourly",
+                "eventPermissions": [
+                  {
+                    "eventDomain": "Climatic",
+                    "eventType": "Rainfall"
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDataSourceCommand"
+              },
+              "example": {
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "name": "Rain gauge - Tiete river",
+                "dataSourceType": "Sensor",
+                "measurementType": "Rainfall",
+                "endpoint": "https://sensors.example.com/rain-gauge-01",
+                "collectionFrequency": "Hourly",
+                "eventPermissions": [
+                  {
+                    "eventDomain": "Climatic",
+                    "eventType": "Rainfall"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegisterDatasourceResponseDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegisterDatasourceResponseDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegisterDatasourceResponseDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/data-sources",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/data-sources",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/data-sources",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/data-sources",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ingestion/sensor-collections": {
+      "post": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSensorCollectionCommand"
+              },
+              "example": {
+                "datasourceId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "{\u0022station\u0022:\u0022rain-gauge-01\u0022}",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 42.5,
+                    "unit": "mm",
+                    "latitude": -23.52,
+                    "longitude": -46.63,
+                    "recordedAt": "2026-01-15T11:55:00Z"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSensorCollectionCommand"
+              },
+              "example": {
+                "datasourceId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "{\u0022station\u0022:\u0022rain-gauge-01\u0022}",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 42.5,
+                    "unit": "mm",
+                    "latitude": -23.52,
+                    "longitude": -46.63,
+                    "recordedAt": "2026-01-15T11:55:00Z"
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSensorCollectionCommand"
+              },
+              "example": {
+                "datasourceId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "{\u0022station\u0022:\u0022rain-gauge-01\u0022}",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 42.5,
+                    "unit": "mm",
+                    "latitude": -23.52,
+                    "longitude": -46.63,
+                    "recordedAt": "2026-01-15T11:55:00Z"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/sensor-collections",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/sensor-collections",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/sensor-collections",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/sensor-collections",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ingestion/climatic-collections": {
+      "post": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterClimaticEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterClimaticEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterClimaticEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/climatic-collections",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/climatic-collections",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/climatic-collections",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/climatic-collections",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ingestion/disaster-collections": {
+      "post": {
+        "tags": [
+          "IngestionV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDisasterEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDisasterEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDisasterEventCommand"
+              },
+              "example": {
+                "datasourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "collectedAt": "2026-01-15T12:00:00Z",
+                "payload": "string",
+                "sampleSensors": [
+                  {
+                    "sensorValue": 1.5,
+                    "unit": "string",
+                    "latitude": 1.5,
+                    "longitude": 1.5,
+                    "recordedAt": "2026-01-15T12:00:00Z"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCollectionAcceptedDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "dataSourceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/ingestion/disaster-collections",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/disaster-collections",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/disaster-collections",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:ingestion:error:rate-limit-exceeded",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/ingestion/disaster-collections",
+                  "code": "RATE_LIMIT_EXCEEDED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CollectionAcceptedDTO": {
+        "required": [
+          "dataSourceId"
+        ],
+        "type": "object",
+        "properties": {
+          "dataSourceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "nullable": true
+      },
+      "DetectedEventDTO": {
+        "required": [
+          "eventId",
+          "collectionId",
+          "tenantId",
+          "domain",
+          "eventType",
+          "intensity",
+          "latitude",
+          "longitude",
+          "collectedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number",
+            "format": "double"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DetectedEventStatisticsDTO": {
+        "required": [
+          "totalByType"
+        ],
+        "type": "object",
+        "properties": {
+          "totalEvents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalByType": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "minIntensity": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxIntensity": {
+            "type": "number",
+            "format": "double"
+          },
+          "averageIntensity": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "nullable": true
+      },
+      "EventTypePermissionDTO": {
+        "type": "object",
+        "properties": {
+          "eventDomain": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          }
+        }
+      },
+      "PagedResultDTOOfDetectedEventDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetectedEventDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RegisterClimaticEventCommand": {
+        "required": [
+          "datasourceId",
+          "tenantId",
+          "collectedAt",
+          "payload",
+          "sampleSensors"
+        ],
+        "type": "object",
+        "properties": {
+          "datasourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "sampleSensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleSensorDTO"
+            }
+          }
+        }
+      },
+      "RegisterDataSourceCommand": {
+        "required": [
+          "tenantId",
+          "name",
+          "dataSourceType",
+          "measurementType",
+          "endpoint",
+          "collectionFrequency",
+          "eventPermissions"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dataSourceType": {
+            "type": "string"
+          },
+          "measurementType": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "collectionFrequency": {
+            "type": "string"
+          },
+          "eventPermissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventTypePermissionDTO"
+            }
+          }
+        }
+      },
+      "RegisterDatasourceResponseDTO": {
+        "type": "object",
+        "properties": {
+          "dataSourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "nullable": true
+      },
+      "RegisterDisasterEventCommand": {
+        "required": [
+          "datasourceId",
+          "tenantId",
+          "collectedAt",
+          "payload",
+          "sampleSensors"
+        ],
+        "type": "object",
+        "properties": {
+          "datasourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "sampleSensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleSensorDTO"
+            }
+          }
+        }
+      },
+      "RegisterSensorCollectionCommand": {
+        "required": [
+          "datasourceId",
+          "tenantId",
+          "collectedAt",
+          "payload",
+          "sampleSensors"
+        ],
+        "type": "object",
+        "properties": {
+          "datasourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "sampleSensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleSensorDTO"
+            }
+          }
+        }
+      },
+      "ResponseBaseDTOOfCollectionAcceptedDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CollectionAcceptedDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfDetectedEventStatisticsDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DetectedEventStatisticsDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfDetectedEventDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfDetectedEventDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfRegisterDatasourceResponseDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RegisterDatasourceResponseDTO"
+          }
+        }
+      },
+      "SampleSensorDTO": {
+        "required": [
+          "sensorValue",
+          "unit",
+          "latitude",
+          "longitude",
+          "recordedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "sensorValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "latitude": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "format": "double"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "IngestionV1"
+    }
+  ]
+}

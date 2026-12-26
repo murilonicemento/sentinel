@@ -7,7 +7,8 @@ namespace AuditCompliance.Application.Records;
 
 public sealed record SearchAuditRecordsQuery
 {
-    public Guid TenantId { get; init; }
+    /// <summary>The tenant, or <c>null</c> for the platform scope.</summary>
+    public Guid? TenantId { get; init; }
     public required AuditFilterInput Filter { get; init; }
     public int? Page { get; init; }
     public int? PageSize { get; init; }

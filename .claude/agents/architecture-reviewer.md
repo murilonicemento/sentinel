@@ -27,9 +27,12 @@ diga explicitamente que deve corrigir.
   bloqueia as violações óbvias de referência; concentre-se no que ele não decide: controllers que usam tipos de
   Infrastructure, handlers que conhecem transporte, entidades com atributos de persistência.
 - **Bounded contexts e isolamento** (§5.3, §11.1): nenhuma referência a projeto de outro serviço, nenhum acesso ao
-  banco de outro serviço, nenhum modelo de domínio compartilhado. Código duplicado entre serviços (Security,
-  Observability, Reliability, `TenantBillingGateway`) é intencional enquanto não houver `libs/`; aponte divergência
-  entre as cópias, não a duplicação.
+  banco de outro serviço, nenhum modelo de domínio compartilhado. A única exceção é `libs/src` (ADR-0017): só código
+  técnico, com a camada indicada pelo nome (`.Abstractions`, sem sufixo, `.AspNetCore`). Aponte como Crítico domínio,
+  regra de negócio, código de erro, papel, esquema ou contrato de evento dentro de uma lib. O código ainda duplicado
+  entre serviços (validação de JWT, `TenantAccessEvaluator`, `ApiProblems`, `TenantBillingGateway`, outbox) depende
+  de códigos de erro, papéis ou esquemas de cada serviço e é intencional; aponte divergência entre as cópias, não a
+  duplicação.
 - **Modelagem DDD**: invariantes protegidas no agregado (setters privados, fábricas, métodos de comportamento),
   value objects imutáveis, regras de negócio fora de controllers e adaptadores, repositórios por agregado.
 - **CQRS na medida certa** (§16): CQRS e MediatR só onde o serviço já usa ou onde a separação traz benefício

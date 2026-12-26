@@ -9,6 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\RiskEvaluation.Domain\RiskEvaluation.Domain.csproj" />
     <ProjectReference Include="..\RiskEvaluation.Application\RiskEvaluation.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing\Sentinel.Auditing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,7 +22,6 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="MediatR" />

@@ -6,6 +6,8 @@ using Ingestion.Application.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
+using Ingestion.Api.OpenApi;
 
 namespace Ingestion.Api.Controllers;
 
@@ -66,6 +68,7 @@ public class IngestionV1Controller : ControllerBase
     }
 
     [HttpPost("data-sources")]
+    [OpenApiRequestExample<RegisterDataSourceExample>]
     [Authorize(Policy = IngestionPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<RegisterDatasourceResponseDTO>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -84,11 +87,13 @@ public class IngestionV1Controller : ControllerBase
 
     /// <summary>Registers a collection, routing it to the climatic or disaster domain of its data source.</summary>
     [HttpPost("sensor-collections")]
+    [OpenApiRequestExample<RegisterSensorCollectionExample>]
     [Authorize(Policy = IngestionPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<CollectionAcceptedDTO>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterSensorCollection([FromBody] RegisterSensorCollectionCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);
@@ -99,6 +104,7 @@ public class IngestionV1Controller : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterClimaticCollection([FromBody] RegisterClimaticEventCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);
@@ -109,6 +115,7 @@ public class IngestionV1Controller : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public Task<IActionResult> RegisterDisasterCollection([FromBody] RegisterDisasterEventCommand command,
         CancellationToken cancellationToken) =>
         AcceptCollection(command.TenantId, command, cancellationToken);
@@ -122,8 +129,9 @@ public class IngestionV1Controller : ControllerBase
         return Accepted(Envelope(StatusCodes.Status202Accepted, new CollectionAcceptedDTO(dataSourceId)));
     }
 
+    // Only the reads use this scope: a service or a user with Platform.Read sees every tenant (ADR-0022).
     private TenantAccessScope Scope() =>
-        _tenantAccess.IsServicePrincipal(User)
+        _tenantAccess.ReadsAllTenants(User)
             ? TenantAccessScope.Platform
             : TenantAccessScope.ForTenants(_tenantAccess.TenantIds(User)
                 .Select(id => Guid.TryParse(id, out var tenantId) ? tenantId : (Guid?)null)

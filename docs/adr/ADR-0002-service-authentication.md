@@ -1,6 +1,6 @@
 # ADR-0002: Autenticação de usuários e de serviços nas APIs do Sentinel
 
-- **Status:** Aceito em 2026-12-23
+- **Status:** Aceito em 2026-12-23; seções 1, 3 e 7 substituídas pelo ADR-0020 (aceito em 2026-12-24)
 - **Data:** 2026-10-24
 - **Responsável pela decisão:** Murilo (`murilonicemento`)
 - **Relacionados:** `docs/compliance/services-validation.md` (achados X-01, ING-01, ING-03, REP-01, REP-02, TB-01, CH-02, RE-02, AO-02, GEO-02), `ADR-0001` (seção 7, autenticação do audit-compliance)
@@ -77,10 +77,10 @@ O repositório ainda não tem bibliotecas compartilhadas (`CLAUDE.md`), então c
 
 ## Decisões ainda pendentes
 
-- Provedor de identidade da plataforma e migração para chaves assimétricas.
-- Procedimento e periodicidade de rotação das chaves de usuário e de serviço.
-- Biblioteca compartilhada para a configuração de autenticação.
-- Autenticação e limitação de taxa no `api-gateway`.
+- ~~Provedor de identidade da plataforma e migração para chaves assimétricas~~ resolvido em 2026-12-23 pelo ADR-0020 (Keycloak, RS256).
+- Procedimento e periodicidade de rotação das chaves de usuário e de serviço. Desde o ADR-0020, são os segredos dos clients de serviço e as chaves do realm no Keycloak. O procedimento para a stack do compose está em `docs/operations/secret-rotation.md` desde 2026-12-25; a periodicidade e a rotação das chaves do realm num Keycloak publicado continuam abertas.
+- ~~Biblioteca compartilhada para a configuração de autenticação~~ resolvido em 2026-12-23: `Sentinel.Security.AspNetCore` (ADR-0020).
+- ~~Autenticação e limitação de taxa no `api-gateway`~~ resolvido: limitação de taxa na Fase 7 (GW-03) e validação de tokens em 2026-12-25 (ADR-0020, GW-05).
 
 ## Atualização (2026-10-27)
 
@@ -95,3 +95,27 @@ risk-evaluation voltou a chamar o risk-catalog, apenas para copiar a versão pub
 Este ADR é a resposta à decisão D-5 do relatório de validação: emissor `sentinel` e audiência `sentinel` (`Jwt:Issuer` / `Jwt:Audience` nos `appsettings.json` de cada serviço), modelo de opções do audit-compliance e chave fornecida fora dos arquivos versionados. Não há provedor de identidade, então quem emite os tokens de usuário continua em aberto (primeira decisão pendente acima).
 
 Desde a Fase 7, o `api-gateway` aplica limitação de taxa por IP de origem, em janela fixa (GW-03, `RateLimiting:PermitLimit` / `WindowSeconds`). Ele continua sem validar tokens. Das pendências acima, sai a limitação de taxa no gateway e fica a autenticação nele.
+
+## Atualizações posteriores
+
+Esta seção registra o que mudou depois da decisão, sem reescrever o texto original.
+
+- **Tokens de serviço em `libs/` (2026-12-23, ADR-0017).** `ServiceTokenOptions`, `ServiceTokenProvider`, `ServiceTokenHandler` e `AddServiceTokens` estão em `libs/src/Sentinel.Security`, usados por ingestion, risk-catalog, risk-evaluation, alert-orchestrator e channels. A validação de JWT (`JwtAuthenticationExtensions`, `TenantAccessEvaluator`) continua com uma cópia por serviço, porque cada um tem seus papéis.
+
+- **Provedor de identidade (2026-12-23, ADR-0020).** O Keycloak do compose emite os tokens, que as APIs validam em RS256
+  pelo discovery, com a lib `Sentinel.Security.AspNetCore`. As chamadas entre serviços usam client credentials
+  (`ServiceToken:TokenEndpoint`, `ClientId`, `ClientSecret`), e os papéis concedidos a cada chamador ficam na conta de
+  serviço dele no Keycloak.
+
+  Saíram, sem período de convivência:
+  - HS256, `Jwt:SigningKey` e `Jwt:TrustedServices`;
+  - as chaves `*_SERVICE_TOKEN_SIGNING_KEY`;
+  - a cópia de `ClaimTypes.Role` para `role` (seção 1).
+
+  Continuam valendo:
+  - as seções 2, 4, 5 e 6;
+  - o descarte de papéis não concedidos, agora no provedor, com um descarte extra dos papéis `.Admin` de qualquer
+    serviço na lib.
+
+  Das pendências, saem o provedor de identidade e a biblioteca compartilhada; a rotação de segredos e a autenticação no
+  gateway continuam abertas.

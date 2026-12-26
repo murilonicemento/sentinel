@@ -8,13 +8,15 @@ using ChannelsService.Infrastructure.Options;
 using ChannelsService.Infrastructure.Persistence;
 using ChannelsService.Infrastructure.Persistence.Repositories;
 using ChannelsService.Infrastructure.Providers;
-using ChannelsService.Infrastructure.Security;
 using ChannelsService.Infrastructure.Services;
 using ChannelsService.Infrastructure.Settings;
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Sentinel.Auditing;
+using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure;
 
@@ -83,14 +85,19 @@ public static class ServiceCollectionExtensions
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
             .AddSingleton<INotificationPublisher, KafkaNotificationPublisher>()
             .AddSingleton<ITenantUsagePublisher, KafkaTenantUsagePublisher>()
             .AddSingleton<IReportingEventPublisher, KafkaReportingEventPublisher>()
-            .AddSingleton<IDeadLetterPublisher, KafkaDeadLetterPublisher>();
+            .AddSingleton<IDeadLetterPublisher, KafkaDeadLetterPublisher>()
+            // audit-events, published after each reprocessed dead letter (ADR-0019).
+            .AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(
+                configuration["Kafka:BootstrapServers"]
+                ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+                configuration["Kafka:AuditTopic"] ?? "audit-events"));
 
     private static IServiceCollection AddServices(this IServiceCollection services, IConfiguration configuration)
     {

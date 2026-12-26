@@ -20,7 +20,7 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
     private async Task<Guid> CreateRainDataSourceAsync()
     {
         var response = await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA).PostAsJsonAsync(
-            "/api/ingestion/data-source", new
+            "/api/v1/ingestion/data-sources", new
             {
                 tenantId = IngestionStackFactory.TenantA,
                 name = $"rain-{Guid.NewGuid():N}",
@@ -58,9 +58,9 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
         var dataSourceId = await CreateRainDataSourceAsync();
 
         var response = await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
-            .PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, CollectedAt()));
+            .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt()));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         var collectionId = await stack.ScalarAsync<Guid>(
             "SELECT id FROM data_collection WHERE data_source_id = @p", dataSourceId);
         Assert.Equal(2L, await stack.ScalarAsync<long>(
@@ -76,15 +76,38 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
     }
 
     [Fact]
+    public async Task Collection_WhenTheEventQuotaIsExhausted_Returns429AndStoresNothing()
+    {
+        var dataSourceId = await CreateRainDataSourceAsync();
+        stack.ExhaustedEventQuotas[IngestionStackFactory.TenantA] = true;
+        try
+        {
+            var response = await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
+                .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt()));
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            Assert.Equal("QUOTA_EXCEEDED",
+                (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            Assert.Equal(0L, await stack.ScalarAsync<long>(
+                "SELECT count(*) FROM data_collection WHERE data_source_id = @p", dataSourceId));
+        }
+        finally
+        {
+            stack.ExhaustedEventQuotas.TryRemove(IngestionStackFactory.TenantA, out _);
+        }
+    }
+
+    [Fact]
     public async Task RepeatedCollection_DoesNotDuplicateRows()
     {
         var dataSourceId = await CreateRainDataSourceAsync();
         var collectedAt = CollectedAt();
         var client = stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA);
 
-        (await client.PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, collectedAt)))
+        (await client.PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, collectedAt)))
             .EnsureSuccessStatusCode();
-        await client.PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, collectedAt));
+        await client.PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, collectedAt));
 
         Assert.Equal(1L, await stack.ScalarAsync<long>(
             "SELECT count(*) FROM data_collection WHERE data_source_id = @p", dataSourceId));
@@ -103,7 +126,7 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
         // Whole seconds, so the comparison does not depend on Postgres' microsecond precision.
         var latest = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerSecond));
         foreach (var hoursAgo in new[] { 8, 6, 4, 2, 0 })
-            (await client.PostAsJsonAsync("/api/ingestion/sensor-collection",
+            (await client.PostAsJsonAsync("/api/v1/ingestion/sensor-collections",
                 Collection(dataSourceId, latest.AddHours(-hoursAgo)))).EnsureSuccessStatusCode();
 
         await using var scope = stack.Services.CreateAsyncScope();
@@ -130,7 +153,7 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
         consumer.Subscribe("climatic-event-detected");
 
         (await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
-                .PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, CollectedAt())))
+                .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt())))
             .EnsureSuccessStatusCode();
         var collectionId = await stack.ScalarAsync<Guid>(
             "SELECT id FROM data_collection WHERE data_source_id = @p", dataSourceId);
@@ -187,7 +210,7 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
         consumer.Subscribe("tenant-usage-events");
 
         (await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
-                .PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, CollectedAt())))
+                .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt())))
             .EnsureSuccessStatusCode();
         var collectionId = await stack.ScalarAsync<Guid>(
             "SELECT id FROM data_collection WHERE data_source_id = @p", dataSourceId);
@@ -217,7 +240,7 @@ public class SensorCollectionPipelineTests(IngestionStackFactory stack)
     {
         var dataSourceId = await CreateRainDataSourceAsync();
         (await stack.ClientFor("Ingestion.Write", IngestionStackFactory.TenantA)
-                .PostAsJsonAsync("/api/ingestion/sensor-collection", Collection(dataSourceId, CollectedAt())))
+                .PostAsJsonAsync("/api/v1/ingestion/sensor-collections", Collection(dataSourceId, CollectedAt())))
             .EnsureSuccessStatusCode();
         var collectionId = await stack.ScalarAsync<Guid>(
             "SELECT id FROM data_collection WHERE data_source_id = @p", dataSourceId);

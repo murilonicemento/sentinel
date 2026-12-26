@@ -15,6 +15,15 @@ public static class AuditEventCatalog
     public const string NotificationFailed = "NotificationFailed";
     public const string RiskUpdated = "RiskUpdated";
 
+    // Ações de configuração e ações humanas dos demais serviços (ADR-0019).
+    public const string PlanCreated = "PlanCreated";
+    public const string RiskCatalogChanged = "RiskCatalogChanged";
+    public const string RiskCatalogPublished = "RiskCatalogPublished";
+    public const string RiskModelUpdated = "RiskModelUpdated";
+    public const string DataSourceRegistered = "DataSourceRegistered";
+    public const string AlertConfirmed = "AlertConfirmed";
+    public const string DeadLetterReprocessed = "DeadLetterReprocessed";
+
     // Eventos emitidos pelo próprio serviço ao gerar e baixar exportações.
     public const string AuditExportRequested = "AuditExportRequested";
     public const string AuditExportDownloaded = "AuditExportDownloaded";
@@ -30,6 +39,13 @@ public static class AuditEventCatalog
             [NotificationSent] = 1,
             [NotificationFailed] = 1,
             [RiskUpdated] = 1,
+            [PlanCreated] = 1,
+            [RiskCatalogChanged] = 1,
+            [RiskCatalogPublished] = 1,
+            [RiskModelUpdated] = 1,
+            [DataSourceRegistered] = 1,
+            [AlertConfirmed] = 1,
+            [DeadLetterReprocessed] = 1,
             [AuditExportRequested] = 1,
             [AuditExportDownloaded] = 1
         };

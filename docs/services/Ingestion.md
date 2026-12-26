@@ -219,7 +219,9 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 
 ---
 
-## **11. Estado da implementação (verificado em 2026-11-27)**
+## **11. Estado da implementação (verificado em 2026-12-23)**
+
+**Auditoria (ADR-0019, 2026-12-23).** O registro de uma fonte de dados grava `DataSourceRegistered` (`data-source.create`, tenant da fonte) no outbox, na mesma transação da fonte e das permissões, para `audit-events`. Do endpoint só o host é gravado, porque a URL de um provedor pode levar a chave.
 
 **API.** Base `/api/v1/ingestion`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 
@@ -227,15 +229,18 @@ Uma fonte ligada com configuração inválida impede o serviço de subir, com a 
 |---|---|---|
 | `GET /detected-events` | Read | eventos detectados, paginados, só dos tenants da identidade |
 | `GET /detected-events/statistics` | Read | totais, distribuição por tipo e intensidade, com filtro de datas |
-| `POST /data-sources` | Write | cadastra uma fonte de dados com suas permissões de evento |
+| `POST /data-sources` | Write | cadastra uma fonte de dados com suas permissões de evento; o primeiro cadastro de um tenant copia o tenant do tenants-billing para a tabela local `tenant` (ING-24) |
 | `POST /sensor-collections` | Write | registra uma coleta; o domínio (climático ou desastre) vem do tipo de medição da fonte |
 | `POST /climatic-collections`, `POST /disaster-collections` | Write | registra uma coleta de domínio fixo |
 
-As rotas antigas `/api/ingestion/*` estão depreciadas até 2027-01-23 (ADR-0007).
+As três rotas de coleta respondem 429 `QUOTA_EXCEEDED` quando os eventos do tenant estão no hard limit do plano (ADR-0015).
+
+As rotas antigas `/api/ingestion/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404, junto com as consultas à coleção `events`, que nada gravava (ING-10).
 
 **Fluxo de uma coleta.**
 
-1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta.
+1. Carrega a fonte de dados do tenant, que precisa estar ativo na tabela local `tenant`, com as 2 coletas mais recentes (regra de frequência, ING-23). O status do tenant no tenants-billing é consultado no cadastro da fonte de dados, não a cada coleta: um tenant que o ingestion ainda não conhece é lido de `GET /api/v1/tenants-billing/tenants/{id}` e, se estiver ativo, gravado na tabela local na mesma transação da fonte de dados (404 no tenants-billing → `TENANT_NOT_FOUND`; inativo, sem resposta ou desativado na tabela local → `TENANT_INACTIVE`, ING-24).
+   Em seguida consulta a quota do tenant (`GET /api/v1/tenants-billing/tenants/{id}/quota`, guardada 30 s por tenant e por instância). Com `events.status` em `HardLimit`, a coleta é recusada antes de qualquer gravação; no polling, o resto das leituras da assinatura é descartado (`result="quota_exceeded"`). Se o tenants-billing não responder, a coleta é aceita (ADR-0015).
 2. Valida as unidades e, só nos envios HTTP, a frequência da fonte (ADR-0005).
 3. Reserva a chave de deduplicação no Redis.
 4. Grava o payload bruto no MinIO (`raw/{collectionId}.json`, bucket `sentinel-ingestion-service`).
@@ -244,10 +249,12 @@ As rotas antigas `/api/ingestion/*` estão depreciadas até 2027-01-23 (ADR-0007
 
 O read model é gravado antes da transação. Se ela falhar, o evento aparece na leitura antes de ser publicado; a nova tentativa da mesma coleta usa os mesmos ids e completa a gravação.
 
-**Mensageria.** O outbox publica `SensorEventDetected { CollectionId, EventType, Intensity, Latitude, Longitude, CollectedAt, EventId, TenantId }` em `climatic-event-detected` ou `disaster-event-detected`. `TenantId` entrou em 2026-11-01 (ADR-0008); linhas do outbox gravadas antes saem sem ele. O geospatial e o risk-evaluation consomem esses dois tópicos. O ingestion não publica `sensor-event-detected`, que está depreciado (ADR-0012).
+**Mensageria.** O outbox publica `SensorEventDetected { CollectionId, EventType, Intensity, Latitude, Longitude, CollectedAt, EventId, TenantId }` em `climatic-event-detected` ou `disaster-event-detected`. `TenantId` entrou em 2026-11-01 (ADR-0008); linhas do outbox gravadas antes saem sem ele. O geospatial e o risk-evaluation consomem esses dois tópicos. O tópico `sensor-event-detected`, que o ingestion nunca publicou, foi removido em 2026-12-23, antes do sunset anunciado de 2027-01-31 (ADR-0012).
 
 Cada coleta que publica eventos grava também, na mesma transação, uma linha do outbox para `tenant-usage-events`: `TenantUsageEvent { TenantId, EventsConsumed, AlertsTriggered: 0, ApiRequests: 0, ChannelUsage: 0, EventId }`, com `EventsConsumed` igual ao número de eventos da coleta e `EventId` derivado da chave da coleta, então uma coleta repetida conta uma vez no tenants-billing (ADR-0009, 2026-11-02).
 
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/ingestion` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.
+
 **Persistência.** PostgreSQL `ingestion` (`tenant`, `data_source`, `event_type_permission`, `data_collection`, `sensor_sample`, `outbox`; esquema escrito à mão na seção `ingestion` do `2-schema.sql`), MongoDB (`climaticEvents` e `disasterEvents`, gravadas pelo fluxo e lidas pelo v1; `events` só atende as rotas antigas e nada grava nela), Redis (deduplicação) e MinIO (payload bruto).
 
-**Chamadas a outros serviços.** tenants-billing (`GET /api/v1/tenants-billing/tenants/{id}`, no cadastro da fonte de dados) e geospatial (`POST /api/v1/geospatial/operations/contains-point`, X-25).
+**Chamadas a outros serviços.** tenants-billing (`GET /api/v1/tenants-billing/tenants/{id}`, no cadastro da fonte de dados, e `GET /api/v1/tenants-billing/tenants/{id}/quota`, a cada coleta, com cache de 30 s) e geospatial (`POST /api/v1/geospatial/operations/contains-point`, X-25).

@@ -6,6 +6,7 @@ using TenantsBilling.Domain.Enums;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Domain.Repositories;
 using TenantsBilling.Domain.Services;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.Application.Services;
 
@@ -62,7 +63,7 @@ public sealed class TenantManagementService
             await _tenantRepository.AddAsync(tenant, ct);
             await _eventPublisher.PublishAsync("TenantCreated",
                 new { tenant.Id, tenant.Name, tenant.PlanId, tenant.Region, tenant.TimeZone }, ct);
-            await _auditPublisher.PublishAsync(AuditEventEnvelope.TenantCreated(tenant, _currentActor.Get()), ct);
+            await _auditPublisher.PublishAsync(TenantAuditEvents.TenantCreated(tenant, _currentActor.Get()), ct);
             return tenant;
         }, cancellationToken);
     }
@@ -148,6 +149,26 @@ public sealed class TenantManagementService
     public Task<Tenant?> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken = default)
         => _tenantRepository.GetByIdAsync(tenantId, cancellationToken);
 
+    /// <summary>
+    /// Consumption of each resource in the tenant's current billing period against its plan, or null when the tenant
+    /// does not exist. A period with no usage yet is within limit. ingestion refuses new collections while
+    /// <see cref="TenantQuota.Events"/> is at the hard limit.
+    /// </summary>
+    public async Task<TenantQuota?> GetQuotaAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        var tenant = await _tenantRepository.GetByIdAsync(tenantId, cancellationToken);
+        if (tenant is null) return null;
+
+        var plan = await _planRepository.GetByIdAsync(tenant.PlanId, cancellationToken)
+            ?? throw new TenantsBillingException(TenantsBillingErrorKind.Unprocessable, TenantsBillingErrorCodes.PlanNotFound,
+                "Plan not found.");
+
+        var period = BillingPeriod.For(_timeProvider.GetUtcNow(), tenant.TimeZone);
+        var usage = await _usageRepository.GetAsync(tenant.Id, period, cancellationToken)
+                    ?? TenantUsage.Start(tenant.Id, period);
+        return usage.QuotaOf(plan);
+    }
+
     public Task<PagedList<Tenant>> ListTenantsAsync(IReadOnlyCollection<Guid>? tenantIds, TenantStatus? status, int page,
         int pageSize, CancellationToken cancellationToken = default)
         => _tenantRepository.ListAsync(tenantIds, status, page, pageSize, cancellationToken);
@@ -191,7 +212,7 @@ public sealed class TenantManagementService
 
             await _eventPublisher.PublishAsync(eventType, new { tenant.Id, tenant.Name, tenant.Status }, ct);
             await _auditPublisher.PublishAsync(
-                AuditEventEnvelope.TenantStatusChanged(tenant, current, _currentActor.Get()), ct);
+                TenantAuditEvents.TenantStatusChanged(tenant, current, _currentActor.Get()), ct);
             return tenant;
         }, cancellationToken);
     }

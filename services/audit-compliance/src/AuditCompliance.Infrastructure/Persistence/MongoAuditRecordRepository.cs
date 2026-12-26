@@ -34,7 +34,7 @@ public sealed class MongoAuditRecordRepository : IAuditRecordRepository, IAuditR
         }
     }
 
-    public async Task<AuditRecord?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken cancellationToken)
+    public async Task<AuditRecord?> GetByIdAsync(Guid? tenantId, Guid id, CancellationToken cancellationToken)
     {
         var document = await _collection
             .Find(d => d.Id == id && d.TenantId == tenantId)

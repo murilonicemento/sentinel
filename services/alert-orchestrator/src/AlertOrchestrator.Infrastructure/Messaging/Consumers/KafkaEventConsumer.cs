@@ -1,10 +1,10 @@
 using System.Text.Json;
-using AlertOrchestrator.Infrastructure.Messaging.Reliability;
 using Confluent.Kafka;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging.Reliability;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Consumers;
 

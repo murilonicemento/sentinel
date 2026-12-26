@@ -6,6 +6,8 @@ using AlertOrchestrator.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
+using Sentinel.Security.AspNetCore;
 
 namespace AlertOrchestrator.Api.Controllers;
 
@@ -34,7 +36,7 @@ public class AlertWindowsV1Controller : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var window = await _queryService.GetByIdAsync(id, AccessScope(), cancellationToken);
+        var window = await _queryService.GetByIdAsync(id, ReadScope(), cancellationToken);
 
         return window is null ? NotFoundProblem() : Ok(Envelope(window));
     }
@@ -58,7 +60,7 @@ public class AlertWindowsV1Controller : ControllerBase
             return new ProblemResult(ApiProblems.Create(HttpContext, StatusCodes.Status400BadRequest,
                 ApiProblems.ValidationError, "One or more fields are invalid.", errors));
 
-        var result = await _queryService.SearchAsync(region, status, AccessScope(), resolvedPage, resolvedPageSize,
+        var result = await _queryService.SearchAsync(region, status, ReadScope(), resolvedPage, resolvedPageSize,
             cancellationToken);
         return Ok(Envelope(result));
     }
@@ -95,8 +97,15 @@ public class AlertWindowsV1Controller : ControllerBase
         new(ApiProblems.Create(HttpContext, StatusCodes.Status404NotFound, "ALERT_WINDOW_NOT_FOUND",
             "Alert window not found."));
 
+    // The scope of a write: Platform.Read never widens it (ADR-0022).
     private AlertWindowAccessScope AccessScope() =>
         _tenantAccess.IsServicePrincipal(User)
+            ? AlertWindowAccessScope.Platform
+            : AlertWindowAccessScope.ForTenants(_tenantAccess.TenantIds(User));
+
+    // The scope of a read: a service or a user with Platform.Read sees every window, those without a tenant included.
+    private AlertWindowAccessScope ReadScope() =>
+        _tenantAccess.ReadsAllTenants(User)
             ? AlertWindowAccessScope.Platform
             : AlertWindowAccessScope.ForTenants(_tenantAccess.TenantIds(User));
 

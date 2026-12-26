@@ -8,7 +8,7 @@ namespace Geospatial.IntegrationTests;
 [Collection(GeospatialApiCollection.Name)]
 public class GeospatialApiAuthorizationTests
 {
-    private const string DistancePath = "/api/geospatial/distance";
+    private const string DistancePath = "/api/v1/geospatial/operations/distance";
 
     private static readonly object DistanceRequest = new
     {

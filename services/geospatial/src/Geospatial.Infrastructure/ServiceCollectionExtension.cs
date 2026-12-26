@@ -1,4 +1,4 @@
-﻿using Confluent.Kafka;
+using Confluent.Kafka;
 using Geospatial.Domain.Repositories;
 using Geospatial.Domain.Services;
 using Geospatial.Infrastructure.Elasticsearch;
@@ -13,6 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nest;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Messaging;
 
 namespace Geospatial.Infrastructure;
 
@@ -39,7 +41,7 @@ public static class ServiceCollectionExtension
 
         var settings = new ConnectionSettings(url)
             .DefaultIndex(options.DefaultIndex)
-            .DefaultMappingFor<GeospatialEventDocument>(m => m.IndexName("geospatial-events"));
+            .DefaultMappingFor<GeospatialEventDocument>(m => m.IndexName(options.DefaultIndex));
 
         services.AddSingleton<IElasticClient>(new ElasticClient(settings));
         return services;
@@ -70,23 +72,14 @@ public static class ServiceCollectionExtension
                 Acks = Acks.All,
                 EnableIdempotence = true,
                 MessageTimeoutMs = 5000
-            };
+            }.WithSentinelSecurity();
 
-            return new ProducerBuilder<Null, string>(config).Build();
+            return new ProducerBuilder<Null, string>(config).BuildRecoverable();
         });
 
         services.AddSingleton<IConsumer<Null, string>>(sp =>
         {
-            var config = new ConsumerConfig
-            {
-                BootstrapServers = kafkaConnectionString,
-                GroupId = "geospatial-service-consumer",
-                AutoOffsetReset = AutoOffsetReset.Earliest,
-                EnableAutoCommit = false,
-                EnableAutoOffsetStore = false,
-                EnablePartitionEof = false
-            };
-
+            var config = ReliableConsumerLoop.CreateConfig(kafkaConnectionString, "geospatial-service-consumer");
             return new ConsumerBuilder<Null, string>(config).Build();
         });
 
@@ -96,7 +89,7 @@ public static class ServiceCollectionExtension
             sp.GetRequiredService<IProducer<Null, string>>(),
             sp.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value.DeadLetterTopic));
         services.AddSingleton(sp => new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(),
-            "geospatial-service-consumer", reliability,
+            "geospatial-service-consumer", reliability, TransientFailureClassifier.IsTransient,
             sp.GetRequiredService<ILogger<ReliableMessageProcessor>>()));
 
         return services;

@@ -53,15 +53,23 @@ Depois de gerar:
 ## 3. Estrutura interna
 
 Copie a estrutura de um serviço de referência do mesmo porte (alert-orchestrator ou tenants-billing) e ajuste
-nomes e namespaces. Não existe `libs/` compartilhada: as cópias abaixo são intencionais e devem ficar em sincronia
-com as dos outros serviços.
+nomes e namespaces. O código técnico de `libs/` (ADR-0017) é referenciado, não copiado:
+
+- na Api: `Sentinel.Observability.AspNetCore` (`AddSentinelObservability`), `Sentinel.Http.AspNetCore`
+  (`ProblemResult`, `Pagination`, `DeprecatedRoute`) e, se a API tiver dados por tenant,
+  `Sentinel.Metering.AspNetCore` (ADR-0016);
+- na Infrastructure: `Sentinel.Messaging` (`KafkaTracing` e o kit de confiabilidade) se usar Kafka,
+  `Sentinel.Security` (`AddServiceTokens`, `ServiceTokenHandler`) se chamar outros serviços e `Sentinel.Metering`
+  junto com o `.AspNetCore`.
+
+Os itens da tabela abaixo são cópias intencionais e devem ficar em sincronia com as dos outros serviços.
 
 | Camada | Itens |
 | --- | --- |
-| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `Pagination`, `ProblemResult`), `Security/` (`JwtAuthenticationExtensions`, `JwtOptions`, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
+| Api | `Program.cs`, `Controllers/` (rotas `/api/v1/<nome>`), `Contracts/` (`ResponseBaseDTO`, `ApiProblems`, `ApiExceptionHandler`, `ModelValidationProblems`), `Security/` (`JwtAuthenticationExtensions` chamando `AddSentinelAuthentication` de `libs/src/Sentinel.Security.AspNetCore` com as políticas do serviço, `TenantAccessEvaluator`, `AuthorizationConstants`), `Observability/ObservabilityExtensions`, `appsettings.json` sem segredos |
 | Application | casos de uso, DTOs, portas (interfaces); MediatR só se o serviço precisar de CQRS (skill `cqrs-implementation`) |
 | Domain | agregados, value objects, enums, eventos de domínio, interfaces de repositório (skill `create-entity`) |
-| Infrastructure | `ServiceCollectionExtensions.Add<Pascal>Infrastructure`, persistência, `Messaging/` (com `Reliability/` e `KafkaTracing` se consumir/publicar), `Security/ServiceTokenHandler` se chamar outros serviços |
+| Infrastructure | `ServiceCollectionExtensions.Add<Pascal>Infrastructure`, persistência, `Messaging/` (com `Reliability/TransientFailureClassifier` se consumir), `Security/ServiceTokenHandler` se chamar outros serviços |
 
 Configurações obrigatórias (Kafka, URLs de outros serviços, connection strings) são lidas no registro e falham
 na inicialização com o nome da chave; sem fallback `localhost` no código. Valores locais vão em
@@ -69,7 +77,7 @@ na inicialização com o nome da chave; sem fallback `localhost` no código. Val
 
 ## 4. Execução e plataforma
 
-- `Dockerfile` multi-stage que publica só a Api e copia `Directory.Packages.props` do contexto `repo-root`
+- `Dockerfile` multi-stage que publica só a Api e copia `Directory.Packages.props` e `libs/` do contexto `repo-root`
   (modelo: `services/alert-orchestrator/Dockerfile`), mais `.dockerignore`.
 - `platform/docker-compose.yml`: serviço com `additional_contexts: repo-root`, variáveis de ambiente, Loki/OTLP,
   e tópicos novos no `kafka-init`.
@@ -77,7 +85,7 @@ na inicialização com o nome da chave; sem fallback `localhost` no código. Val
 - Banco: database em `platform/init-db/postgres/1-database.sql` e schema gerado das migrations
   (`dotnet ef migrations script --idempotent`) em `2-schema.sql`; migrations nunca rodam no startup.
 - `platform/observability/prometheus/prometheus.yml` (scrape) e, se exposto, `services/api-gateway/ApiGateway.Api/ocelot.json`.
-- Quem chamar o serviço por HTTP entra em `Jwt:TrustedServices` dele (ADR-0002).
+- Quem chamar o serviço por HTTP recebe, na conta de serviço do seu client em `platform/keycloak/realm-sentinel.json`, o papel de que precisa (ADR-0020).
 
 ## 5. Testes e documentação
 

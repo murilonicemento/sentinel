@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using RiskCatalog.Application.DTO;
 using RiskCatalog.Infrastructure.HttpClients;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -7,7 +8,7 @@ using Xunit;
 
 namespace RiskCatalog.IntegrationTests.HttpClients;
 
-/// <summary>X-25: the client calls geospatial's v1 routes and reads both the v1 envelope and the frozen bare body.</summary>
+/// <summary>X-25: the client calls geospatial's v1 routes and reads only the v1 envelope.</summary>
 public class GeospatialClientRouteTests
 {
     private static readonly PointDTO Point = new() { Latitude = -22.9, Longitude = -43.2 };
@@ -82,13 +83,11 @@ public class GeospatialClientRouteTests
     }
 
     [Fact]
-    public async Task BareBodyOfTheFrozenRoutes_IsStillRead()
+    public async Task BareBodyOfTheRemovedRoutes_IsRejected()
     {
         var (contains, _) = Client("{\"contains\":true}");
-        var (within, _) = Client("{\"withinRadius\":true,\"distance\":10.0}");
 
-        Assert.True(await contains.ContainsPointAsync(Point, Brazil));
-        Assert.Equal((true, 10.0), await within.WithinRadiusAsync(Point, Point, new RadiusDTO { Value = 1, Unit = "km" }));
+        await Assert.ThrowsAsync<JsonException>(() => contains.ContainsPointAsync(Point, Brazil));
     }
 
     [Fact]

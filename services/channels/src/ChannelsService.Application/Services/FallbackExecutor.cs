@@ -17,17 +17,18 @@ public sealed class FallbackExecutor : IFallbackExecutor
             ? requestedChannels.Where(dto.EnabledChannels.Contains).ToList()
             : enabledChannels;
 
-        if (dto.FallbackOrder.Any() && notification.FallbackEnabled)
-        {
-            return dto.FallbackOrder
-                .Where(candidateChannels.Contains)
-                .Distinct()
-                .ToList();
-        }
-
-        return candidateChannels
+        var byPriority = candidateChannels
             .Distinct()
             .OrderBy(channel => dto.PriorityOrder.GetValueOrDefault(channel, int.MaxValue))
             .ToList();
+
+        if (!dto.FallbackOrder.Any() || !notification.FallbackEnabled)
+            return byPriority;
+
+        // FallbackOrder only orders the candidates: every candidate is still tried, and the ones it does not list go
+        // after it, by priority, instead of being dropped.
+        var ordered = dto.FallbackOrder.Where(candidateChannels.Contains).Distinct().ToList();
+        ordered.AddRange(byPriority.Where(channel => !ordered.Contains(channel)));
+        return ordered;
     }
 }

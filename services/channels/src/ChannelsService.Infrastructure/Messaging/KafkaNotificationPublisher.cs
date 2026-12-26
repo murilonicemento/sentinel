@@ -6,6 +6,7 @@ using ChannelsService.Domain.Events;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure.Messaging;
 
@@ -26,9 +27,9 @@ public sealed class KafkaNotificationPublisher : INotificationPublisher, IAsyncD
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        };
+        }.WithSentinelSecurity();
 
-        _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
+        _producer = new ProducerBuilder<Null, string>(kafkaConfig).BuildRecoverable();
     }
 
     public async Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken)

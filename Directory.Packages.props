@@ -15,6 +15,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.20" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.20" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="9.0.20" />
+    <!-- Patched version of an IdentityModel dependency (CVE-2026-128145, GHSA-jhxf-6qff-p2jg); referenced by Sentinel.Security. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.OpenApi.Readers" Version="1.6.30" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.20" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.20" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.20" />

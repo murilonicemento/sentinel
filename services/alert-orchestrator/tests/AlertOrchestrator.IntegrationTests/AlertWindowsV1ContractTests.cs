@@ -9,6 +9,7 @@ using AlertOrchestrator.Domain.Interfaces.Repositories;
 using AlertOrchestrator.Domain.ValueObjects;
 using AlertOrchestrator.IntegrationTests.Support;
 using Microsoft.Extensions.DependencyInjection;
+using Sentinel.Auditing;
 
 namespace AlertOrchestrator.IntegrationTests;
 
@@ -150,14 +151,11 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecationAndSuccessor()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await Reader("tenant-a").GetAsync("/api/alert-windows/by-region/north");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Equal("Sat, 23 Jan 2027 00:00:00 GMT", response.Headers.GetValues("Sunset").Single());
-        Assert.Contains("/api/v1/alert-orchestrator/alert-windows", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private HttpClient Writer(params string[] tenants) =>
@@ -191,6 +189,10 @@ public class AlertWindowsV1ContractTests : IClassFixture<AlertOrchestratorApiFac
         Assert.Equal(window.Id, body.GetProperty("data").GetProperty("id").GetGuid());
         Assert.Equal("Triggered", body.GetProperty("data").GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.String, body.GetProperty("data").GetProperty("confirmedAt").ValueKind);
+        var audit = Assert.Single(_factory.Audit.Published, e => e.Resource.Id == window.Id.ToString());
+        Assert.Equal("AlertConfirmed", audit.EventType);
+        Assert.Equal("alert.confirm", audit.Action);
+        Assert.Equal(AuditActor.UserType, audit.Actor.Type);
     }
 
     [Fact]

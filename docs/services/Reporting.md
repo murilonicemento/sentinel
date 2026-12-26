@@ -216,6 +216,8 @@ Como o serviço atua apenas como **Read Model**, sua escalabilidade deve ocorrer
 
 As seções anteriores descrevem o desenho. Esta descreve o que o código em `services/reporting` faz hoje, e substitui o antigo `docs/reporting-service-status.md`, que nunca existiu (REP-07).
 
+**Auditoria (ADR-0019, 2026-12-23).** Cada replay pedido (`POST /events/replay`) publica `DeadLetterReprocessed` (`reporting-event.replay`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka e sem tenant (ação da plataforma). O ator é o `sub` do token; o `requestedBy` declarado vai em `Metadata`, e o payload não é gravado. Sem outbox: se a auditoria falhar, a resposta é erro com a mensagem já republicada.
+
 **API.** Base `/api/v1/reporting`, contrato comum de `docs/compliance/services-validation.md` §4.2 e autenticação JWT (ADR-0002). O `tenantId` da rota ou do corpo precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
 
 | Rota | Papel | Resultado |
@@ -228,7 +230,7 @@ As seções anteriores descrevem o desenho. Esta descreve o que o código em `se
 | `POST /events/envelope` | Write | `202`: processa um `ReportingEventEnvelope` pelo mesmo caminho do consumidor Kafka |
 | `POST /events/replay` | Admin | `202`: publica o payload no tópico de replay |
 
-As rotas antigas `/api/reporting/*` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/reporting/*` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 **Mensageria.**
 
@@ -239,6 +241,8 @@ As rotas antigas `/api/reporting/*` estão depreciadas até 2027-01-23 (ADR-0007
 | `reporting-events-replay` | publicado pelo consumidor do DLQ e pelo `POST /events/replay` (`{ sourceTopic, reprocessedBy, replayRequested, requestedAtUtc, originalPayload }`); consumido pelo mesmo consumidor de `reporting-events`, que processa o `originalPayload` (REP-09, resolvido em 2026-11-02). A gravação é idempotente por `event_id`, então reprocessar um evento já gravado não o duplica |
 
 Desde 2026-11-02 (ADR-0010), o alert-orchestrator publica `AlertTriggered` a cada janela disparada e o channels publica `NotificationSent` ou `NotificationFailed` para cada canal tentado. Os dois usam `EventId` determinístico, e o reporting grava cada `event_id` uma vez. `Channel` aceita `sms`, `email`, `push`, `webhook`, `whatsapp`, `mqtt`, `siren` e, para eventos que não são entrega, `none`; uma notificação com `none` é rejeitada. `RiskUpdated` e os eventos de sensor da seção 6.8 não são publicados.
+
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/reporting` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo. Por isso o reporting também publica em `tenant-usage-events`.
 
 **Persistência.**
 

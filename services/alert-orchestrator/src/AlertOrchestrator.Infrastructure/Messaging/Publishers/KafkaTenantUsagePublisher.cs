@@ -3,6 +3,7 @@ using AlertOrchestrator.Application.Events;
 using AlertOrchestrator.Application.Interfaces.Messaging;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Publishers;
 
@@ -20,7 +21,7 @@ public sealed class KafkaTenantUsagePublisher : ITenantUsagePublisher, IDisposab
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         _topic = topic;
         _logger = logger;
     }

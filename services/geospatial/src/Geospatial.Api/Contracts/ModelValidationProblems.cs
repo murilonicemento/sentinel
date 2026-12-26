@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Geospatial.Api.Contracts;
 

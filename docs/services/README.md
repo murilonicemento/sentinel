@@ -5,7 +5,7 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 
 | Serviço | Especificação | Estado da implementação | Última verificação declarada |
 | --- | --- | --- | --- |
-| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-11-27 |
+| ingestion | [Ingestion.md](Ingestion.md) | §11 | 2026-12-23 |
 | risk-catalog | [Risk-Catalog.md](Risk-Catalog.md) | §10 | 2026-12-23 |
 | geospatial | [Geospatial.md](Geospatial.md) | §11 | 2026-11-04 |
 | risk-evaluation | [Risk-Evaluation.md](Risk-Evaluation.md) | §15 | 2026-11-27 |
@@ -18,7 +18,11 @@ descreve o que o código faz hoje. Quando o desenho e o estado divergem, vale o 
 
 A data é a da última verificação completa da seção contra o código. Depois dessas datas, o código só mudou em duas
 correções que ajustaram a própria seção no mesmo commit: geospatial (GEO-15, 2026-11-27, remoção de código sem uso) e
-reporting (ADR-0013, 2026-11-30, persistência). Situação conferida com `git log` por serviço em 2026-12-23.
+reporting (ADR-0013, 2026-11-30, persistência). Em 2026-12-23 a medição de requisições de API (ADR-0016) mudou
+ingestion, alert-orchestrator, channels, reporting, tenants-billing e audit-compliance, e cada seção ganhou um parágrafo
+sobre ela; isso não refaz a verificação completa das seções de channels e reporting. Em 2026-12-25 o geospatial ganhou
+o escopo de tenant nas buscas e o índice `geospatial-events-v2` (GEO-16), com a seção ajustada no mesmo commit, sem
+nova verificação completa. Situação conferida com `git log` por serviço em 2026-12-23.
 
 ## Estrutura recomendada para uma especificação nova
 

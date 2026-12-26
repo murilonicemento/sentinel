@@ -3,6 +3,7 @@ using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
 using RiskEvaluation.Application.Contracts;
 using RiskEvaluation.Application.Interfaces.Messaging;
+using Sentinel.Messaging;
 
 namespace RiskEvaluation.Infrastructure.Messaging;
 
@@ -23,7 +24,7 @@ public sealed class KafkaRiskUpdatedPublisher : IRiskUpdatedPublisher, IDisposab
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         _topic = topic;
         _logger = logger;
     }

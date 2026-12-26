@@ -9,7 +9,8 @@ using Microsoft.Extensions.Logging;
 using Reporting.Application.Interfaces;
 using Reporting.Domain.Entities;
 using Reporting.Domain.Interfaces;
-using Reporting.Infrastructure.Messaging;
+using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace Reporting.Infrastructure.HostedServices;
 
@@ -52,8 +53,9 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false,
             AllowAutoCreateTopics = true,
-            EnablePartitionEof = true
-        };
+            EnablePartitionEof = true,
+            TopicMetadataRefreshIntervalMs = ReliableConsumerLoop.TopicMetadataRefreshIntervalMs
+        }.WithSentinelSecurity();
 
         var deadLetterTopic = _configuration["Kafka:DeadLetterTopic"] ?? "reporting-events-dead-letter";
         var maxAttempts = int.TryParse(_configuration["Kafka:MaxProcessingAttempts"], out var attempts) && attempts > 0 ? attempts : 3;
@@ -415,9 +417,9 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             Acks = Acks.All,
             MessageSendMaxRetries = 3,
             RetryBackoffMs = 1000
-        };
+        }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var messageBody = BuildDeadLetterMessage(payload, sourceTopic, reason, attempts, partition, offset);
         var headers = new Headers();
         headers.Add("source-topic", System.Text.Encoding.UTF8.GetBytes(sourceTopic));

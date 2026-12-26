@@ -37,7 +37,7 @@ contratos de mensagem que o serviço publica ou consome. O api-gateway não tem 
   `-->` é associação, `*--` é composição e `..>` é dependência ou produção de mensagem.
 - **Estereótipos**: `<<aggregate root>>`, `<<value object>>`, `<<enumeration>>`, `<<evento publicado>>`,
   `<<evento consumido>>`.
-- **Omissões deliberadas**: tópicos depreciados (`sensor-event-detected`, `region-intersected`, `risk-events`) e os
+- **Omissões deliberadas**: os
   dead-letters de cada serviço só aparecem quando explicam o diagrama. O mapa completo de tópicos está em
   `.claude/rules/backward-compatibility.md`.
 - **Nomes**: os de classes, campos e tópicos são os do código; os rótulos estão em português.

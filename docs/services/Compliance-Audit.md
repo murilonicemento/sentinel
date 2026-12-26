@@ -658,6 +658,8 @@ O objetivo é permitir que uma operação relevante possa ser investigada com cl
 
 A primeira versão está implementada em `services/audit-compliance`. As decisões tomadas para as pendências da seção 17 estão registradas em `docs/adr/ADR-0001-audit-compliance-service.md`, aceito em 2026-12-23. O estado detalhado, os contratos, a configuração e os procedimentos operacionais estão em `docs/audit-compliance-service-status.md`.
 
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/audit-compliance` conta para o tenant que ela autorizou (o `X-Tenant-Id` validado pelo `TenantContextAttribute`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo. É a única publicação do serviço no Kafka.
+
 Diferenças em relação às propostas deste documento:
 
 - A rota base implementada é `/api/v1/audit-compliance`, seguindo a regra de versionamento de `.claude/rules/api-design.md`. Também foi adicionado o endpoint `GET /api/v1/audit-compliance/exports/{id}/download`.

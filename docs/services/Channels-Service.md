@@ -18,7 +18,7 @@ Ele recebe eventos de notificação, resolve a configuração do tenant, selecio
 
 ### API
 
-Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details nos erros, conforme `docs/compliance/services-validation.md` §4.2. Autenticação JWT (ADR-0002), com papéis `Channels.Read`, `Channels.Write` e `Channels.Admin`. O tenant da notificação precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
+Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details nos erros, conforme `docs/compliance/services-validation.md` §4.2. Autenticação JWT (ADR-0002), com papéis `Channels.Read`, `Channels.Write` e `Channels.Admin`. O tenant da notificação precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`. `Platform.Read` (ADR-0022) lê as tentativas de entrega de todos os tenants e não envia nem reprocessa.
 
 | Método e rota | Papel | Respostas |
 |---|---|---|
@@ -26,7 +26,7 @@ Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details
 | `GET /notifications/{eventId}/attempts` | Read | `200` com as tentativas paginadas (`page`/`pageSize`), restritas aos tenants da identidade; `400` |
 | `POST /dead-letters/reprocess` | Write | `202`: republica a notificação em `notification-events`; `400`; `403` |
 
-As rotas antigas `/api/notifications` e `/api/dlq/reprocess` estão depreciadas até 2027-01-23 (ADR-0007).
+As rotas antigas `/api/notifications` e `/api/dlq/reprocess` foram removidas em 2026-12-23, antes do sunset anunciado de 2027-01-23 (ADR-0007), e respondem 404.
 
 ### Eventos Kafka
 
@@ -36,7 +36,7 @@ As rotas antigas `/api/notifications` e `/api/dlq/reprocess` estão depreciadas 
 | `alert-commands` (`Kafka:AlertCommandsTopic`) | consumido | `TriggerAlertCommand` do alert-orchestrator, transformado em `NotificationEvent` (ADR-0008) |
 | `notification-events-dlq` | publicado | notificação que nenhum canal entregou, com o erro |
 | `channels-dead-letter` | publicado | mensagem que o consumidor não conseguiu processar (ADR-0003) |
-| `tenant-usage-events` (`Kafka:TenantUsageTopic`) | publicado | `TenantUsageEvent` com `ChannelUsage: 1` por canal entregue (ADR-0009) |
+| `tenant-usage-events` (`Kafka:TenantUsageTopic`) | publicado | `TenantUsageEvent` com `ChannelUsage: 1` por canal entregue (ADR-0009) e, a cada minuto, `ApiRequests` das requisições à API (ADR-0016) |
 | `reporting-events` (`Kafka:ReportingTopic`) | publicado | `NotificationSent` por canal entregue e `NotificationFailed` por canal que falhou, com região e score do `Metadata` da notificação (ADR-0010) |
 
 Cada `TriggerAlertCommand` vira uma notificação com `EventId` `alert:{janela}:{nível}`: uma reentrega do mesmo comando não reenvia pelos canais que já entregaram, e cada escalonamento é entregue de novo. A prioridade é `High` no nível 1 e `Critical` a partir do 2. Título e corpo vêm do comando ou de um texto padrão com tipo de risco, região, score e nível; os canais vêm do comando ou, sem eles, da configuração do tenant. Comando sem tenant ou sem janela vai para `channels-dead-letter`.
@@ -84,7 +84,7 @@ Cada canal entregue gera um uso com `EventId` derivado do tenant, da notificaç�
 4. Determinar os canais candidatos:
    - se `notification.Channels` estiver preenchido, usa essa lista filtrada pelos canais habilitados;
    - caso contrário, usa os canais habilitados do tenant;
-   - se o tenant tiver `FallbackOrder` e a notificação tiver `fallbackEnabled`, usa a ordem de `FallbackOrder`, e um candidato que não esteja nela fica de fora;
+   - se o tenant tiver `FallbackOrder` e a notificação tiver `fallbackEnabled`, usa a ordem de `FallbackOrder`, e os candidatos que não estão nela vêm depois, por `PriorityOrder` (desde 2026-12-23; antes ficavam de fora, e o MQTT da configuração padrão nunca era usado);
    - caso contrário, ordena por `PriorityOrder`.
 5. Para cada canal, na ordem:
    - pular o canal que já entregou esta notificação (uma reentrega não reenvia um SMS já enviado);
@@ -131,14 +131,15 @@ Cada provedor tem `Resilience` própria: `TimeoutSeconds` e circuit breaker (`Ci
 - `ConnectionStrings:ChannelsServiceDatabase`
 - `Redis:Configuration`, `Redis:TenantSettingsCacheTtlSeconds`
 - `ChannelsService:DefaultTenantSettings`, `ChannelsService:Tenants:{tenantId}`, `ChannelsService:Providers:*`
-- `Jwt:*`, `ServiceToken:*` (papel `TenantsBilling.Read`) e `Services:TenantsBillingBaseUrl`
+- `Jwt:*`, `ServiceToken:*` (client `channels` no Keycloak, com o papel `TenantsBilling.Read`, ADR-0020) e `Services:TenantsBillingBaseUrl`
+- `ApiRequestMetering:Topic` (obrigatório) e `ApiRequestMetering:FlushIntervalSeconds`
 
 Os valores locais estão em `ChannelsService.Api/appsettings.json`, e o compose os sobrescreve.
 
 ## Estado da implementação (verificado em 2026-11-04)
 
-As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1 e as depreciadas, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
+As seções acima descrevem o comportamento implementado em `services/channels`, conferido no código em 2026-11-04: as rotas v1, os códigos de erro, os tópicos consumidos e publicados, as chaves de configuração, os provedores e o dashboard. As rotas e códigos comuns estão em `docs/compliance/services-validation.md` §4.2, e as decisões de integração nos ADRs 0003, 0008, 0009 e 0010.
 
-## Próximos passos
+**Auditoria (ADR-0019, 2026-12-23).** `POST /api/v1/channels/dead-letters/reprocess` republica a notificação e publica `DeadLetterReprocessed` (`notification.reprocess`) em `audit-events` (`Kafka:AuditTopic`), direto no Kafka, com o `sub` do token como ator. O tenant é o da notificação quando é UUID; senão, o registro é da plataforma e o valor vai em `Metadata.NotificationTenantId`. O corpo e os destinatários da mensagem não são gravados. Sem outbox: se a auditoria falhar, a resposta é erro com a notificação já republicada.
 
-- Revisar se um canal habilitado fora de `FallbackOrder` deve mesmo ficar de fora quando o fallback está ligado.
+**Requisições de API (ADR-0016, 2026-12-23).** Cada requisição de usuário bem-sucedida (status abaixo de 400) a `/api/v1/channels` conta para o tenant que ela autorizou (`TenantAccessEvaluator`); sem tenant autorizado, conta para o único tenant do token, e uma requisição que autorizou dois tenants ou veio de token de serviço não conta. `ApiRequestMeter` soma por tenant e publica um `TenantUsageEvent` só com `ApiRequests` em `tenant-usage-events` a cada `ApiRequestMetering:FlushIntervalSeconds` (60), sem outbox: uma queda perde até um intervalo.

@@ -26,8 +26,8 @@ argument-hint: <serviço> <MÉTODO> <recurso>
 - Erro: Problem Details (RFC 9457) via `ApiProblems.Create(HttpContext, status, "CODIGO_ESTAVEL", "mensagem")`
   com extensões `code` e `traceId`. Códigos em `UPPER_SNAKE_CASE`, reutilizando os existentes
   (`VALIDATION_ERROR`, `TENANT_ACCESS_DENIED`, `<RECURSO>_NOT_FOUND`).
-- Coleções: `page`/`pageSize` via `Contracts/Pagination.TryResolve` do serviço (se não houver, copie o de
-  alert-orchestrator; padrão 10, máximo 50, início em 1), ordenação
+- Coleções: `page`/`pageSize` via `Pagination.TryResolve` de `libs/src/Sentinel.Http.AspNetCore` (padrão 10,
+  máximo 50, início em 1), ordenação
   determinística com desempate por id, resposta com página, tamanho, total de itens e de páginas.
 - Datas ISO 8601 em UTC; datas sem hora em `YYYY-MM-DD`.
 
@@ -47,14 +47,19 @@ argument-hint: <serviço> <MÉTODO> <recurso>
 1. Caso de uso em Application (serviço de aplicação ou handler MediatR, conforme o serviço; skill
    `cqrs-implementation`). O controller só traduz HTTP ↔ caso de uso: sem regra de negócio, sem repositório.
 2. Controller com `[ProducesResponseType]` de cada status (sucesso e `application/problem+json`) e XML doc
-   `<summary>`; OpenAPI/Scalar é gerado a partir disso.
-3. Se a rota passar pelo gateway, atualize `services/api-gateway/ApiGateway.Api/ocelot.json`.
-4. Atualize `docs/services/<Serviço>.md` e `docs/compliance/services-validation.md` §4.2 com rota e códigos.
+   `<summary>`; OpenAPI/Scalar é gerado a partir disso. Os exemplos vêm de `AddSentinelExamples` (ADR-0018): num
+   corpo de criação ou alteração, escreva o exemplo em `Api/OpenApi/RequestExamples.cs` e marque a action com
+   `[OpenApiRequestExample<T>]`; um código de erro diferente do padrão do status vai em `[OpenApiProblemCode]`.
+3. Regenere o contrato com `SENTINEL_UPDATE_OPENAPI=1 dotnet test services/<serviço>/tests/<Pascal>.IntegrationTests
+   --filter "FullyQualifiedName~OpenApi.OpenApiContractTests"` e confira o diff de `docs/openapi/<serviço>.v1.json`:
+   só adições, salvo quebra aprovada (`api-design.md`).
+4. Se a rota passar pelo gateway, atualize `services/api-gateway/ApiGateway.Api/ocelot.json`.
+5. Atualize `docs/services/<Serviço>.md` e `docs/compliance/services-validation.md` §4.2 com rota e códigos.
 
 ## 5. Testes (obrigatórios)
 
 Integração com a `WebApplicationFactory` do serviço (`tests/<Serviço>.IntegrationTests/Support`) e tokens de
-`TestTokens`:
+`TestTokens` (emitidos por `TestIdentityProvider`, de `libs/src/Sentinel.Security.Testing`):
 - 401 sem token; 403 com papel insuficiente; 200/201/204 no caminho feliz com o envelope correto.
 - Tenant: usuário do tenant A não lê nem altera recurso do tenant B; principal de serviço conforme a regra.
 - 400 com erros por campo; paginação nos limites (0, 1, 50, 51).

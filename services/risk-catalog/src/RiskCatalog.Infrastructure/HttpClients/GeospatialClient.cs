@@ -73,7 +73,7 @@ public class GeospatialClient : IGeospatialClient
 
             var result = await ReadResultAsync<WithinRadiusResponse>(response, cancellationToken);
 
-            return (result?.WithinRadius ?? false, result?.DistanceMeters ?? result?.Distance ?? 0);
+            return (result?.WithinRadius ?? false, result?.DistanceMeters ?? 0);
         }
         catch (Exception ex)
         {
@@ -128,7 +128,7 @@ public class GeospatialClient : IGeospatialClient
 
             var result = await ReadResultAsync<DistanceResponse>(response, cancellationToken);
 
-            return result?.DistanceMeters ?? result?.Distance ?? 0;
+            return result?.DistanceMeters ?? 0;
         }
         catch (Exception ex)
         {
@@ -160,9 +160,9 @@ public class GeospatialClient : IGeospatialClient
     }
 
     /// <summary>
-    /// Reads a geospatial result. The calls go to <c>/api/v1/geospatial/operations</c>, which wraps the result in the
-    /// <c>ResponseBaseDTO</c> envelope; a bare body (the deprecated <c>/api/geospatial</c> routes) is read too, so a
-    /// geospatial rollback does not break this caller (ADR-0007 §4, X-25).
+    /// Reads the result inside the <c>ResponseBaseDTO</c> envelope of <c>/api/v1/geospatial/operations</c>. The bare
+    /// body of the removed <c>/api/geospatial</c> routes is rejected (ADR-0007), so a missing envelope never reads as
+    /// "outside the area".
     /// </summary>
     private async Task<T?> ReadResultAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {
@@ -174,16 +174,17 @@ public class GeospatialClient : IGeospatialClient
         var result = body.ValueKind == JsonValueKind.Object
             ? body.EnumerateObject().FirstOrDefault(p => p.NameEquals("data") || p.NameEquals("Data")).Value
             : default;
+        if (result.ValueKind != JsonValueKind.Object)
+            throw new JsonException("The geospatial response has no data envelope.");
 
-        return (result.ValueKind == JsonValueKind.Undefined ? body : result).Deserialize<T>(_jsonOptions);
+        return result.Deserialize<T>(_jsonOptions);
     }
 
     private record ContainsPointResponse(bool Contains);
 
-    // v1 names the distance DistanceMeters; the frozen route named it Distance.
-    private record WithinRadiusResponse(bool WithinRadius, double? DistanceMeters, double? Distance);
+    private record WithinRadiusResponse(bool WithinRadius, double? DistanceMeters);
 
     private record IntersectsResponse(bool Intersects);
 
-    private record DistanceResponse(double? DistanceMeters, double? Distance);
+    private record DistanceResponse(double? DistanceMeters);
 }

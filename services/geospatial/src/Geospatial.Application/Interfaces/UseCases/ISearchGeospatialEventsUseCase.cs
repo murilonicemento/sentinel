@@ -1,24 +1,18 @@
 using Geospatial.Application.DTOs;
-using Geospatial.Domain.Events;
 
 namespace Geospatial.Application.Interfaces.UseCases;
 
+/// <summary>
+/// Searches recorded events. <c>tenantIds</c> is the tenant scope the caller was authorized for; null (service
+/// principals only) returns every event, including platform records.
+/// </summary>
 public interface ISearchGeospatialEventsUseCase
 {
-    Task<IReadOnlyList<GeospatialOperationEvent>> SearchByRadiusAsync(
-        double latitude,
-        double longitude,
-        double radiusMeters,
-        CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<GeospatialOperationEvent>> SearchByPolygonAsync(
-        IReadOnlyList<(double Latitude, double Longitude)> polygon,
-        CancellationToken cancellationToken = default);
-
     Task<PagedResultDTO<GeospatialEventDTO>> SearchByRadiusAsync(double latitude, double longitude,
-        double radiusMeters, int page, int pageSize, CancellationToken cancellationToken = default);
+        double radiusMeters, IReadOnlyCollection<Guid>? tenantIds, int page, int pageSize,
+        CancellationToken cancellationToken = default);
 
     Task<PagedResultDTO<GeospatialEventDTO>> SearchByPolygonAsync(
-        IReadOnlyList<(double Latitude, double Longitude)> polygon, int page, int pageSize,
-        CancellationToken cancellationToken = default);
+        IReadOnlyList<(double Latitude, double Longitude)> polygon, IReadOnlyCollection<Guid>? tenantIds, int page,
+        int pageSize, CancellationToken cancellationToken = default);
 }

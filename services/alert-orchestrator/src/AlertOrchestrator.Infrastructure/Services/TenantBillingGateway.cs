@@ -46,29 +46,16 @@ public class TenantBillingGateway : ITenantBillingGateway
 }
 
 /// <summary>
-/// Reads the tenant status returned by tenants-billing (TB-09). The legacy route serializes the status as a number
-/// ({"status": 1}); the v1 route wraps a string status in an envelope ({"data": {"status": "Active"}}).
+/// Reads the tenant status from the v1 envelope of tenants-billing ({"data": {"status": "Active"}}). The numeric
+/// status of the removed legacy route (TB-09) is no longer accepted.
 /// </summary>
 public static class TenantStatusResponse
 {
-    // TenantStatus.Active in tenants-billing.
-    private const int ActiveStatusValue = 1;
-
-    public static bool IsActive(JsonElement body)
-    {
-        if (body.ValueKind == JsonValueKind.Object && TryGetProperty(body, "data", out var data) &&
-            data.ValueKind == JsonValueKind.Object)
-            body = data;
-
-        if (body.ValueKind != JsonValueKind.Object || !TryGetProperty(body, "status", out var status)) return false;
-
-        return status.ValueKind switch
-        {
-            JsonValueKind.String => string.Equals(status.GetString(), "Active", StringComparison.OrdinalIgnoreCase),
-            JsonValueKind.Number => status.TryGetInt32(out var value) && value == ActiveStatusValue,
-            _ => false
-        };
-    }
+    public static bool IsActive(JsonElement body) =>
+        body.ValueKind == JsonValueKind.Object &&
+        TryGetProperty(body, "data", out var data) && data.ValueKind == JsonValueKind.Object &&
+        TryGetProperty(data, "status", out var status) && status.ValueKind == JsonValueKind.String &&
+        string.Equals(status.GetString(), "Active", StringComparison.OrdinalIgnoreCase);
 
     private static bool TryGetProperty(JsonElement element, string name, out JsonElement value)
     {

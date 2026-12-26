@@ -2,9 +2,12 @@ using Ingestion.Application.Commands;
 using Ingestion.Application.Errors;
 using Ingestion.Application.Handlers;
 using Ingestion.Application.Interfaces.Services;
+using Ingestion.Domain.AggregateRoots;
 using Ingestion.Domain.Aggregates;
 using Ingestion.Domain.Interfaces.Repositories;
+using Ingestion.Domain.Outbox;
 using Moq;
+using Sentinel.Auditing;
 
 namespace Ingestion.UnitTests;
 
@@ -15,6 +18,8 @@ public class RegisterDataSourceHandlerTests
     private readonly Mock<ITenantBillingGateway> _mockTenantBillingGateway;
     private readonly RegisterDataSourceHandler _handler;
     private readonly Mock<IEventTypePermissionRepository> _mockEventTypePermissionRepository;
+    private readonly Mock<IOutboxRepository> _mockOutboxRepository = new();
+    private readonly List<OutboxMessage> _outbox = new();
 
     public RegisterDataSourceHandlerTests()
     {
@@ -33,8 +38,13 @@ public class RegisterDataSourceHandlerTests
             _mockDataSourceRepository.Object,
             _mockEventTypePermissionRepository.Object,
             _mockTenantBillingGateway.Object,
-            new InlineUnitOfWork()
+            new InlineUnitOfWork(),
+            _mockOutboxRepository.Object,
+            Mock.Of<ICurrentActor>(actor => actor.Get() == new AuditActor(AuditActor.UserType, "user-7"))
         );
+        _mockOutboxRepository.Setup(x => x.RegisterAsync(It.IsAny<OutboxMessage>()))
+            .Callback<OutboxMessage>(message => _outbox.Add(message))
+            .ReturnsAsync(Guid.NewGuid());
     }
 
     private void ResetMocks()
@@ -96,6 +106,43 @@ public class RegisterDataSourceHandlerTests
                                                                                ds.MeasurementType == "Temperature" &&
                                                                                ds.CollectionFrequency == "Hourly")),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_WithValidCommand_StagesTheAuditEventInTheOutboxWithoutTheEndpointPath()
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = new RegisterDataSourceCommand
+        {
+            TenantId = tenantId,
+            Name = "Rain gauge",
+            Endpoint = "https://provider.example/v1/readings?key=not-recorded",
+            DataSourceType = "Sensor",
+            MeasurementType = "Temperature",
+            CollectionFrequency = "Hourly",
+            EventPermissions = [new() { EventDomain = "Climatic", EventType = "Rainfall" }]
+        };
+        _mockTenantRepository.Setup(x => x.ExistsAsync(tenantId)).ReturnsAsync(true);
+        _mockDataSourceRepository
+            .Setup(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()))
+            .ReturnsAsync((Guid.NewGuid(), tenantId));
+
+        await _handler.Handle(command, CancellationToken.None);
+
+        var message = Assert.Single(_outbox);
+        Assert.Equal("audit-events", message.OutboxType);
+        using var json = System.Text.Json.JsonDocument.Parse(message.Payload);
+        var root = json.RootElement;
+        Assert.Equal("DataSourceRegistered", root.GetProperty("EventType").GetString());
+        Assert.Equal("data-source.create", root.GetProperty("Action").GetString());
+        Assert.Equal(tenantId.ToString(), root.GetProperty("TenantId").GetString());
+        Assert.Equal("user-7", root.GetProperty("Actor").GetProperty("Id").GetString());
+        Assert.Equal(message.AggregateId.ToString(), root.GetProperty("Resource").GetProperty("Id").GetString());
+        Assert.Equal("provider.example", root.GetProperty("AfterState").GetProperty("EndpointHost").GetString());
+        Assert.DoesNotContain("not-recorded", message.Payload);
+        Assert.Equal("Rainfall", root.GetProperty("AfterState").GetProperty("EventPermissions")[0]
+            .GetProperty("EventType").GetString());
     }
 
     [Fact]
@@ -551,12 +598,16 @@ public class RegisterDataSourceHandlerTests
         _mockTenantRepository
             .Setup(x => x.ExistsAsync(tenantId))
             .ReturnsAsync(false);
+        _mockTenantBillingGateway
+            .Setup(x => x.FindTenantAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(TenantLookup.NotFound);
 
         var exception =
             await Assert.ThrowsAsync<IngestionReferenceNotFoundException>(() => _handler.Handle(command, CancellationToken.None));
         Assert.Equal(IngestionErrorCodes.TenantNotFound, exception.Code);
         Assert.Contains($"Tenant {tenantId} not found", exception.Message);
         _mockTenantRepository.Verify(x => x.ExistsAsync(tenantId), Times.Once);
+        _mockTenantRepository.Verify(x => x.EnsureRegisteredAsync(It.IsAny<Tenant>()), Times.Never);
         _mockDataSourceRepository.Verify(
             x => x.GetByNameAndTenantAsync(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
         _mockDataSourceRepository.Verify(
@@ -719,6 +770,108 @@ public class RegisterDataSourceHandlerTests
         _mockDataSourceRepository.Verify(
             x => x.RegisterAsync(It.Is<Domain.AggregateRoots.DataSource>(ds => ds.Name == nameWithSpecialChars)),
             Times.Once);
+    }
+
+    #endregion
+
+    #region First registration of a tenant (ING-24)
+
+    private RegisterDataSourceCommand UnknownTenantCommand(Guid tenantId)
+    {
+        _mockTenantRepository.Setup(x => x.ExistsAsync(tenantId)).ReturnsAsync(false);
+        _mockDataSourceRepository
+            .Setup(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()))
+            .ReturnsAsync((Guid.NewGuid(), tenantId));
+        return new RegisterDataSourceCommand
+        {
+            TenantId = tenantId,
+            Name = "Rain gauge",
+            Endpoint = "http://sensor.api",
+            DataSourceType = "Sensor",
+            MeasurementType = "Rainfall",
+            CollectionFrequency = "Hourly"
+        };
+    }
+
+    [Fact]
+    public async Task Handle_WithTenantActiveInBillingButNotLocal_RegistersTenantWithTheDataSource()
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = UnknownTenantCommand(tenantId);
+        _mockTenantBillingGateway
+            .Setup(x => x.FindTenantAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantLookup(TenantLookupStatus.Found, "Defesa Civil SP", IsActive: true));
+        _mockTenantRepository.Setup(x => x.EnsureRegisteredAsync(It.IsAny<Tenant>())).ReturnsAsync(true);
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        Assert.Equal(tenantId, result.tenantId);
+        _mockTenantRepository.Verify(x => x.EnsureRegisteredAsync(It.Is<Tenant>(t =>
+            t.Id == tenantId && t.Name == "Defesa Civil SP" && t.IsActive)), Times.Once);
+        _mockDataSourceRepository.Verify(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()),
+            Times.Once);
+        // The lookup already says the tenant is active: no second call to tenants-billing.
+        _mockTenantBillingGateway.Verify(
+            x => x.ValidateTenantAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(TenantLookupStatus.Found)]
+    [InlineData(TenantLookupStatus.Unavailable)]
+    public async Task Handle_WithUnknownTenantInactiveOrUnreadableInBilling_ThrowsTenantInactive(
+        TenantLookupStatus status)
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = UnknownTenantCommand(tenantId);
+        _mockTenantBillingGateway
+            .Setup(x => x.FindTenantAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantLookup(status, status == TenantLookupStatus.Found ? "Suspended" : null));
+
+        var exception = await Assert.ThrowsAsync<IngestionRuleViolationException>(() =>
+            _handler.Handle(command, CancellationToken.None));
+
+        Assert.Equal(IngestionErrorCodes.TenantInactive, exception.Code);
+        _mockTenantRepository.Verify(x => x.EnsureRegisteredAsync(It.IsAny<Tenant>()), Times.Never);
+        _mockDataSourceRepository.Verify(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_WithTenantDeactivatedLocally_ThrowsTenantInactiveAndRegistersNothing()
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = UnknownTenantCommand(tenantId);
+        _mockTenantBillingGateway
+            .Setup(x => x.FindTenantAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantLookup(TenantLookupStatus.Found, "Defesa Civil SP", IsActive: true));
+        // The local row exists but is inactive: the insert does nothing and reports it.
+        _mockTenantRepository.Setup(x => x.EnsureRegisteredAsync(It.IsAny<Tenant>())).ReturnsAsync(false);
+
+        var exception = await Assert.ThrowsAsync<IngestionRuleViolationException>(() =>
+            _handler.Handle(command, CancellationToken.None));
+
+        Assert.Equal(IngestionErrorCodes.TenantInactive, exception.Code);
+        _mockDataSourceRepository.Verify(x => x.RegisterAsync(It.IsAny<Domain.AggregateRoots.DataSource>()),
+            Times.Never);
+        Assert.Empty(_outbox);
+    }
+
+    [Fact]
+    public async Task Handle_WithTenantAlreadyLocal_DoesNotLookItUp()
+    {
+        ResetMocks();
+        var tenantId = Guid.NewGuid();
+        var command = UnknownTenantCommand(tenantId);
+        _mockTenantRepository.Setup(x => x.ExistsAsync(tenantId)).ReturnsAsync(true);
+
+        await _handler.Handle(command, CancellationToken.None);
+
+        _mockTenantBillingGateway.Verify(
+            x => x.FindTenantAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mockTenantRepository.Verify(x => x.EnsureRegisteredAsync(It.IsAny<Tenant>()), Times.Never);
     }
 
     #endregion

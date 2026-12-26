@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure.Messaging.Outbox;
 
@@ -144,7 +145,7 @@ public sealed class KafkaOutboxTransport : IOutboxTransport, IDisposable
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
     }
 
     public async Task SendAsync(OutboxMessage message, CancellationToken cancellationToken)

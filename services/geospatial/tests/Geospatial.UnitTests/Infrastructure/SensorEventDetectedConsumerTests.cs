@@ -10,6 +10,7 @@ using Geospatial.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.UnitTests.Infrastructure;
 
@@ -31,6 +32,7 @@ public class SensorEventDetectedConsumerTests
         var consumer = new SensorEventDetectedConsumer(
             kafkaConsumer.Object,
             new ReliableMessageProcessor(Mock.Of<IDeadLetterSink>(), "geospatial-service-consumer", reliability,
+                TransientFailureClassifier.IsTransient,
                 NullLogger.Instance),
             reliability,
             Mock.Of<IGeospatialEventRepository>(),
@@ -85,7 +87,8 @@ public class SensorEventDetectedConsumerTests
 
         var consumer = new SensorEventDetectedConsumer(kafkaConsumer.Object,
             new ReliableMessageProcessor(new GeospatialDeadLetterSink(producer.Object, "geospatial-dead-letter"),
-                "geospatial-service-consumer", FastRetries, NullLogger.Instance),
+                "geospatial-service-consumer", FastRetries,
+                    TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, repository.Object,
             Options.Create(new KafkaConsumerOptions
             { Topics = ["disaster-event-detected", "climatic-event-detected"], DeadLetterTopic = "geospatial-dead-letter" }),
@@ -141,6 +144,8 @@ public class SensorEventDetectedConsumerTests
         Assert.NotNull(indexed);
         Assert.Equal(SensorEventDetectedConsumer.SensorEventOperationType, indexed!.OperationType);
         Assert.Equal(Guid.Parse("8f3a5c1e-2d4b-8e6f-9a1b-3c5d7e9f1a2b"), indexed.SourceEventId);
+        // The searches filter on it, so each tenant sees only its own sensor events.
+        Assert.Equal(Guid.Parse("6d3f1c8e-2b4a-4f1e-9c7d-1a2b3c4d5e6f"), indexed.TenantId);
         Assert.Equal(-22.9068, indexed.MainPoint!.Lat);
         Assert.Equal(-43.1729, indexed.MainPoint.Lon);
     }

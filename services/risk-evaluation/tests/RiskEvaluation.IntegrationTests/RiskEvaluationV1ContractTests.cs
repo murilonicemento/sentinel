@@ -101,11 +101,10 @@ public class RiskEvaluationV1ContractTests : IClassFixture<RiskEvaluationApiFact
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await Client("RiskEvaluation.Read").GetAsync($"/api/risk-evaluation/{Guid.NewGuid()}");
 
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/risk-evaluation", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

@@ -4,8 +4,9 @@ using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace TenantsBilling.Infrastructure.HostedServices;
 
@@ -49,11 +50,12 @@ public sealed class TenantDeadLetterConsumerHostedService : BackgroundService
             EnableIdempotence = true,
             Acks = Acks.All,
             MessageTimeoutMs = 30_000
-        }).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         var consumer = new ConsumerBuilder<Ignore, string>(ReliableConsumerLoop.CreateConfig(bootstrapServers, groupId))
             .SetErrorHandler((_, error) => _logger.LogError("Kafka consumer error: {Reason}", error.Reason))
             .Build();
-        var processor = new ReliableMessageProcessor(new NoDeadLetterSink(), groupId, _options, _logger);
+        var processor = new ReliableMessageProcessor(new NoDeadLetterSink(), groupId, _options,
+            TransientFailureClassifier.IsTransient, _logger);
 
         return ReliableConsumerLoop.Start(consumer, [deadLetterTopic], processor, HandleAsync, _options, _logger,
             stoppingToken);

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
@@ -18,6 +19,9 @@ using Testcontainers.MongoDb;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 using Xunit;
+using Sentinel.Metering;
+using Ingestion.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace Ingestion.IntegrationTests.Stack;
 
@@ -29,6 +33,8 @@ namespace Ingestion.IntegrationTests.Stack;
 /// </summary>
 public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     public static readonly Guid TenantA = Guid.Parse("6d3f1c8e-1a52-4b0e-9a59-2f0d6f1b9a01");
     public static readonly Guid TenantB = Guid.Parse("6d3f1c8e-1a52-4b0e-9a59-2f0d6f1b9a02");
 
@@ -104,15 +110,18 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:Latitude", "-23.55");
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:Longitude", "-46.63");
         builder.UseSetting("Polling:Earthquake:Subscriptions:0:RadiusKm", "200");
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-ingestion-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "ingestion");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
             services.RemoveAll<ITenantBillingGateway>();
-            services.AddSingleton<ITenantBillingGateway, ActiveTenants>();
+            services.AddSingleton<ITenantBillingGateway>(new ActiveTenants(this));
             services.RemoveAll<IGeospatialValidationService>();
             services.AddSingleton<IGeospatialValidationService, ValidCoordinates>();
             services.AddHttpClient("Earthquake").ConfigurePrimaryHttpMessageHandler(() => new UsgsStub());
@@ -202,10 +211,24 @@ public sealed class IngestionStackFactory : WebApplicationFactory<Program>, IAsy
         }
     }
 
-    private sealed class ActiveTenants : ITenantBillingGateway
+    /// <summary>Active tenants (id and name) that only the tenants-billing stand-in knows.</summary>
+    public ConcurrentDictionary<Guid, string> BillingTenants { get; } = new();
+
+    /// <summary>Tenants whose event quota the tenants-billing stand-in reports as exhausted.</summary>
+    public ConcurrentDictionary<Guid, bool> ExhaustedEventQuotas { get; } = new();
+
+    private sealed class ActiveTenants(IngestionStackFactory stack) : ITenantBillingGateway
     {
         public Task<bool> ValidateTenantAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
+
+        public Task<TenantLookup> FindTenantAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(stack.BillingTenants.TryGetValue(tenantId, out var name)
+                ? new TenantLookup(TenantLookupStatus.Found, name, IsActive: true)
+                : TenantLookup.NotFound);
+
+        public Task<bool> IsEventQuotaExhaustedAsync(Guid tenantId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(stack.ExhaustedEventQuotas.ContainsKey(tenantId));
     }
 
     private sealed class ValidCoordinates : IGeospatialValidationService

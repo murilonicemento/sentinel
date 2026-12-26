@@ -2,6 +2,7 @@ using System.Text.Json;
 using AuditCompliance.Infrastructure.Options;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
+using Sentinel.Messaging;
 
 namespace AuditCompliance.Infrastructure.Messaging;
 
@@ -19,7 +20,7 @@ public sealed class KafkaDeadLetterPublisher : IDisposable
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30_000
-        }).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
     }
 
     public void Dispose()

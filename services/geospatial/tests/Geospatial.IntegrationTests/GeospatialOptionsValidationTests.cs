@@ -30,11 +30,11 @@ public class GeospatialOptionsValidationTests
         using var provider = Provider("Elasticsearch:Url", "http://elasticsearch:9200");
 
         Assert.Equal(["disaster-event-detected", "climatic-event-detected"],
-            provider.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value.SubscribedTopics);
+            provider.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value.Topics);
     }
 
     [Fact]
-    public void LegacyTopicName_IsUsedOnlyWithoutTopics()
+    public void RemovedTopicName_WithoutTopics_FailsStartup()
     {
         var settings = new Dictionary<string, string?>
         {
@@ -46,8 +46,9 @@ public class GeospatialOptionsValidationTests
             .AddGeospatialOptions(new ConfigurationBuilder().AddInMemoryCollection(settings).Build())
             .BuildServiceProvider();
 
-        Assert.Equal(["sensor-event-detected"],
-            provider.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value.SubscribedTopics);
+        var exception = Assert.Throws<OptionsValidationException>(() =>
+            provider.GetRequiredService<IStartupValidator>().Validate());
+        Assert.Contains("KafkaConsumerOptions:Topics", exception.Message);
     }
 
     [Theory]

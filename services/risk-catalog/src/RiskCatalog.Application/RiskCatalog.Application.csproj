@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RiskCatalog.Domain\RiskCatalog.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing.Abstractions\Sentinel.Auditing.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

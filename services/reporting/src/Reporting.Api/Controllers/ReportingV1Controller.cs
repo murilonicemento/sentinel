@@ -8,6 +8,8 @@ using Reporting.Application.Interfaces;
 using Reporting.Application.Models;
 using Reporting.Application.Services;
 using Reporting.Domain.Entities;
+using Sentinel.Http;
+using Reporting.Api.OpenApi;
 
 namespace Reporting.Api.Controllers;
 
@@ -91,7 +93,7 @@ public class ReportingV1Controller : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     public async Task<IActionResult> GetSummary(string tenantId, CancellationToken cancellationToken)
     {
-        if (!_tenantAccess.CanAccessTenant(User, tenantId)) return TenantAccessDenied();
+        if (!_tenantAccess.CanReadTenant(User, tenantId)) return TenantAccessDenied();
 
         var summary = await _queryService.GetDashboardSummaryAsync(tenantId, cancellationToken);
         return Ok(Envelope(StatusCodes.Status200OK, DashboardSummaryDTO.From(summary)));
@@ -105,7 +107,7 @@ public class ReportingV1Controller : ControllerBase
     public async Task<IActionResult> GetAnalytics(string tenantId, [FromQuery] ReportFilterQuery query,
         CancellationToken cancellationToken)
     {
-        if (!_tenantAccess.CanAccessTenant(User, tenantId)) return TenantAccessDenied();
+        if (!_tenantAccess.CanReadTenant(User, tenantId)) return TenantAccessDenied();
         if (InvalidDateRange(query) is { } invalid) return invalid;
 
         var report = await _queryService.GetAnalyticsReportAsync(tenantId, query.ToFilter(tenantId), cancellationToken);
@@ -121,7 +123,7 @@ public class ReportingV1Controller : ControllerBase
     public async Task<IActionResult> Export(string tenantId, [FromQuery] ReportFilterQuery query,
         [FromQuery] string? format, CancellationToken cancellationToken)
     {
-        if (!_tenantAccess.CanAccessTenant(User, tenantId)) return TenantAccessDenied();
+        if (!_tenantAccess.CanReadTenant(User, tenantId)) return TenantAccessDenied();
 
         var resolvedFormat = string.IsNullOrWhiteSpace(format) ? "csv" : format.ToLowerInvariant();
         if (!ExportFormats.Contains(resolvedFormat))
@@ -140,13 +142,14 @@ public class ReportingV1Controller : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     public async Task<IActionResult> GetProcessingStatus(string tenantId, CancellationToken cancellationToken)
     {
-        if (!_tenantAccess.CanAccessTenant(User, tenantId)) return TenantAccessDenied();
+        if (!_tenantAccess.CanReadTenant(User, tenantId)) return TenantAccessDenied();
 
         var snapshot = await _healthService.GetHealthSnapshotAsync(tenantId, cancellationToken);
         return Ok(Envelope(StatusCodes.Status200OK, ProcessingStatusDTO.From(snapshot)));
     }
 
     [HttpPost("events")]
+    [OpenApiRequestExample<ReportingEventExample>]
     [Authorize(Policy = ReportingPolicies.Write)]
     [ProducesResponseType<ResponseBaseDTO<AcceptedEventDTO>>(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

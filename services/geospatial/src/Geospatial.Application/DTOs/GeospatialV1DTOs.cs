@@ -4,6 +4,7 @@ namespace Geospatial.Application.DTOs;
 
 public sealed record GeospatialEventDTO(
     Guid CollectionId,
+    Guid? TenantId,
     string OperationType,
     object? Payload,
     object? Result,
@@ -12,6 +13,7 @@ public sealed record GeospatialEventDTO(
 {
     public static GeospatialEventDTO From(GeospatialOperationEvent evt) => new(
         evt.CollectionId,
+        evt.TenantId,
         evt.OperationType,
         evt.Payload,
         evt.Result,

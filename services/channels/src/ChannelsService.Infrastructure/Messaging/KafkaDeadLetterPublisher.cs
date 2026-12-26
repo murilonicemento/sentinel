@@ -7,6 +7,7 @@ using ChannelsService.Domain.Events;
 using Confluent.Kafka;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace ChannelsService.Infrastructure.Messaging;
 
@@ -34,9 +35,9 @@ public sealed class KafkaDeadLetterPublisher : IDeadLetterPublisher, IAsyncDispo
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        };
+        }.WithSentinelSecurity();
 
-        _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
+        _producer = new ProducerBuilder<Null, string>(kafkaConfig).BuildRecoverable();
     }
 
     public async Task PublishAsync(NotificationEvent notification, DeliveryResultDTO resultDto, CancellationToken cancellationToken)

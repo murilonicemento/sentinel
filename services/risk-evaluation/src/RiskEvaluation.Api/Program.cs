@@ -1,5 +1,6 @@
 using System.Net;
 using RiskEvaluation.Application;
+using RiskEvaluation.Application.Handlers;
 using RiskEvaluation.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -8,17 +9,26 @@ using MongoDB.Bson.Serialization.Serializers;
 using RiskEvaluation.Api.Contracts;
 using RiskEvaluation.Api.Filters;
 using RiskEvaluation.Api.Middlewares;
-using RiskEvaluation.Api.Observability;
 using RiskEvaluation.Api.Security;
 using RiskEvaluation.Infrastructure.HealthChecks;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
+using Sentinel.Observability;
+using Sentinel.Http;
+using Sentinel.Security.AspNetCore;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 // Add services to the container.
 builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapperFilter>(); });
-builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations());
+builder.Services.AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor));
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -29,6 +39,10 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRiskEvaluationAuthentication(builder.Configuration);
+
+// The actor of audited actions is the validated token's subject; a service token is a service's (ADR-0019, ADR-0020).
+builder.Services.AddHttpCurrentActor(UpdateRiskModelCommandHandler.AuditSource,
+    (_, user) => user.IsServicePrincipal());
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>

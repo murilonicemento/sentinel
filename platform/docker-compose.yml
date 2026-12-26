@@ -9,10 +9,49 @@ services:
     container_name: api-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     ports:
       - "7000:8080"
+    restart: unless-stopped
+    networks:
+      - sentinel-network
+  keycloak:
+    # Provedor de identidade da plataforma (ADR-0020). O realm "sentinel" vem de platform/keycloak/realm-sentinel.json,
+    # importado a cada subida (um realm existente não é sobrescrito). Modo de desenvolvimento: banco H2 no container,
+    # sem TLS; um ambiente implantado usa "start" com banco próprio e HTTPS.
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    container_name: keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN_USERNAME:-admin}
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD no platform/.env}
+      # O emissor (iss) é o endereço público; os serviços leem o discovery e o JWKS por keycloak:8080.
+      - KC_HOSTNAME=http://localhost:${KEYCLOAK_PORT:-8081}
+      - KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true
+      - KC_HEALTH_ENABLED=true
+      # Segredos dos clients de serviço e usuário de desenvolvimento, lidos pelos placeholders do realm.
+      - INGESTION_CLIENT_SECRET=${INGESTION_CLIENT_SECRET:?defina INGESTION_CLIENT_SECRET no platform/.env}
+      - RISK_CATALOG_CLIENT_SECRET=${RISK_CATALOG_CLIENT_SECRET:?defina RISK_CATALOG_CLIENT_SECRET no platform/.env}
+      - RISK_EVALUATION_CLIENT_SECRET=${RISK_EVALUATION_CLIENT_SECRET:?defina RISK_EVALUATION_CLIENT_SECRET no platform/.env}
+      - ALERT_ORCHESTRATOR_CLIENT_SECRET=${ALERT_ORCHESTRATOR_CLIENT_SECRET:?defina ALERT_ORCHESTRATOR_CLIENT_SECRET no platform/.env}
+      - CHANNELS_CLIENT_SECRET=${CHANNELS_CLIENT_SECRET:?defina CHANNELS_CLIENT_SECRET no platform/.env}
+      - KEYCLOAK_DEV_USER_PASSWORD=${KEYCLOAK_DEV_USER_PASSWORD:?defina KEYCLOAK_DEV_USER_PASSWORD no platform/.env}
+      - KEYCLOAK_DEV_TENANT_ID=${KEYCLOAK_DEV_TENANT_ID:-00000000-0000-0000-0000-000000000001}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "${KEYCLOAK_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -26,19 +65,21 @@ services:
     container_name: ingestion
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
-      - ServiceToken__SigningKey=${INGESTION_SERVICE_TOKEN_SIGNING_KEY}
-      - ConnectionStrings__IngestionWriteDatabase=${ConnectionStrings__IngestionWriteDatabase:-Host=postgres;Port=5432;Database=ingestion;Username=postgres;Password=postgres}
-      - ConnectionStrings__IngestionReadDatabase=${ConnectionStrings__IngestionReadDatabase:-Host=postgres;Port=5432;Database=ingestion;Username=postgres;Password=postgres}
-      - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
+      - ServiceToken__ClientSecret=${INGESTION_CLIENT_SECRET}
+      - ConnectionStrings__IngestionWriteDatabase=Host=postgres;Port=5432;Database=ingestion;Username=ingestion_app;Password=${INGESTION_WRITE_DB_PASSWORD:?defina INGESTION_WRITE_DB_PASSWORD no platform/.env}
+      - ConnectionStrings__IngestionReadDatabase=mongodb://ingestion_app:${INGESTION_READ_DB_PASSWORD:?defina INGESTION_READ_DB_PASSWORD no platform/.env}@mongodb:27017/IngestionReadDatabase?authSource=IngestionReadDatabase
+      - ConnectionStrings__Redis=redis:6379,user=ingestion,password=${REDIS_INGESTION_PASSWORD:?defina REDIS_INGESTION_PASSWORD no platform/.env}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - MinIO__Host=${MinIO__Host:-minio}
       - MinIO__Port=${MinIO__Port:-9000}
-      - MinIO__AccessKey=${MINIO_ROOT_USER:-minioadmin}
-      - MinIO__SecretKey=${MINIO_ROOT_PASSWORD:-minioadmin}
+      # Usuário do MinIO só com o bucket do ingestion, criado pelo minio-init (não o root).
+      - MinIO__AccessKey=${MINIO_INGESTION_ACCESS_KEY:-ingestion_app}
+      - MinIO__SecretKey=${MINIO_INGESTION_SECRET_KEY:?defina MINIO_INGESTION_SECRET_KEY no platform/.env}
       - Geospatial__BaseUrl=http://geospatial:8080
       - TenantsBilling__BaseUrl=http://tenants-billing:8080
       # Polling (ADR-0005): assinaturas em platform/config/ingestion-polling.json; as chaves vêm do .env.
@@ -59,21 +100,36 @@ services:
       - Polling__Rainfall__ApiKey=${POLLING_STORMGLASS_API_KEY:-}
       - Polling__PressureChange__Enabled=${POLLING_PRESSURE_CHANGE_ENABLED:-false}
       - Polling__PressureChange__ApiKey=${POLLING_STORMGLASS_API_KEY:-}
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=ingestion
+      - KafkaSecurity__Password=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
     volumes:
+      - kafka-ca:/etc/sentinel/kafka:ro
       # Assinaturas de polling (tenant, fonte de dados, área); sem segredos. Ver ADR-0005.
       - ./config/ingestion-polling.json:/app/appsettings.Polling.json:ro
     ports:
       - "7001:8080"
     depends_on:
-      - postgres
-      - mongodb
-      - elasticsearch
-      - redis
-      - minio
-      - kafka
-      - geospatial
+      postgres:
+        condition: service_started
+      mongodb:
+        condition: service_started
+      elasticsearch:
+        condition: service_started
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+      # O usuário do MinIO precisa existir antes do primeiro upload.
+      minio-init:
+        condition: service_completed_successfully
+      kafka:
+        condition: service_started
+      geospatial:
+        condition: service_started
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -87,23 +143,27 @@ services:
     container_name: risk-catalog
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - Jwt__TrustedServices__0__Name=risk-evaluation
-      - Jwt__TrustedServices__0__Issuer=sentinel-service:risk-evaluation
-      - Jwt__TrustedServices__0__SigningKey=${RISK_EVALUATION_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__0__AllowedRoles__0=RiskCatalog.Read
-      - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
-      - ServiceToken__SigningKey=${RISK_CATALOG_SERVICE_TOKEN_SIGNING_KEY}
-      - ConnectionStrings__RiskCatalogDatabase=${ConnectionStrings__RiskCatalogDatabase:-Host=postgres;Port=5432;Database=risk_catalog;Username=postgres;Password=postgres}
-      - ConnectionStrings__Redis=${ConnectionStrings__Redis:-redis:6379}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
+      - ServiceToken__ClientSecret=${RISK_CATALOG_CLIENT_SECRET}
+      - ConnectionStrings__RiskCatalogDatabase=Host=postgres;Port=5432;Database=risk_catalog;Username=risk_catalog_app;Password=${RISK_CATALOG_DB_PASSWORD:?defina RISK_CATALOG_DB_PASSWORD no platform/.env}
+      - ConnectionStrings__Redis=redis:6379,user=risk-catalog,password=${REDIS_RISK_CATALOG_PASSWORD:?defina REDIS_RISK_CATALOG_PASSWORD no platform/.env}
       - ConnectionStrings__Kafka=${ConnectionStrings__Kafka:-kafka:9092}
       - Redis__MaxMemory=256mb
       - Redis__EvictionPolicy=allkeys-lru
       - GEOSPATIAL_SERVICE_URL=http://geospatial:8080
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=risk-catalog
+      - KafkaSecurity__Password=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7002:8080"
     depends_on:
@@ -125,22 +185,22 @@ services:
     container_name: geospatial
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - Jwt__TrustedServices__0__Name=ingestion
-      - Jwt__TrustedServices__0__Issuer=sentinel-service:ingestion
-      - Jwt__TrustedServices__0__SigningKey=${INGESTION_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__0__AllowedRoles__0=Geospatial.Read
-      - Jwt__TrustedServices__1__Name=risk-catalog
-      - Jwt__TrustedServices__1__Issuer=sentinel-service:risk-catalog
-      - Jwt__TrustedServices__1__SigningKey=${RISK_CATALOG_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__1__AllowedRoles__0=Geospatial.Read
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
       - Elasticsearch__Url=http://elasticsearch:9200
-      - Elasticsearch__DefaultIndex=geospatial-events
+      - Elasticsearch__DefaultIndex=geospatial-events-v2
       - ConnectionStrings__Kafka=kafka:9092
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=geospatial
+      - KafkaSecurity__Password=${KAFKA_GEOSPATIAL_PASSWORD:?defina KAFKA_GEOSPATIAL_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7003:8080"
     depends_on:
@@ -160,21 +220,27 @@ services:
     container_name: risk-evaluation
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
-      - ServiceToken__SigningKey=${RISK_EVALUATION_SERVICE_TOKEN_SIGNING_KEY}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
+      - ServiceToken__ClientSecret=${RISK_EVALUATION_CLIENT_SECRET}
       - Services__RiskCatalog__BaseUrl=http://risk-catalog:8080
-      - ConnectionStrings__MongoDb=mongodb://mongodb:27017
-      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__MongoDb=mongodb://risk_evaluation_app:${RISK_EVALUATION_DB_PASSWORD:?defina RISK_EVALUATION_DB_PASSWORD no platform/.env}@mongodb:27017/RiskEvaluationDatabase?authSource=RiskEvaluationDatabase
+      - ConnectionStrings__Redis=redis:6379,user=risk-evaluation,password=${REDIS_RISK_EVALUATION_PASSWORD:?defina REDIS_RISK_EVALUATION_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
-      - Kafka__Topic=risk-events
-      - Kafka__PublishRiskEvents=${RISK_EVALUATION_PUBLISH_RISK_EVENTS:-true}
       - Kafka__RiskUpdatedTopic=risk-updated
       - Kafka__GroupId=risk-evaluation-group
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=risk-evaluation
+      - KafkaSecurity__Password=${KAFKA_RISK_EVALUATION_PASSWORD:?defina KAFKA_RISK_EVALUATION_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7004:8080"
     depends_on:
@@ -196,27 +262,35 @@ services:
     container_name: alert-orchestrator
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
-      - ServiceToken__SigningKey=${ALERT_ORCHESTRATOR_SERVICE_TOKEN_SIGNING_KEY}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
+      - ServiceToken__ClientSecret=${ALERT_ORCHESTRATOR_CLIENT_SECRET}
       - Database__UsePostgreSql=true
-      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Database__PostgreSqlConnectionString=Host=postgres;Port=5432;Database=alert_orchestrator;Username=alert_orchestrator_app;Password=${ALERT_ORCHESTRATOR_DB_PASSWORD:?defina ALERT_ORCHESTRATOR_DB_PASSWORD no platform/.env}
       - Cache__UseRedis=true
-      - Cache__RedisConnectionString=redis:6379
+      - Cache__RedisConnectionString=redis:6379,user=alert-orchestrator,password=${REDIS_ALERT_ORCHESTRATOR_PASSWORD:?defina REDIS_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__ConsumerGroupId=alert-orchestrator-group
       - Kafka__Topics__RiskUpdated=risk-updated
-      - Kafka__Topics__RegionIntersected=region-intersected
       - Kafka__Topics__Event=alert-orchestrator-events
       - Kafka__Topics__Command=alert-commands
       - Kafka__Topics__DeadLetter=alert-orchestrator-dead-letter
       - Kafka__Topics__TenantUsage=tenant-usage-events
       - Kafka__Topics__Reporting=reporting-events
+      - Kafka__Topics__Audit=audit-events
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=alert-orchestrator
+      - KafkaSecurity__Password=${KAFKA_ALERT_ORCHESTRATOR_PASSWORD:?defina KAFKA_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7005:8080"
     depends_on:
@@ -236,22 +310,11 @@ services:
     container_name: tenants-billing
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - Jwt__TrustedServices__0__Name=ingestion
-      - Jwt__TrustedServices__0__Issuer=sentinel-service:ingestion
-      - Jwt__TrustedServices__0__SigningKey=${INGESTION_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__0__AllowedRoles__0=TenantsBilling.Read
-      - Jwt__TrustedServices__1__Name=alert-orchestrator
-      - Jwt__TrustedServices__1__Issuer=sentinel-service:alert-orchestrator
-      - Jwt__TrustedServices__1__SigningKey=${ALERT_ORCHESTRATOR_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__1__AllowedRoles__0=TenantsBilling.Read
-      - Jwt__TrustedServices__2__Name=channels
-      - Jwt__TrustedServices__2__Issuer=sentinel-service:channels
-      - Jwt__TrustedServices__2__SigningKey=${CHANNELS_SERVICE_TOKEN_SIGNING_KEY}
-      - Jwt__TrustedServices__2__AllowedRoles__0=TenantsBilling.Read
-      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ConnectionStrings__TenantsBillingDatabase=Host=postgres;Port=5432;Database=tenants_billing;Username=tenants_billing_app;Password=${TENANTS_BILLING_DB_PASSWORD:?defina TENANTS_BILLING_DB_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Topic=tenants-billing-events
       - Kafka__AuditTopic=audit-events
@@ -260,8 +323,15 @@ services:
       - Kafka__ReplayTopic=tenant-usage-events-replay
       - Kafka__ConsumerGroupId=tenants-billing-consumer-group
       - Kafka__DeadLetterConsumerGroupId=tenants-billing-dlq-group
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=tenants-billing
+      - KafkaSecurity__Password=${KAFKA_TENANTS_BILLING_PASSWORD:?defina KAFKA_TENANTS_BILLING_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7006:8080"
     depends_on:
@@ -280,13 +350,14 @@ services:
     container_name: channels
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
-      - ServiceToken__Audience=${JWT_AUDIENCE:-sentinel}
-      - ServiceToken__SigningKey=${CHANNELS_SERVICE_TOKEN_SIGNING_KEY}
-      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - Redis__Configuration=redis:6379
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      - ServiceToken__TokenEndpoint=http://keycloak:8080/realms/sentinel/protocol/openid-connect/token
+      - ServiceToken__ClientSecret=${CHANNELS_CLIENT_SECRET}
+      - ConnectionStrings__ChannelsServiceDatabase=Host=postgres;Port=5432;Database=channels;Username=channels_app;Password=${CHANNELS_DB_PASSWORD:?defina CHANNELS_DB_PASSWORD no platform/.env}
+      - Redis__Configuration=redis:6379,user=channels,password=${REDIS_CHANNELS_PASSWORD:?defina REDIS_CHANNELS_PASSWORD no platform/.env}
       - Services__TenantsBillingBaseUrl=http://tenants-billing:8080
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__ConsumerGroupId=channels-service-group
@@ -296,6 +367,10 @@ services:
       - Kafka__AlertCommandsTopic=alert-commands
       - Kafka__TenantUsageTopic=tenant-usage-events
       - Kafka__ReportingTopic=reporting-events
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=channels
+      - KafkaSecurity__Password=${KAFKA_CHANNELS_PASSWORD:?defina KAFKA_CHANNELS_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
       # Provider credentials are optional locally; without them deliveries fail and go to notification-events-dlq.
@@ -306,6 +381,9 @@ services:
       - ChannelsService__Providers__WhatsApp__Options__AuthToken=${TWILIO_AUTH_TOKEN:-}
       - ChannelsService__Providers__Push__Options__ApiKey=${PUSH_API_KEY:-}
       - ChannelsService__Providers__Siren__Options__ApiKey=${SIREN_API_KEY:-}
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7008:8080"
     depends_on:
@@ -327,19 +405,27 @@ services:
     container_name: reporting
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${JWT_SIGNING_KEY}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
       - Elasticsearch__Uri=http://elasticsearch:9200
       - Elasticsearch__IndexName=reporting-events
-      - Redis__Configuration=redis:6379
+      - Redis__Configuration=redis:6379,user=reporting,password=${REDIS_REPORTING_PASSWORD:?defina REDIS_REPORTING_PASSWORD no platform/.env}
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Topic=reporting-events
       - Kafka__DeadLetterTopic=reporting-events-dead-letter
       - Kafka__ReplayTopic=reporting-events-replay
-      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__Reporting=Host=postgres;Port=5432;Database=reporting;Username=reporting_app;Password=${REPORTING_DB_PASSWORD:?defina REPORTING_DB_PASSWORD no platform/.env}
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=reporting
+      - KafkaSecurity__Password=${KAFKA_REPORTING_PASSWORD:?defina KAFKA_REPORTING_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7009:8080"
     depends_on:
@@ -361,7 +447,7 @@ services:
     container_name: audit-compliance
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - MongoDb__ConnectionString=mongodb://audit_compliance_app:${AUDIT_COMPLIANCE_DB_PASSWORD:-audit_compliance_local}@mongodb:27017/AuditComplianceDatabase?authSource=AuditComplianceDatabase
+      - MongoDb__ConnectionString=mongodb://audit_compliance_app:${AUDIT_COMPLIANCE_DB_PASSWORD:?defina AUDIT_COMPLIANCE_DB_PASSWORD no platform/.env}@mongodb:27017/AuditComplianceDatabase?authSource=AuditComplianceDatabase
       - MongoDb__DatabaseName=AuditComplianceDatabase
       - MongoDb__EnsureIndexesOnStartup=false
       - Kafka__BootstrapServers=kafka:9092
@@ -369,11 +455,19 @@ services:
       - Kafka__AuditEventsTopic=audit-events
       - Kafka__ReplayTopic=audit-events-replay
       - Kafka__DeadLetterTopic=audit-events-dlq
-      - Jwt__Issuer=${JWT_ISSUER:-sentinel}
-      - Jwt__Audience=${JWT_AUDIENCE:-sentinel}
-      - Jwt__SigningKey=${AUDIT_COMPLIANCE_JWT_SIGNING_KEY:-${JWT_SIGNING_KEY}}
+      - Jwt__Issuer=http://localhost:${KEYCLOAK_PORT:-8081}/realms/sentinel
+      - Jwt__Audience=sentinel
+      - Jwt__MetadataAddress=http://keycloak:8080/realms/sentinel/.well-known/openid-configuration
+      - Jwt__RequireHttpsMetadata=false
+      # Usuário SASL/SCRAM do serviço no Kafka; as ACLs dele estão em init-db/kafka/acls.sh.
+      - KafkaSecurity__Username=audit-compliance
+      - KafkaSecurity__Password=${KAFKA_AUDIT_COMPLIANCE_PASSWORD:?defina KAFKA_AUDIT_COMPLIANCE_PASSWORD no platform/.env}
+      - KafkaSecurity__CaLocation=/etc/sentinel/kafka/ca.crt
       - Loki__Url=http://loki:3100
       - OpenTelemetry__OtlpEndpoint=http://tempo:4317
+    volumes:
+      # CA que assinou o certificado do broker (kafka-certs-init), só leitura.
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "7007:8080"
     depends_on:
@@ -389,7 +483,14 @@ services:
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-sentinel}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no platform/.env}
+      # Senhas dos papéis de cada serviço, usadas só pelo init-db/postgres/4-service-roles.sh na criação do volume.
+      - INGESTION_WRITE_DB_PASSWORD=${INGESTION_WRITE_DB_PASSWORD:?defina INGESTION_WRITE_DB_PASSWORD no platform/.env}
+      - RISK_CATALOG_DB_PASSWORD=${RISK_CATALOG_DB_PASSWORD:?defina RISK_CATALOG_DB_PASSWORD no platform/.env}
+      - ALERT_ORCHESTRATOR_DB_PASSWORD=${ALERT_ORCHESTRATOR_DB_PASSWORD:?defina ALERT_ORCHESTRATOR_DB_PASSWORD no platform/.env}
+      - CHANNELS_DB_PASSWORD=${CHANNELS_DB_PASSWORD:?defina CHANNELS_DB_PASSWORD no platform/.env}
+      - TENANTS_BILLING_DB_PASSWORD=${TENANTS_BILLING_DB_PASSWORD:?defina TENANTS_BILLING_DB_PASSWORD no platform/.env}
+      - REPORTING_DB_PASSWORD=${REPORTING_DB_PASSWORD:?defina REPORTING_DB_PASSWORD no platform/.env}
     ports:
       - "5432:5432"
     volumes:
@@ -403,8 +504,10 @@ services:
     container_name: mongodb
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME:-mongoadmin}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:-mongoadmin}
-      - AUDIT_COMPLIANCE_DB_PASSWORD=${AUDIT_COMPLIANCE_DB_PASSWORD:-audit_compliance_local}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:?defina MONGO_INITDB_ROOT_PASSWORD no platform/.env}
+      - AUDIT_COMPLIANCE_DB_PASSWORD=${AUDIT_COMPLIANCE_DB_PASSWORD:?defina AUDIT_COMPLIANCE_DB_PASSWORD no platform/.env}
+      - INGESTION_READ_DB_PASSWORD=${INGESTION_READ_DB_PASSWORD:?defina INGESTION_READ_DB_PASSWORD no platform/.env}
+      - RISK_EVALUATION_DB_PASSWORD=${RISK_EVALUATION_DB_PASSWORD:?defina RISK_EVALUATION_DB_PASSWORD no platform/.env}
     ports:
       - "27017:27017"
     volumes:
@@ -417,10 +520,22 @@ services:
   redis:
     image: redis:7
     container_name: redis
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?defina REDIS_PASSWORD no platform/.env}
+      - REDIS_INGESTION_PASSWORD=${REDIS_INGESTION_PASSWORD:?defina REDIS_INGESTION_PASSWORD no platform/.env}
+      - REDIS_RISK_CATALOG_PASSWORD=${REDIS_RISK_CATALOG_PASSWORD:?defina REDIS_RISK_CATALOG_PASSWORD no platform/.env}
+      - REDIS_RISK_EVALUATION_PASSWORD=${REDIS_RISK_EVALUATION_PASSWORD:?defina REDIS_RISK_EVALUATION_PASSWORD no platform/.env}
+      - REDIS_ALERT_ORCHESTRATOR_PASSWORD=${REDIS_ALERT_ORCHESTRATOR_PASSWORD:?defina REDIS_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
+      - REDIS_CHANNELS_PASSWORD=${REDIS_CHANNELS_PASSWORD:?defina REDIS_CHANNELS_PASSWORD no platform/.env}
+      - REDIS_REPORTING_PASSWORD=${REDIS_REPORTING_PASSWORD:?defina REDIS_REPORTING_PASSWORD no platform/.env}
+    # Um usuário ACL por serviço, só com os próprios prefixos (init-db/redis/start.sh); o arquivo de ACL é gerado do
+    # ambiente a cada subida, fora do volume. O usuário default (REDIS_PASSWORD) é só de operadores.
+    entrypoint: ["/bin/sh", "/init/start.sh"]
     ports:
       - "6379:6379"
     volumes:
       - redis-data:/data
+      - ./init-db/redis:/init:ro
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -431,8 +546,8 @@ services:
     image: cgr.dev/chainguard/minio@sha256:e70b2b1e74d79457f808710483bd726ff364529ca30736eaa15a6ab547d3a5a7
     container_name: minio
     environment:
-      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
@@ -442,21 +557,71 @@ services:
     restart: unless-stopped
     networks:
       - sentinel-network
+  minio-init:
+    # Cria o usuário do ingestion com acesso só ao bucket dele (init-db/minio/init.sh); a mesma imagem traz o mc.
+    image: cgr.dev/chainguard/minio@sha256:e70b2b1e74d79457f808710483bd726ff364529ca30736eaa15a6ab547d3a5a7
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:?defina MINIO_ROOT_USER no platform/.env}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:?defina MINIO_ROOT_PASSWORD no platform/.env}
+      - MINIO_INGESTION_ACCESS_KEY=${MINIO_INGESTION_ACCESS_KEY:-ingestion_app}
+      - MINIO_INGESTION_SECRET_KEY=${MINIO_INGESTION_SECRET_KEY:?defina MINIO_INGESTION_SECRET_KEY no platform/.env}
+    volumes:
+      - ./init-db/minio:/init:ro
+    depends_on:
+      - minio
+    restart: "no"
+    networks:
+      - sentinel-network
   kafka:
     image: confluentinc/cp-kafka:7.6.0
     container_name: kafka
     environment:
       - KAFKA_BROKER_ID=1
-      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
-      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9093
-      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # O broker entra no ZooKeeper por TLS (certificado do kafka-certs-init, validado pela CA e pelo nome zookeeper)
+      # como o usuário kafka (SASL DIGEST-MD5, init-db/kafka/zookeeper-jaas.sh) e cria os znodes com ACL só para ele.
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2182
+      - KAFKA_ZOOKEEPER_SSL_CLIENT_ENABLE=true
+      - KAFKA_ZOOKEEPER_CLIENT_CNXN_SOCKET=org.apache.zookeeper.ClientCnxnSocketNetty
+      - KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_TYPE=PEM
+      - KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_LOCATION=/etc/kafka/tls/ca.crt
+      - KAFKA_ZOOKEEPER_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM=HTTPS
+      - KAFKA_ZOOKEEPER_SET_ACL=true
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
+      # SASL/SCRAM-SHA-512 sobre TLS nos dois listeners (rede interna e host) e ACLs por serviço (init-db/kafka).
+      # O certificado vale para kafka e localhost e é assinado pela CA local do kafka-certs-init.
+      - KAFKA_LISTENERS=INTERNAL://0.0.0.0:9092,HOST://0.0.0.0:9093
+      - KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:9092,HOST://localhost:9093
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:SASL_SSL,HOST:SASL_SSL
+      - KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL
+      - KAFKA_SASL_ENABLED_MECHANISMS=SCRAM-SHA-512
+      - KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL=SCRAM-SHA-512
+      - KAFKA_LISTENER_NAME_INTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";
+      - KAFKA_LISTENER_NAME_HOST_SCRAM___SHA___512_SASL_JAAS_CONFIG=org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";
+      - KAFKA_AUTHORIZER_CLASS_NAME=kafka.security.authorizer.AclAuthorizer
+      - KAFKA_SUPER_USERS=User:admin
+      - KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND=false
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_SSL_KEYSTORE_TYPE=PEM
+      - KAFKA_SSL_KEYSTORE_LOCATION=/etc/kafka/tls/broker.pem
+      - KAFKA_SSL_TRUSTSTORE_TYPE=PEM
+      - KAFKA_SSL_TRUSTSTORE_LOCATION=/etc/kafka/tls/ca.crt
+      - KAFKA_SSL_CLIENT_AUTH=none
+      - KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM=https
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "client", "/etc/confluent/docker/run"]
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - kafka-broker-tls:/etc/kafka/tls:ro
     ports:
       - "9092:9092"
       - "9093:9093"
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_started
+      kafka-security-init:
+        condition: service_completed_successfully
+      kafka-certs-init:
+        condition: service_completed_successfully
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -464,94 +629,108 @@ services:
     image: confluentinc/cp-zookeeper:7.6.0
     container_name: zookeeper
     environment:
-      - ZOOKEEPER_CLIENT_PORT=2181
+      # Só a porta TLS (2182, sem a 2181 em texto puro), com o certificado do kafka-certs-init para o nome zookeeper.
+      # A identidade do cliente é o SASL abaixo, não um certificado de cliente.
+      - ZOOKEEPER_SECURE_CLIENT_PORT=2182
+      - ZOOKEEPER_SERVER_CNXN_FACTORY=org.apache.zookeeper.server.NettyServerCnxnFactory
+      - ZOOKEEPER_SSL_KEYSTORE_TYPE=PEM
+      - ZOOKEEPER_SSL_KEYSTORE_LOCATION=/etc/zookeeper/tls/zookeeper.pem
+      - ZOOKEEPER_SSL_TRUSTSTORE_TYPE=PEM
+      - ZOOKEEPER_SSL_TRUSTSTORE_LOCATION=/etc/zookeeper/tls/ca.crt
+      - ZOOKEEPER_SSL_CLIENT_AUTH=none
       - ZOOKEEPER_TICK_TIME=2000
-    ports:
-      - "2181:2181"
+      # As credenciais SCRAM e as ACLs do Kafka ficam aqui: só o usuário kafka (SASL DIGEST-MD5, senha
+      # ZK_KAFKA_PASSWORD, JAAS gerado por init-db/kafka/zookeeper-jaas.sh) abre sessão; sem autenticação, nenhuma.
+      - ZOOKEEPER_AUTH_PROVIDER_SASL=org.apache.zookeeper.server.auth.SASLAuthenticationProvider
+      - KAFKA_OPTS=-Dzookeeper.enforce.auth.enabled=true -Dzookeeper.enforce.auth.schemes=sasl
+      # Sem o AdminServer HTTP (porta 8080 do container), que responde sem autenticação.
+      - ZOOKEEPER_ADMIN_ENABLE_SERVER=false
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "server", "/etc/confluent/docker/run"]
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - zookeeper-tls:/etc/zookeeper/tls:ro
+    depends_on:
+      kafka-certs-init:
+        condition: service_completed_successfully
+    # Sem porta no host.
     restart: unless-stopped
     networks:
       - sentinel-network
+  kafka-certs-init:
+    # CA local e certificado do broker para o TLS do Kafka (init-db/kafka/certs.sh), criados uma vez nos volumes.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/certs.sh"]
+    # root só para dar ao appuser (uid 1000) do broker os arquivos dele nos volumes novos.
+    user: "0"
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - kafka-ca-key:/ca-key
+      - kafka-ca:/ca
+      - kafka-broker-tls:/broker
+      - zookeeper-tls:/zookeeper
+    restart: "no"
+    networks:
+      - sentinel-network
+  kafka-security-init:
+    # Usuários SASL/SCRAM do Kafka, um por serviço, e as ACLs (init-db/kafka/scram-users.sh e acls.sh), gravados no
+    # ZooKeeper antes do broker, para nenhum cliente encontrar o broker sem ACLs.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "client", "/bin/bash", "/init/scram-users.sh"]
+    environment:
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
+      # TLS até o ZooKeeper para as ferramentas kafka-* (propriedades de sistema do cliente do ZooKeeper).
+      - KAFKA_OPTS=-Dzookeeper.client.secure=true -Dzookeeper.clientCnxnSocket=org.apache.zookeeper.ClientCnxnSocketNetty -Dzookeeper.ssl.trustStore.type=PEM -Dzookeeper.ssl.trustStore.location=/ca/ca.crt -Dzookeeper.ssl.hostnameVerification=true
+      - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
+      - KAFKA_INGESTION_PASSWORD=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
+      - KAFKA_RISK_CATALOG_PASSWORD=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
+      - KAFKA_GEOSPATIAL_PASSWORD=${KAFKA_GEOSPATIAL_PASSWORD:?defina KAFKA_GEOSPATIAL_PASSWORD no platform/.env}
+      - KAFKA_RISK_EVALUATION_PASSWORD=${KAFKA_RISK_EVALUATION_PASSWORD:?defina KAFKA_RISK_EVALUATION_PASSWORD no platform/.env}
+      - KAFKA_ALERT_ORCHESTRATOR_PASSWORD=${KAFKA_ALERT_ORCHESTRATOR_PASSWORD:?defina KAFKA_ALERT_ORCHESTRATOR_PASSWORD no platform/.env}
+      - KAFKA_CHANNELS_PASSWORD=${KAFKA_CHANNELS_PASSWORD:?defina KAFKA_CHANNELS_PASSWORD no platform/.env}
+      - KAFKA_REPORTING_PASSWORD=${KAFKA_REPORTING_PASSWORD:?defina KAFKA_REPORTING_PASSWORD no platform/.env}
+      - KAFKA_TENANTS_BILLING_PASSWORD=${KAFKA_TENANTS_BILLING_PASSWORD:?defina KAFKA_TENANTS_BILLING_PASSWORD no platform/.env}
+      - KAFKA_AUDIT_COMPLIANCE_PASSWORD=${KAFKA_AUDIT_COMPLIANCE_PASSWORD:?defina KAFKA_AUDIT_COMPLIANCE_PASSWORD no platform/.env}
+      - KAFKA_DEAD_LETTER_REPLAY_PASSWORD=${KAFKA_DEAD_LETTER_REPLAY_PASSWORD:?defina KAFKA_DEAD_LETTER_REPLAY_PASSWORD no platform/.env}
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - kafka-ca:/ca:ro
+    depends_on:
+      - zookeeper
+    restart: "no"
+    networks:
+      - sentinel-network
   kafka-init:
-    image: confluentinc/cp-kafka:latest
+    # Tópicos (init-db/kafka/topics.sh), como admin; as ACLs já foram gravadas no ZooKeeper pelo kafka-security-init.
+    image: confluentinc/cp-kafka:7.6.0
+    entrypoint: ["/bin/bash", "/init/topics.sh"]
+    environment:
+      - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
+    volumes:
+      - ./init-db/kafka:/init:ro
+      - kafka-ca:/ca:ro
     depends_on:
       - kafka
-    entrypoint: ["/bin/sh", "-c"]
-    command: |
-      "
-      echo 'Esperando Kafka subir...'
-      sleep 10
-
-      echo 'Criando tópicos...'
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-catalog-published --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic disaster-event-detected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic climatic-event-detected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-evaluated --partitions 1 --replication-factor 1
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic sensor-event-detected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic geospatial-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-updated --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic region-intersected --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-orchestrator-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-commands --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenants-billing-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic tenant-usage-events-replay --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events-replay --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic audit-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic alert-orchestrator-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic risk-evaluation-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic notification-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic notification-events-dlq --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic channels-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events-dead-letter --partitions 1 --replication-factor 1
-
-      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic reporting-events-replay --partitions 1 --replication-factor 1
-
-      echo 'Tópicos criados:'
-      kafka-topics --bootstrap-server kafka:9092 --list
-      "
-    restart: no
+    restart: "no"
     networks:
       - sentinel-network
   kafkaui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
+    volumes:
+      - kafka-ca:/etc/sentinel/kafka:ro
     ports:
       - "8080:8080"
     depends_on:
       - kafka
-      - zookeeper
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_SSL
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: PEM
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_LOCATION: /etc/sentinel/kafka/ca.crt
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: SCRAM-SHA-512
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="admin" password="${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}";'
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -565,6 +744,8 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      # Sem heap fixo, o Elasticsearch reserva metade da RAM do host
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
     networks:
       - sentinel-network
     restart: unless-stopped
@@ -636,8 +817,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      # Só valem na criação do usuário admin (volume grafana-data); para trocar depois, ver docs/operations/secret-rotation.md
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD no platform/.env}
       - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
       # Destino dos alertas (ADR-0006); sem valor, as notificações falham e os alertas ficam só no Grafana.
       - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-http://alert-receiver.invalid/sentinel}
@@ -662,5 +844,10 @@ volumes:
   loki-data:
   tempo-data:
   grafana-data:
+  # TLS do Kafka (kafka-certs-init): a chave da CA, a CA pública (clientes) e a chave e o certificado do broker.
+  kafka-ca-key:
+  kafka-ca:
+  kafka-broker-tls:
+  zookeeper-tls:
 networks:
   sentinel-network:

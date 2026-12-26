@@ -1,3 +1,5 @@
+using Sentinel.Auditing;
+using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Persistence;
 using TenantsBilling.Domain.Aggregates;
 using TenantsBilling.Domain.Events;
@@ -19,13 +21,20 @@ public sealed class PlanManagementService
     private readonly IPlanRepository _planRepository;
     private readonly ITenantEventPublisher _eventPublisher;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditEventPublisher _auditPublisher;
+    private readonly ICurrentActor _currentActor;
+    private readonly TimeProvider _timeProvider;
 
     public PlanManagementService(IPlanRepository planRepository, ITenantEventPublisher eventPublisher,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IAuditEventPublisher auditPublisher, ICurrentActor currentActor,
+        TimeProvider? timeProvider = null)
     {
         _unitOfWork = unitOfWork;
         _planRepository = planRepository;
         _eventPublisher = eventPublisher;
+        _auditPublisher = auditPublisher;
+        _currentActor = currentActor;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public Task<PagedList<Plan>> ListPlansAsync(int page, int pageSize, CancellationToken cancellationToken = default)
@@ -46,10 +55,12 @@ public sealed class PlanManagementService
             command.SoftLimitPercentage,
             command.HardLimitPercentage);
 
-        // The plan and its messages commit together (transactional outbox, ADR-0014).
+        var createdAt = _timeProvider.GetUtcNow();
+        // The plan, its messages and its audit event commit together (transactional outbox, ADR-0014, ADR-0019).
         return await _unitOfWork.ExecuteAsync(async ct =>
         {
             await _planRepository.AddAsync(plan, ct);
+            await _auditPublisher.PublishAsync(TenantAuditEvents.PlanCreated(plan, createdAt, _currentActor.Get()), ct);
             await _eventPublisher.PublishAsync("PlanCreated", new { plan.Id, plan.Name, plan.MaxEventsPerMonth }, ct);
             await _eventPublisher.PublishAsync("PlanPolicyUpdated",
                 new { plan.Id, plan.SoftLimitPercentage, plan.HardLimitPercentage }, ct);

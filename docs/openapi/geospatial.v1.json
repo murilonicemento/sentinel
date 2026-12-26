@@ -1,0 +1,1739 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Geospatial.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/geospatial/operations/contains-point": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContainsPointRequestDTO"
+              },
+              "example": {
+                "point": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "area": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContainsPointRequestDTO"
+              },
+              "example": {
+                "point": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "area": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ContainsPointRequestDTO"
+              },
+              "example": {
+                "point": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "area": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfContainsPointResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "contains": true
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfContainsPointResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "contains": true
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfContainsPointResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "contains": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/operations/contains-point",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/operations/within-radius": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithinRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "point": {
+                  "latitude": -23.56,
+                  "longitude": -46.65
+                },
+                "radius": {
+                  "value": 5,
+                  "unit": "Kilometers"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithinRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "point": {
+                  "latitude": -23.56,
+                  "longitude": -46.65
+                },
+                "radius": {
+                  "value": 5,
+                  "unit": "Kilometers"
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/WithinRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": -23.55,
+                  "longitude": -46.63
+                },
+                "point": {
+                  "latitude": -23.56,
+                  "longitude": -46.65
+                },
+                "radius": {
+                  "value": 5,
+                  "unit": "Kilometers"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfWithinRadiusResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "withinRadius": true,
+                    "distanceMeters": 1.5
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfWithinRadiusResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "withinRadius": true,
+                    "distanceMeters": 1.5
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfWithinRadiusResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "withinRadius": true,
+                    "distanceMeters": 1.5
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/operations/within-radius",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/operations/intersects": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntersectsRequestDTO"
+              },
+              "example": {
+                "polygonA": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                },
+                "polygonB": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    }
+                  ]
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntersectsRequestDTO"
+              },
+              "example": {
+                "polygonA": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                },
+                "polygonB": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    }
+                  ]
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/IntersectsRequestDTO"
+              },
+              "example": {
+                "polygonA": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.6
+                    },
+                    {
+                      "latitude": -23.5,
+                      "longitude": -46.7
+                    },
+                    {
+                      "latitude": -23.6,
+                      "longitude": -46.7
+                    }
+                  ]
+                },
+                "polygonB": {
+                  "coordinates": [
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.55
+                    },
+                    {
+                      "latitude": -23.45,
+                      "longitude": -46.65
+                    },
+                    {
+                      "latitude": -23.55,
+                      "longitude": -46.65
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIntersectsResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "intersects": true
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIntersectsResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "intersects": true
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIntersectsResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "intersects": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/operations/intersects",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/operations/distance": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistanceRequestDTO"
+              },
+              "example": {
+                "from": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "to": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistanceRequestDTO"
+              },
+              "example": {
+                "from": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "to": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/DistanceRequestDTO"
+              },
+              "example": {
+                "from": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "to": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDistanceResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "distanceMeters": 1.5
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDistanceResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "distanceMeters": 1.5
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDistanceResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "distanceMeters": 1.5
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/operations/distance",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/operations/evaluate-batch": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequestDTO"
+              },
+              "example": {
+                "evaluations": [
+                  {
+                    "type": "string",
+                    "payload": {}
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequestDTO"
+              },
+              "example": {
+                "evaluations": [
+                  {
+                    "type": "string",
+                    "payload": {}
+                  }
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequestDTO"
+              },
+              "example": {
+                "evaluations": [
+                  {
+                    "type": "string",
+                    "payload": {}
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfBatchResponseDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "results": [
+                      {
+                        "type": "string",
+                        "contains": true,
+                        "withinRadius": true,
+                        "distance": 1.5
+                      }
+                    ]
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfBatchResponseDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "results": [
+                      {
+                        "type": "string",
+                        "contains": true,
+                        "withinRadius": true,
+                        "distance": 1.5
+                      }
+                    ]
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfBatchResponseDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "results": [
+                      {
+                        "type": "string",
+                        "contains": true,
+                        "withinRadius": true,
+                        "distance": 1.5
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/operations/evaluate-batch",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/events/search-by-radius": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByRadiusRequestDTO"
+              },
+              "example": {
+                "center": {
+                  "latitude": 1.5,
+                  "longitude": 1.5
+                },
+                "radiusMeters": 1.5,
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/events/search-by-radius",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/geospatial/events/search-by-radius",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geospatial/events/search-by-polygon": {
+      "post": {
+        "tags": [
+          "GeospatialV1"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByPolygonRequestDTO"
+              },
+              "example": {
+                "polygon": [
+                  {
+                    "latitude": 1.5,
+                    "longitude": 1.5
+                  }
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByPolygonRequestDTO"
+              },
+              "example": {
+                "polygon": [
+                  {
+                    "latitude": 1.5,
+                    "longitude": 1.5
+                  }
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchByPolygonRequestDTO"
+              },
+              "example": {
+                "polygon": [
+                  {
+                    "latitude": 1.5,
+                    "longitude": 1.5
+                  }
+                ],
+                "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "collectionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "operationType": "string",
+                        "payload": {},
+                        "result": {},
+                        "timestamp": "2026-01-15T12:00:00Z",
+                        "mainPoint": {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/geospatial/events/search-by-polygon",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:geospatial:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/geospatial/events/search-by-polygon",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchEvaluationDTO": {
+        "required": [
+          "type",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "payload": {}
+        }
+      },
+      "BatchRequestDTO": {
+        "type": "object",
+        "properties": {
+          "evaluations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchEvaluationDTO"
+            }
+          }
+        }
+      },
+      "BatchResponseDTO": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchResultDTO"
+            }
+          }
+        },
+        "nullable": true
+      },
+      "BatchResultDTO": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "contains": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "withinRadius": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "distance": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "ContainsPointRequestDTO": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "$ref": "#/components/schemas/PointDTO"
+          },
+          "area": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          }
+        }
+      },
+      "ContainsPointResultDTO": {
+        "required": [
+          "contains"
+        ],
+        "type": "object",
+        "properties": {
+          "contains": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "DistanceRequestDTO": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/PointDTO"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PointDTO"
+          }
+        }
+      },
+      "DistanceResultDTO": {
+        "required": [
+          "distanceMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "distanceMeters": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "nullable": true
+      },
+      "GeospatialEventDTO": {
+        "required": [
+          "collectionId",
+          "tenantId",
+          "operationType",
+          "payload",
+          "result",
+          "timestamp",
+          "mainPoint"
+        ],
+        "type": "object",
+        "properties": {
+          "collectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "operationType": {
+            "type": "string"
+          },
+          "payload": {},
+          "result": {},
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mainPoint": {
+            "$ref": "#/components/schemas/PointDTO2"
+          }
+        }
+      },
+      "IntersectsRequestDTO": {
+        "type": "object",
+        "properties": {
+          "polygonA": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          },
+          "polygonB": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          }
+        }
+      },
+      "IntersectsResultDTO": {
+        "required": [
+          "intersects"
+        ],
+        "type": "object",
+        "properties": {
+          "intersects": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfGeospatialEventDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeospatialEventDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PointDTO": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PointDTO2": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "nullable": true
+      },
+      "PolygonDTO": {
+        "type": "object",
+        "properties": {
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointDTO"
+            }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RadiusDTO": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "ResponseBaseDTOOfBatchResponseDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BatchResponseDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfContainsPointResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ContainsPointResultDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfDistanceResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DistanceResultDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfIntersectsResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/IntersectsResultDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfGeospatialEventDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfGeospatialEventDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfWithinRadiusResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WithinRadiusResultDTO"
+          }
+        }
+      },
+      "SearchByPolygonRequestDTO": {
+        "type": "object",
+        "properties": {
+          "polygon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointDTO"
+            }
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "SearchByRadiusRequestDTO": {
+        "type": "object",
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/PointDTO"
+          },
+          "radiusMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "WithinRadiusRequestDTO": {
+        "type": "object",
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/PointDTO"
+          },
+          "point": {
+            "$ref": "#/components/schemas/PointDTO"
+          },
+          "radius": {
+            "$ref": "#/components/schemas/RadiusDTO"
+          }
+        }
+      },
+      "WithinRadiusResultDTO": {
+        "required": [
+          "withinRadius",
+          "distanceMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "withinRadius": {
+            "type": "boolean"
+          },
+          "distanceMeters": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "nullable": true
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "GeospatialV1"
+    }
+  ]
+}

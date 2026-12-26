@@ -2,6 +2,7 @@ using System.Text.Json;
 using AlertOrchestrator.Application.Interfaces.Messaging;
 using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Sentinel.Messaging;
 
 namespace AlertOrchestrator.Infrastructure.Messaging.Publishers;
 
@@ -13,8 +14,8 @@ public sealed class KafkaCommandPublisher : ICommandPublisher
 
     public KafkaCommandPublisher(string bootstrapServers, string topic, ILogger<KafkaCommandPublisher> logger)
     {
-        var config = new ProducerConfig { BootstrapServers = bootstrapServers };
-        _producer = new ProducerBuilder<string, string>(config).Build();
+        var config = new ProducerConfig { BootstrapServers = bootstrapServers }.WithSentinelSecurity();
+        _producer = new ProducerBuilder<string, string>(config).BuildRecoverable();
         _topic = topic;
         _logger = logger;
         _logger.LogInformation(

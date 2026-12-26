@@ -12,20 +12,19 @@ using RiskEvaluation.Infrastructure.Persistence;
 using MediatR;
 using RiskEvaluation.Application.Interfaces.Messaging;
 using StackExchange.Redis;
-using RiskEvaluation.Infrastructure.Security;
 using RiskEvaluation.Infrastructure.HttpClients;
 using RiskEvaluation.Application.Interfaces.HttpClients;
 using RiskEvaluation.Infrastructure.Messaging.Reliability;
 using RiskEvaluation.Infrastructure.HostedServices;
 using Confluent.Kafka;
+using Sentinel.Auditing;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Security;
 
 namespace RiskEvaluation.Infrastructure;
 
 public static class ServiceCollectionExtension
 {
-    /// <summary>Last day <c>risk-events</c> is published by default (deprecated on 2026-11-02, X-24).</summary>
-    public const string RiskEventsSunset = "2027-01-31";
-
     public static IServiceCollection AddInfrastructureServiceCollection(this IServiceCollection services, IConfiguration configuration)
     {
         // MongoDB
@@ -79,26 +78,17 @@ public static class ServiceCollectionExtension
         services.AddScoped<RiskCalculationService>();
 
         // Messaging
-        // risk-events is deprecated (sunset 2027-01-31, X-24): it has no consumer and risk-updated carries what
-        // alert-orchestrator needs. It is still published until Kafka:PublishRiskEvents is set to false.
-        if (configuration.GetValue("Kafka:PublishRiskEvents", true))
-            services.AddSingleton<IEventPublisher>(sp =>
-            {
-                var bootstrapServers = configuration["Kafka:BootstrapServers"];
-                var topic = configuration["Kafka:Topic"];
-                var logger = sp.GetRequiredService<ILogger<KafkaEventPublisher>>();
-                logger.LogWarning("Topic {Topic} is deprecated and stops being published after {Sunset}; set " +
-                                  "Kafka:PublishRiskEvents=false to stop now", topic, RiskEventsSunset);
-
-                return new KafkaEventPublisher(bootstrapServers!, topic!, logger);
-            });
-        else
-            services.AddSingleton<IEventPublisher, DisabledEventPublisher>();
         services.AddSingleton<IRiskUpdatedPublisher>(sp => new KafkaRiskUpdatedPublisher(
             configuration["Kafka:BootstrapServers"]
             ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
             configuration["Kafka:RiskUpdatedTopic"] ?? "risk-updated",
             sp.GetRequiredService<ILogger<KafkaRiskUpdatedPublisher>>()));
+
+        // audit-events, published after each update of the risk model (ADR-0019).
+        services.AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(
+            configuration["Kafka:BootstrapServers"]
+            ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+            configuration["Kafka:AuditTopic"] ?? "audit-events"));
 
         // Message Consumer
         var bootstrapServers = configuration["Kafka:BootstrapServers"]
@@ -114,6 +104,7 @@ public static class ServiceCollectionExtension
             new RiskEvaluationConsumerTopics(),
             sp.GetRequiredService<IConsumedMessageGuard>(),
             new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(), groupId, reliabilityOptions,
+                TransientFailureClassifier.IsTransient,
                 sp.GetRequiredService<ILogger<ReliableMessageProcessor>>()),
             reliabilityOptions,
             sp.GetRequiredService<IServiceScopeFactory>(),

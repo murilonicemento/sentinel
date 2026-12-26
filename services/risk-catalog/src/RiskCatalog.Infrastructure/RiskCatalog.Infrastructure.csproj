@@ -13,7 +13,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
 	<PackageReference Include="Microsoft.Extensions.Http" />
 	<PackageReference Include="Microsoft.Extensions.Http.Polly" />
-	<PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
 	<PackageReference Include="Polly.Extensions.Http" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
         <PrivateAssets>all</PrivateAssets>
@@ -26,6 +25,9 @@
   <ItemGroup>
     <ProjectReference Include="..\RiskCatalog.Application\RiskCatalog.Application.csproj" />
     <ProjectReference Include="..\RiskCatalog.Domain\RiskCatalog.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Auditing\Sentinel.Auditing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

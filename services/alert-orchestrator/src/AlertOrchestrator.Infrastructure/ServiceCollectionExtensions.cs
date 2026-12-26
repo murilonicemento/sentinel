@@ -16,7 +16,6 @@ using AlertOrchestrator.Infrastructure.Observability;
 using AlertOrchestrator.Infrastructure.Options;
 using AlertOrchestrator.Infrastructure.Persistence;
 using AlertOrchestrator.Infrastructure.Persistence.Repositories;
-using AlertOrchestrator.Infrastructure.Security;
 using AlertOrchestrator.Infrastructure.Services;
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +23,9 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Auditing;
+using Sentinel.Security;
 
 namespace AlertOrchestrator.Infrastructure;
 
@@ -109,6 +111,8 @@ public static class ServiceCollectionExtensions
                 new OutboxTenantUsagePublisher(sp.GetRequiredService<OutboxWriter>(), options.TenantUsageTopic));
             services.AddScoped<IReportingEventPublisher>(sp =>
                 new OutboxReportingEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.ReportingTopic));
+            services.AddScoped<IAuditEventPublisher>(sp =>
+                new OutboxAuditEventPublisher(sp.GetRequiredService<OutboxWriter>(), options.AuditTopic));
 
             services.AddSingleton<IOutboxTransport>(_ => new KafkaOutboxTransport(options.KafkaBootstrapServers));
             services.AddHostedService(sp => new OutboxRelayHostedService(
@@ -137,6 +141,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IReportingEventPublisher>(sp => new KafkaReportingEventPublisher(
                 options.KafkaBootstrapServers, options.ReportingTopic,
                 sp.GetRequiredService<ILogger<KafkaReportingEventPublisher>>()));
+            services.AddSingleton<IAuditEventPublisher>(_ =>
+                new KafkaAuditEventPublisher(options.KafkaBootstrapServers, options.AuditTopic));
         }
 
         services.AddScoped<TriggeredAlertReporter>();
@@ -146,7 +152,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDeadLetterSink>(_ =>
             new KafkaDeadLetterSink(options.KafkaBootstrapServers, options.DeadLetterTopic));
         services.AddSingleton(sp => new ReliableMessageProcessor(sp.GetRequiredService<IDeadLetterSink>(),
-            options.ConsumerGroupId, reliabilityOptions,
+            options.ConsumerGroupId, reliabilityOptions, TransientFailureClassifier.IsTransient,
             sp.GetRequiredService<ILoggerFactory>().CreateLogger<ReliableMessageProcessor>()));
 
         services.AddHostedService(sp => new RiskUpdatedEventConsumer(
@@ -156,14 +162,6 @@ public static class ServiceCollectionExtensions
             sp.GetRequiredService<ReliableMessageProcessor>(),
             reliabilityOptions,
             sp.GetRequiredService<ILogger<RiskUpdatedEventConsumer>>()));
-
-        services.AddHostedService(sp => new RegionIntersectedEventConsumer(
-            BuildConsumer(options),
-            options.RegionIntersectedTopic,
-            sp,
-            sp.GetRequiredService<ReliableMessageProcessor>(),
-            reliabilityOptions,
-            sp.GetRequiredService<ILogger<RegionIntersectedEventConsumer>>()));
 
         // Background Workers
         services.AddHostedService<AlertWindowExpirationWorker>(sp =>

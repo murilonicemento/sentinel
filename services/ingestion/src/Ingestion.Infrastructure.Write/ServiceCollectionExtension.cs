@@ -15,7 +15,6 @@ using Ingestion.Infrastructure.Write.Persistence;
 using Ingestion.Infrastructure.Write.Persistence.DbContext;
 using Ingestion.Infrastructure.Write.Persistence.Repositories;
 using Ingestion.Infrastructure.Write.Providers;
-using Ingestion.Infrastructure.Write.Security;
 using Ingestion.Infrastructure.Write.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +27,8 @@ using Polly;
 using Polly.Extensions.Http;
 using Polly.Retry;
 using StackExchange.Redis;
+using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace Ingestion.Infrastructure.Write;
 
@@ -95,9 +96,9 @@ public static class ServiceCollectionExtension
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
             .AddSingleton<IPublisher, SensorEventDetectedPublisher>();
 
@@ -130,6 +131,7 @@ public static class ServiceCollectionExtension
 
         services.AddServiceTokens(configuration);
 
+        services.AddSingleton(new TenantQuotaCache(TimeProvider.System));
         services
             .AddHttpClient<ITenantBillingGateway, TenantBillingGateway>(client =>
             {

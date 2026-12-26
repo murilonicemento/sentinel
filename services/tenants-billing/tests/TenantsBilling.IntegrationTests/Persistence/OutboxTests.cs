@@ -15,6 +15,7 @@ using TenantsBilling.Infrastructure.Messaging.Outbox;
 using TenantsBilling.Infrastructure.Persistence;
 using TenantsBilling.Infrastructure.Persistence.Repositories;
 using TenantsBilling.IntegrationTests.Support;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.IntegrationTests.Persistence;
 
@@ -191,7 +192,7 @@ public sealed class OutboxTests : IClassFixture<TenantsBillingPostgresFixture>, 
 
     private sealed class SystemActor : ICurrentActor
     {
-        public AuditActor Get() => AuditActor.System;
+        public AuditActor Get() => TenantAuditEvents.SystemActor;
     }
 
     private sealed class FailingAudit : IAuditEventPublisher

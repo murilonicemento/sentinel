@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RiskEvaluation.Application.Contracts;
 using RiskEvaluation.Infrastructure.Messaging;
-using RiskEvaluation.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging.Reliability;
 
 namespace RiskEvaluation.Infrastructure.HostedServices;
 

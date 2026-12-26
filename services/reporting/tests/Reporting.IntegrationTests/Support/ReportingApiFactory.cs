@@ -1,6 +1,12 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sentinel.Metering;
+using Reporting.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace Reporting.IntegrationTests.Support;
 
@@ -10,6 +16,8 @@ namespace Reporting.IntegrationTests.Support;
 /// </summary>
 public sealed class ReportingApiFactory : WebApplicationFactory<Reporting.Api.Program>, IAsyncLifetime
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     private readonly ReportingDatabase _database = new();
 
     public ReportingDatabase Database => _database;
@@ -21,9 +29,14 @@ public sealed class ReportingApiFactory : WebApplicationFactory<Reporting.Api.Pr
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Reporting", _database.ConnectionString);
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.UseTestIdentityProvider();
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
+        });
     }
 
     public HttpClient CreateClientWithToken(string? token)

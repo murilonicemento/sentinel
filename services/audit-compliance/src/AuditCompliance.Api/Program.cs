@@ -1,22 +1,27 @@
-using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using AuditCompliance.Api.Errors;
 using AuditCompliance.Api.Filters;
-using AuditCompliance.Api.Observability;
 using AuditCompliance.Api.Security;
 using AuditCompliance.Application;
 using AuditCompliance.Infrastructure;
 using AuditCompliance.Infrastructure.Observability;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
+using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Security.AspNetCore;
+using Sentinel.Http;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 builder.AddSentinelObservability("audit-compliance", activitySources: [AuditTelemetry.ActivitySourceName],
     meters: [AuditMetrics.MeterName, "Microsoft.AspNetCore.Server.Kestrel"]);
@@ -27,6 +32,9 @@ builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapper
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
+// .NET 9 builds the OpenAPI schemas from these options, so they mirror the controllers' enum format.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -60,6 +68,7 @@ builder.Services.AddExceptionHandler<RequestCancelledExceptionHandler>();
 
 builder.Services.AddOpenApi(options =>
 {
+    options.AddSentinelExamples("audit-compliance", ApiProblems.DefaultCodeFor);
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Sentinel - Audit & Compliance API";
@@ -93,7 +102,7 @@ builder.Services.AddOpenApi(options =>
                 }
             ];
 
-        if (metadata.Any(m => m is TenantContextAttribute))
+        if (metadata.OfType<TenantContextAttribute>().LastOrDefault() is { } tenantContext)
         {
             operation.Parameters ??= [];
             operation.Parameters.Add(new OpenApiParameter
@@ -101,7 +110,10 @@ builder.Services.AddOpenApi(options =>
                 Name = TenantContextAttribute.HeaderName,
                 In = ParameterLocation.Header,
                 Required = true,
-                Description = "Tenant da operação. Deve constar nas claims tenant_id do token.",
+                Description = tenantContext.AllowPlatformRead
+                    ? "Tenant da operação. Deve constar nas claims tenant_id do token, salvo para Platform.Read, que lê " +
+                      "qualquer tenant."
+                    : "Tenant da operação. Deve constar nas claims tenant_id do token.",
                 Schema = new OpenApiSchema { Type = "string", Format = "uuid" }
             });
         }
@@ -110,42 +122,15 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddOptions<JwtOptions>()
-    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-    .Configure<IOptions<JwtOptions>>((options, jwt) =>
-    {
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwt.Value.Issuer,
-            ValidAudience = jwt.Value.Audience,
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.SigningKey)),
-            NameClaimType = AuditClaims.Subject,
-            RoleClaimType = AuditClaims.Role,
-            ClockSkew = TimeSpan.FromMinutes(1)
-        };
-    });
-
-builder.Services.AddAuthorizationBuilder()
-    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+builder.Services.AddSentinelAuthentication(builder.Configuration)
     .AddPolicy(AuditPolicies.Read, policy => policy
-        .RequireClaim(AuditClaims.Subject)
-        .RequireRole(AuditRoles.Admin, AuditRoles.Read))
+        .RequireClaim(SentinelClaims.Subject)
+        .RequireRole(AuditRoles.Admin, AuditRoles.Read, SentinelPlatformRoles.Read))
     .AddPolicy(AuditPolicies.ReadStates, policy => policy
-        .RequireClaim(AuditClaims.Subject)
+        .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.ReadSensitive))
     .AddPolicy(AuditPolicies.Export, policy => policy
-        .RequireClaim(AuditClaims.Subject)
+        .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.Export));
 
 var rateLimits = builder.Configuration.GetSection("RateLimiting");
@@ -173,6 +158,15 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddAuditComplianceApplication();
 builder.Services.AddAuditComplianceInfrastructure(builder.Configuration);
 
+// API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddApiRequestMetering(
+    builder.Configuration["Kafka:BootstrapServers"]
+        ?? throw new InvalidOperationException("Configuration 'Kafka:BootstrapServers' is required."),
+    builder.Configuration["ApiRequestMetering:Topic"]
+        ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
 var app = builder.Build();
 
 app.UseSentinelRequestLogging();
@@ -195,6 +189,7 @@ app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ApiRequestMeteringMiddleware>();
 app.UseRateLimiter();
 
 app.MapControllers();
@@ -206,7 +201,7 @@ app.Run();
 
 static RateLimitPartition<string> FixedWindowPerIdentity(HttpContext context, int permitsPerMinute)
 {
-    var partitionKey = context.User.FindFirst(AuditClaims.Subject)?.Value ??
+    var partitionKey = context.User.FindFirst(SentinelClaims.Subject)?.Value ??
                        context.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
     return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions

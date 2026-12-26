@@ -30,6 +30,7 @@ public class SensorCollectionService : ISensorCollectionService
     private readonly IOutboxRepository _outboxRepository;
     private readonly IDetectedEventReadRepository _detectedEventReadRepository;
     private readonly IGeospatialValidationService _geospatialValidationService;
+    private readonly ITenantBillingGateway _tenantBillingGateway;
     private readonly ILogger<SensorCollectionService> _logger;
 
     public SensorCollectionService(
@@ -42,8 +43,10 @@ public class SensorCollectionService : ISensorCollectionService
         IOutboxRepository outboxRepository,
         IDetectedEventReadRepository detectedEventReadRepository,
         IGeospatialValidationService geospatialValidationService,
+        ITenantBillingGateway tenantBillingGateway,
         ILogger<SensorCollectionService> logger)
     {
+        _tenantBillingGateway = tenantBillingGateway;
         _dataSourceRepository = dataSourceRepository;
         _dataCollectionRepository = dataCollectionRepository;
         _sampleSensorRepository = sampleSensorRepository;
@@ -91,6 +94,12 @@ public class SensorCollectionService : ISensorCollectionService
                              $"DataSource or tenant not found. DataSource Id: {dataSourceId}, TenantId: {tenantId}");
 
         _logger.LogInformation("Datasource info. Id: {id}; TenantId: {tenantId}", dataSource.Id, dataSource.TenantId);
+
+        // A tenant whose events are at the plan's hard limit takes no new collection this period. Alerts and
+        // notifications of events already accepted are never blocked by quota.
+        if (await _tenantBillingGateway.IsEventQuotaExhaustedAsync(tenantId, cancellationToken))
+            throw new IngestionRuleViolationException(IngestionErrorKind.QuotaExceeded, IngestionErrorCodes.QuotaExceeded,
+                "The tenant's plan allows no more events in the current billing period.");
 
         var isUnitValid = samples.Select(s => MeasurementType.From(dataSource.MeasurementType).IsValidUnit(s.Unit))
             .Any(valid => valid);

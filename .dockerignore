@@ -1,0 +1,4 @@
+# Applies to the repo-root build context (platform/docker-compose.yml): only Directory.Packages.props and libs/ are
+# copied from it, without local build output.
+**/bin/
+**/obj/

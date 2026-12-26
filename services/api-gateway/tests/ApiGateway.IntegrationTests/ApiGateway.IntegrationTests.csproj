@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\ApiGateway.Api\ApiGateway.Api.csproj" />
+    <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security.Testing\Sentinel.Security.Testing.csproj" />
   </ItemGroup>
 
 </Project>

@@ -18,7 +18,7 @@ public class ReportingHealthApiTests : IClassFixture<ReportingApiFactory>
     {
         using var client = _factory.CreateReaderClient("tenant-a");
 
-        var response = await client.GetAsync("/api/reporting/health?tenantId=tenant-a");
+        var response = await client.GetAsync("/api/v1/reporting/tenants/tenant-a/processing-status");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

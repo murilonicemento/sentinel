@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Reporting.Application.Interfaces;
 using Reporting.Application.Models;
 using Reporting.Infrastructure.HostedServices;
+using Sentinel.Messaging;
 
 namespace Reporting.Infrastructure.Messaging;
 
@@ -30,9 +31,9 @@ public sealed class KafkaReportingReplayPublisher : IReportingReplayPublisher
             Acks = Acks.All,
             MessageSendMaxRetries = 3,
             RetryBackoffMs = 1000
-        };
+        }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var messageBody = ReportingKafkaConsumerHostedService.BuildReprocessingMessage(payload, sourceTopic, requestedBy);
 
         var message = new Message<Null, string>

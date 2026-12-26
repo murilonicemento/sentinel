@@ -71,10 +71,16 @@ Claude Code. Nenhum deles mostra valores sensíveis nas mensagens.
 ### validate-architecture (PostToolUse)
 
 - **Ferramentas**: `Edit`, `Write`, `MultiEdit` e comandos `Bash` com `dotnet add|remove|new|sln` ou que citam
-  `.csproj`/`.props` (nesse caso, todos os `.csproj` de `services/` são verificados).
+  `.csproj`/`.props` (nesse caso, todos os `.csproj` de `services/` e `libs/` são verificados).
 - **Bloqueia** (`decision: "block"`, o Claude precisa corrigir):
   - referência de projeto que viola a direção Domain ← Application ← Infrastructure/Api (§4.5);
   - referência a projeto de outro microsserviço (§5.3);
+  - referência a uma lib de `libs/src` fora das camadas permitidas pelo nome (ADR-0017): `.Abstractions` só em
+    Application, Infrastructure e Api; lib sem sufixo só em Infrastructure e Api; `.AspNetCore` só na Api; nenhuma
+    em Domain;
+  - lib que referencia um serviço, ou lib que referencia outra de camada mais externa (uma `.Abstractions` que
+    referencia uma implementação);
+  - pacotes de infraestrutura ou web numa lib `.Abstractions`, como na Application;
   - qualquer pacote ou framework em Domain (§4.1);
   - pacotes de persistência, mensageria, cache, web ou provedores externos em Application (§4.2);
   - `Microsoft.NET.Sdk.Web` em Domain ou Application.

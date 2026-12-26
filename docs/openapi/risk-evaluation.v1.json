@@ -1,0 +1,1055 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "RiskEvaluation.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/risk-evaluation/evaluations": {
+      "post": {
+        "tags": [
+          "RiskEvaluationV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRiskRequest"
+              },
+              "example": {
+                "latitude": -23,
+                "longitude": -46,
+                "timestamp": "2026-01-15T12:00:00Z",
+                "metrics": {
+                  "temperatureAnomaly": 2.5,
+                  "humidityAnomaly": 15,
+                  "windGust": 60,
+                  "rainfall": 85,
+                  "pressureChange": -6
+                },
+                "events": {
+                  "wildfire": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "earthquake": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "flood": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "landslide": {
+                    "detected": false,
+                    "intensity": null
+                  }
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRiskRequest"
+              },
+              "example": {
+                "latitude": -23,
+                "longitude": -46,
+                "timestamp": "2026-01-15T12:00:00Z",
+                "metrics": {
+                  "temperatureAnomaly": 2.5,
+                  "humidityAnomaly": 15,
+                  "windGust": 60,
+                  "rainfall": 85,
+                  "pressureChange": -6
+                },
+                "events": {
+                  "wildfire": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "earthquake": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "flood": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "landslide": {
+                    "detected": false,
+                    "intensity": null
+                  }
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRiskRequest"
+              },
+              "example": {
+                "latitude": -23,
+                "longitude": -46,
+                "timestamp": "2026-01-15T12:00:00Z",
+                "metrics": {
+                  "temperatureAnomaly": 2.5,
+                  "humidityAnomaly": 15,
+                  "windGust": 60,
+                  "rainfall": 85,
+                  "pressureChange": -6
+                },
+                "events": {
+                  "wildfire": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "earthquake": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "flood": {
+                    "detected": false,
+                    "intensity": null
+                  },
+                  "landslide": {
+                    "detected": false,
+                    "intensity": null
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEvaluateRiskResponse"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "factors": {
+                      "metrics": {
+                        "temperatureAnomaly": 1.5,
+                        "humidityAnomaly": 1.5,
+                        "windGust": 1.5,
+                        "rainfall": 1.5,
+                        "pressureChange": 1.5
+                      },
+                      "events": {
+                        "wildfire": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "earthquake": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "flood": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "landslide": {
+                          "detected": true,
+                          "intensity": 1.5
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEvaluateRiskResponse"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "factors": {
+                      "metrics": {
+                        "temperatureAnomaly": 1.5,
+                        "humidityAnomaly": 1.5,
+                        "windGust": 1.5,
+                        "rainfall": 1.5,
+                        "pressureChange": 1.5
+                      },
+                      "events": {
+                        "wildfire": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "earthquake": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "flood": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "landslide": {
+                          "detected": true,
+                          "intensity": 1.5
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEvaluateRiskResponse"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z",
+                    "factors": {
+                      "metrics": {
+                        "temperatureAnomaly": 1.5,
+                        "humidityAnomaly": 1.5,
+                        "windGust": 1.5,
+                        "rainfall": 1.5,
+                        "pressureChange": 1.5
+                      },
+                      "events": {
+                        "wildfire": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "earthquake": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "flood": {
+                          "detected": true,
+                          "intensity": 1.5
+                        },
+                        "landslide": {
+                          "detected": true,
+                          "intensity": 1.5
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-evaluation:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-evaluation/evaluations",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "RiskEvaluationV1"
+        ],
+        "parameters": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "latitude": 1,
+                        "longitude": 1,
+                        "score": 1.5,
+                        "level": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "latitude": 1,
+                        "longitude": 1,
+                        "score": 1.5,
+                        "level": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "latitude": 1,
+                        "longitude": 1,
+                        "score": 1.5,
+                        "level": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-evaluation:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-evaluation/evaluations",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/risk-evaluation/evaluations/{id}": {
+      "get": {
+        "tags": [
+          "RiskEvaluationV1"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskEvaluationDto"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "latitude": 1,
+                    "longitude": 1,
+                    "score": 1.5,
+                    "level": "string",
+                    "timestamp": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-evaluation:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-evaluation/evaluations/{id}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/risk-evaluation/model": {
+      "put": {
+        "tags": [
+          "RiskEvaluationV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskModelRequest"
+              },
+              "example": {
+                "version": "2026.1",
+                "parameters": {
+                  "rainfallWeight": 0.4,
+                  "windWeight": 0.2
+                },
+                "formula": "rainfall * rainfallWeight \u002B windGust * windWeight"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskModelRequest"
+              },
+              "example": {
+                "version": "2026.1",
+                "parameters": {
+                  "rainfallWeight": 0.4,
+                  "windWeight": 0.2
+                },
+                "formula": "rainfall * rainfallWeight \u002B windGust * windWeight"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskModelRequest"
+              },
+              "example": {
+                "version": "2026.1",
+                "parameters": {
+                  "rainfallWeight": 0.4,
+                  "windWeight": 0.2
+                },
+                "formula": "rainfall * rainfallWeight \u002B windGust * windWeight"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfUpdateRiskModelResponse"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "version": "string",
+                    "message": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfUpdateRiskModelResponse"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "version": "string",
+                    "message": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfUpdateRiskModelResponse"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "version": "string",
+                    "message": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-evaluation:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-evaluation/model",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EvaluateRiskRequest": {
+        "required": [
+          "latitude",
+          "longitude",
+          "timestamp",
+          "metrics"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "integer",
+            "format": "int32"
+          },
+          "longitude": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "integer",
+            "format": "int32"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RiskMetrics"
+          },
+          "events": {
+            "$ref": "#/components/schemas/RiskEvents"
+          }
+        }
+      },
+      "EvaluateRiskResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "latitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "level": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "factors": {
+            "$ref": "#/components/schemas/RiskFactors"
+          }
+        },
+        "nullable": true
+      },
+      "EventDetails": {
+        "type": "object",
+        "properties": {
+          "detected": {
+            "type": "boolean"
+          },
+          "intensity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "PagedResultDTOOfRiskEvaluationDto": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskEvaluationDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ResponseBaseDTOOfEvaluateRiskResponse": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EvaluateRiskResponse"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfRiskEvaluationDto": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfRiskEvaluationDto"
+          }
+        }
+      },
+      "ResponseBaseDTOOfRiskEvaluationDto": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RiskEvaluationDto2"
+          }
+        }
+      },
+      "ResponseBaseDTOOfUpdateRiskModelResponse": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UpdateRiskModelResponse"
+          }
+        }
+      },
+      "RiskEvaluationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "latitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "level": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RiskEvaluationDto2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "latitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longitude": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "level": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "nullable": true
+      },
+      "RiskEvents": {
+        "type": "object",
+        "properties": {
+          "wildfire": {
+            "$ref": "#/components/schemas/EventDetails"
+          },
+          "earthquake": {
+            "$ref": "#/components/schemas/EventDetails"
+          },
+          "flood": {
+            "$ref": "#/components/schemas/EventDetails"
+          },
+          "landslide": {
+            "$ref": "#/components/schemas/EventDetails"
+          }
+        }
+      },
+      "RiskFactors": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "$ref": "#/components/schemas/RiskMetrics"
+          },
+          "events": {
+            "$ref": "#/components/schemas/RiskEvents"
+          }
+        }
+      },
+      "RiskMetrics": {
+        "type": "object",
+        "properties": {
+          "temperatureAnomaly": {
+            "type": "number",
+            "format": "double"
+          },
+          "humidityAnomaly": {
+            "type": "number",
+            "format": "double"
+          },
+          "windGust": {
+            "type": "number",
+            "format": "double"
+          },
+          "rainfall": {
+            "type": "number",
+            "format": "double"
+          },
+          "pressureChange": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "UpdateRiskModelRequest": {
+        "required": [
+          "version",
+          "formula"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "formula": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "UpdateRiskModelResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "RiskEvaluationV1"
+    }
+  ]
+}

@@ -52,3 +52,7 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   mudança do tenant, o `audit-events` e o `tenants-billing-events` são gravados na mesma transação e enviados por um
   relay. A alternativa rejeitada "outbox no tenants-billing" foi adotada. A entrega é pelo menos uma vez; o
   audit-compliance ignora a repetição pelo índice único de `SourceService` e `EventId`.
+- **Ampliação do catálogo (2026-12-23, ADR-0019).** A alternativa adiada "ampliar o catálogo" foi adotada:
+  `PlanCreated` passou a ser auditado (a consequência "criação de plano não é auditada" deixou de valer), junto com
+  ações de configuração e ações humanas de outros seis serviços. O envelope, o `ICurrentActor` e o ator HTTP saíram do
+  tenants-billing para `libs/src/Sentinel.Auditing*`; o JSON publicado não mudou.

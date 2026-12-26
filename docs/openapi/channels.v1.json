@@ -1,0 +1,836 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "ChannelsService.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/channels/notifications": {
+      "post": {
+        "tags": [
+          "ChannelsV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "tenantId": "tenant-a",
+                "userId": "operator-01",
+                "eventType": "AlertTriggered",
+                "correlationId": "0af7651916cd43dd8448eb211c80319c",
+                "fallbackEnabled": true,
+                "priority": "High",
+                "message": {
+                  "title": "Flood alert - SP-CAPITAL",
+                  "body": "Risk level High in your region. Follow the civil defense guidance."
+                },
+                "channels": [
+                  "Sms",
+                  "Email"
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "tenantId": "tenant-a",
+                "userId": "operator-01",
+                "eventType": "AlertTriggered",
+                "correlationId": "0af7651916cd43dd8448eb211c80319c",
+                "fallbackEnabled": true,
+                "priority": "High",
+                "message": {
+                  "title": "Flood alert - SP-CAPITAL",
+                  "body": "Risk level High in your region. Follow the civil defense guidance."
+                },
+                "channels": [
+                  "Sms",
+                  "Email"
+                ]
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "alert:3fa85f64-5717-4562-b3fc-2c963f66afa6:1",
+                "tenantId": "tenant-a",
+                "userId": "operator-01",
+                "eventType": "AlertTriggered",
+                "correlationId": "0af7651916cd43dd8448eb211c80319c",
+                "fallbackEnabled": true,
+                "priority": "High",
+                "message": {
+                  "title": "Flood alert - SP-CAPITAL",
+                  "body": "Risk level High in your region. Follow the civil defense guidance."
+                },
+                "channels": [
+                  "Sms",
+                  "Email"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDeliveryResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "error": "string",
+                    "providerName": "string",
+                    "isTransient": true
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDeliveryResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "error": "string",
+                    "providerName": "string",
+                    "isTransient": true
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfDeliveryResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "success": true,
+                    "error": "string",
+                    "providerName": "string",
+                    "isTransient": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/channels/notifications",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/channels/notifications",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:internal-error",
+                  "title": "Bad Gateway",
+                  "status": 502,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/channels/notifications",
+                  "code": "INTERNAL_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/channels/notifications/{eventId}/attempts": {
+      "get": {
+        "tags": [
+          "ChannelsV1"
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDeliveryAttemptDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "attemptId": "string",
+                        "eventId": "string",
+                        "tenantId": "tenant-a",
+                        "channel": "string",
+                        "provider": "string",
+                        "status": "string",
+                        "attemptCount": 1,
+                        "errorMessage": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDeliveryAttemptDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "attemptId": "string",
+                        "eventId": "string",
+                        "tenantId": "tenant-a",
+                        "channel": "string",
+                        "provider": "string",
+                        "status": "string",
+                        "attemptCount": 1,
+                        "errorMessage": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfDeliveryAttemptDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "attemptId": "string",
+                        "eventId": "string",
+                        "tenantId": "tenant-a",
+                        "channel": "string",
+                        "provider": "string",
+                        "status": "string",
+                        "attemptCount": 1,
+                        "errorMessage": "string",
+                        "timestamp": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/channels/notifications/{eventId}/attempts",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/channels/dead-letters/reprocess": {
+      "post": {
+        "tags": [
+          "ChannelsV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "tenantId": "tenant-a",
+                "userId": "string",
+                "eventType": "string",
+                "correlationId": "string",
+                "fallbackEnabled": true,
+                "priority": "Low",
+                "message": {
+                  "title": "string",
+                  "body": "string"
+                },
+                "channels": [
+                  "Sms"
+                ],
+                "metadata": {
+                  "key": "string"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "tenantId": "tenant-a",
+                "userId": "string",
+                "eventType": "string",
+                "correlationId": "string",
+                "fallbackEnabled": true,
+                "priority": "Low",
+                "message": {
+                  "title": "string",
+                  "body": "string"
+                },
+                "channels": [
+                  "Sms"
+                ],
+                "metadata": {
+                  "key": "string"
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNotificationRequest"
+              },
+              "example": {
+                "eventId": "string",
+                "tenantId": "tenant-a",
+                "userId": "string",
+                "eventType": "string",
+                "correlationId": "string",
+                "fallbackEnabled": true,
+                "priority": "Low",
+                "message": {
+                  "title": "string",
+                  "body": "string"
+                },
+                "channels": [
+                  "Sms"
+                ],
+                "metadata": {
+                  "key": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReprocessResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReprocessResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfReprocessResultDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "eventId": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/channels/dead-letters/reprocess",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:channels:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/channels/dead-letters/reprocess",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChannelTypeEnum": {
+        "enum": [
+          "Sms",
+          "Email",
+          "Push",
+          "Mqtt",
+          "WhatsApp",
+          "Siren"
+        ]
+      },
+      "DeliveryAttemptDTO": {
+        "required": [
+          "attemptId",
+          "eventId",
+          "tenantId",
+          "channel",
+          "provider",
+          "status",
+          "attemptCount",
+          "errorMessage",
+          "timestamp"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DeliveryResultDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isTransient": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "NotificationMessageRequest": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationPriorityEnum": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ]
+      },
+      "PagedResultDTOOfDeliveryAttemptDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryAttemptDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ReprocessResultDTO": {
+        "required": [
+          "eventId"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "ResponseBaseDTOOfDeliveryResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DeliveryResultDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfDeliveryAttemptDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfDeliveryAttemptDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfReprocessResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReprocessResultDTO"
+          }
+        }
+      },
+      "SendNotificationRequest": {
+        "required": [
+          "eventId",
+          "tenantId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventType": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "fallbackEnabled": {
+            "type": "boolean"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/NotificationPriorityEnum"
+          },
+          "message": {
+            "$ref": "#/components/schemas/NotificationMessageRequest"
+          },
+          "channels": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelTypeEnum"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "ChannelsV1"
+    }
+  ]
+}

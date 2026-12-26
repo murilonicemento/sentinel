@@ -1,7 +1,6 @@
 using Geospatial.Api.Contracts;
 using Geospatial.Api.Middlewares;
 using Geospatial.Api.Options;
-using Geospatial.Api.Observability;
 using Geospatial.Api.Security;
 using Geospatial.Application.Interfaces.UseCases;
 using Geospatial.Application.UseCases;
@@ -10,8 +9,15 @@ using Geospatial.Infrastructure.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 using Serilog;
+using Sentinel.Observability;
+using Sentinel.Http;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -28,7 +34,8 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddGeospatialAuthentication(builder.Configuration);
 
 builder.Services
-    .AddOpenApi(options => options.MarkDeprecatedOperations())
+    .AddOpenApi(options => options.MarkDeprecatedOperations()
+    .AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor))
     .AddInfrastructureWriteServiceCollection(builder.Configuration);
 
 builder.Services.AddProblemDetails(options =>

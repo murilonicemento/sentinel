@@ -12,7 +12,8 @@ public sealed record AuditRecordFilter
     {
     }
 
-    public Guid TenantId { get; private init; }
+    /// <summary>The tenant, or <c>null</c> for the platform scope (records of actions that belong to no tenant).</summary>
+    public Guid? TenantId { get; private init; }
     public DateTimeOffset From { get; private init; }
     public DateTimeOffset To { get; private init; }
     public string? EventType { get; private init; }
@@ -23,7 +24,7 @@ public sealed record AuditRecordFilter
     public string? CorrelationId { get; private init; }
 
     public static AuditRecordFilter Create(
-        Guid tenantId,
+        Guid? tenantId,
         DateTimeOffset from,
         DateTimeOffset to,
         string? eventType = null,
@@ -34,7 +35,7 @@ public sealed record AuditRecordFilter
         string? correlationId = null)
     {
         if (tenantId == Guid.Empty)
-            throw new AuditDomainException(AuditErrorCodes.InvalidFilter, "Tenant id is required.");
+            throw new AuditDomainException(AuditErrorCodes.InvalidFilter, "Tenant id must not be empty.");
 
         var normalizedFrom = AuditTimestamp.Normalize(from);
         var normalizedTo = AuditTimestamp.Normalize(to);

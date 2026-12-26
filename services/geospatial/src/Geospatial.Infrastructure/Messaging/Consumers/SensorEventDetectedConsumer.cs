@@ -3,11 +3,11 @@ using Confluent.Kafka;
 using Geospatial.Domain.Events;
 using Geospatial.Domain.Repositories;
 using Geospatial.Infrastructure.Messaging.Events;
-using Geospatial.Infrastructure.Messaging.Reliability;
 using Geospatial.Infrastructure.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Sentinel.Messaging.Reliability;
 
 namespace Geospatial.Infrastructure.Messaging.Consumers;
 
@@ -50,7 +50,7 @@ public sealed class SensorEventDetectedConsumer : BackgroundService
     }
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        ReliableConsumerLoop.Start(_consumer, _options.SubscribedTopics, _processor, HandleAsync, _reliability, _logger,
+        ReliableConsumerLoop.Start(_consumer, _options.Topics, _processor, HandleAsync, _reliability, _logger,
             stoppingToken);
 
     private async Task<MessageHandlingResult> HandleAsync(ConsumeResult<Null, string> result,
@@ -74,6 +74,7 @@ public sealed class SensorEventDetectedConsumer : BackgroundService
         {
             CollectionId = evt.CollectionId,
             SourceEventId = evt.EventId,
+            TenantId = evt.TenantId,
             OperationType = SensorEventOperationType,
             Payload = evt,
             Timestamp = evt.CollectedAt,

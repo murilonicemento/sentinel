@@ -2,9 +2,9 @@ using System.Net;
 using Ingestion.Api.Contracts;
 using Ingestion.Api.Filters;
 using Ingestion.Api.Middlewares;
-using Ingestion.Api.Observability;
 using Ingestion.Api.Security;
 using Ingestion.Application;
+using Ingestion.Application.Auditing;
 using Ingestion.Infrastructure.Read;
 using Ingestion.Infrastructure.Read.HealthChecks;
 using Ingestion.Infrastructure.Write;
@@ -19,6 +19,11 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
+using Sentinel.Metering;
+using Sentinel.Observability;
+using Sentinel.Http;
+using Sentinel.Messaging;
 
 namespace Ingestion.Api;
 
@@ -27,6 +32,10 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        // Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+        KafkaClientSecurity.Configure(builder.Configuration);
+        // Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+        builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
         AddPollingSubscriptionsFile(builder);
 
         Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
@@ -45,6 +54,7 @@ public class Program
         builder.Services
             .AddOpenApi(options =>
             {
+                options.AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor);
                 options.MarkDeprecatedOperations();
                 options.AddDocumentTransformer((document, context, cancellationToken) =>
                 {
@@ -130,6 +140,19 @@ public class Program
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
         builder.Services.AddIngestionAuthentication(builder.Configuration);
 
+        // The actor of audited actions is the validated token's subject (ADR-0019).
+        builder.Services.AddHttpCurrentActor(IngestionAuditEvents.Source,
+            (services, user) => services.GetRequiredService<TenantAccessEvaluator>().IsServicePrincipal(user));
+
+        // API requests counted per tenant for the plan's ApiRequests quota (ADR-0016).
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddApiRequestMetering(
+            builder.Configuration["ConnectionStrings:Kafka"]
+                ?? throw new InvalidOperationException("Configuration 'ConnectionStrings:Kafka' is required."),
+            builder.Configuration["ApiRequestMetering:Topic"]
+                ?? throw new InvalidOperationException("Configuration 'ApiRequestMetering:Topic' is required."),
+            TimeSpan.FromSeconds(builder.Configuration.GetValue("ApiRequestMetering:FlushIntervalSeconds", 60)));
+
         var app = builder.Build();
 
         app.UseSentinelRequestLogging();
@@ -153,6 +176,7 @@ public class Program
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseMiddleware<ApiRequestMeteringMiddleware>();
         app.UseMiddleware<ExceptionHandlingMiddleware>();
         app.MapControllers();
         app.MapSentinelOperationalEndpoints();

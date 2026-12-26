@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Sentinel.Http;
 
 namespace Ingestion.Api.Contracts;
 

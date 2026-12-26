@@ -1,0 +1,1425 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "TenantsBilling.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/tenants-billing/tenants": {
+      "post": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantRequest"
+              },
+              "example": {
+                "name": "Defesa Civil SP",
+                "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "region": "SP-CAPITAL",
+                "timeZone": "America/Sao_Paulo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfTenantDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "name": "string",
+                    "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "string",
+                    "region": "string",
+                    "timeZone": "string",
+                    "createdAt": "2026-01-15T12:00:00Z",
+                    "updatedAt": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/tenants",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "description": "Tenants the identity belongs to (every tenant for a trusted service or a user with Platform.Read), ordered by name and then id. Optional status filter: Active, Suspended, Canceled or Pending.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfTenantDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "name": "string",
+                        "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "status": "string",
+                        "region": "string",
+                        "timeZone": "string",
+                        "createdAt": "2026-01-15T12:00:00Z",
+                        "updatedAt": "2026-01-15T12:00:00Z"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/tenants",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants-billing/tenants/{tenantId}/status": {
+      "patch": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "description": "Suspends, activates or cancels the tenant. Canceled is terminal; asking for the current status returns the tenant unchanged.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTenantStatusRequest"
+              },
+              "example": {
+                "status": "Suspended"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfTenantDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "name": "string",
+                    "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "string",
+                    "region": "string",
+                    "timeZone": "string",
+                    "createdAt": "2026-01-15T12:00:00Z",
+                    "updatedAt": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/status",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/status",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/status",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/status",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants-billing/tenants/{tenantId}": {
+      "get": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfTenantDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "name": "string",
+                    "planId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "status": "string",
+                    "region": "string",
+                    "timeZone": "string",
+                    "createdAt": "2026-01-15T12:00:00Z",
+                    "updatedAt": "2026-01-15T12:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants-billing/tenants/{tenantId}/quota": {
+      "get": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfTenantQuotaDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "period": "string",
+                    "status": "string",
+                    "events": {
+                      "used": 1,
+                      "limit": 1,
+                      "percentage": 1.5,
+                      "status": "string"
+                    },
+                    "alerts": {
+                      "used": 1,
+                      "limit": 1,
+                      "percentage": 1.5,
+                      "status": "string"
+                    },
+                    "apiRequests": {
+                      "used": 1,
+                      "limit": 1,
+                      "percentage": 1.5,
+                      "status": "string"
+                    },
+                    "channels": {
+                      "used": 1,
+                      "limit": 1,
+                      "percentage": 1.5,
+                      "status": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/quota",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/quota",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants-billing/tenants/{tenantId}/usage": {
+      "post": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterUsageRequest"
+              },
+              "example": {
+                "eventsConsumed": 1,
+                "alertsTriggered": 1,
+                "apiRequests": 1,
+                "channelUsage": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfUsageResultDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "tenantId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "quotaStatus": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/usage",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/usage",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/tenants-billing/tenants/{tenantId}/usage",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants-billing/plans": {
+      "post": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlanRequest"
+              },
+              "example": {
+                "name": "Municipal",
+                "maxEventsPerMonth": 100000,
+                "maxAlertsPerMonth": 500,
+                "maxApiRequestsPerMonth": 200000,
+                "maxChannelsPerMonth": 20000,
+                "softLimitPercentage": 80,
+                "hardLimitPercentage": 100
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPlanDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "name": "string",
+                    "maxEventsPerMonth": 1,
+                    "maxAlertsPerMonth": 1,
+                    "maxApiRequestsPerMonth": 1,
+                    "maxChannelsPerMonth": 1,
+                    "softLimitPercentage": 1,
+                    "hardLimitPercentage": 1,
+                    "isActive": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/plans",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tenants \u0026 Billing v1"
+        ],
+        "description": "Plans ordered by name and then id.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfPlanDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "name": "string",
+                        "maxEventsPerMonth": 1,
+                        "maxAlertsPerMonth": 1,
+                        "maxApiRequestsPerMonth": 1,
+                        "maxChannelsPerMonth": 1,
+                        "softLimitPercentage": 1,
+                        "hardLimitPercentage": 1,
+                        "isActive": true
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:tenants-billing:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/tenants-billing/plans",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChangeTenantStatusRequest": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreatePlanRequest": {
+        "required": [
+          "name",
+          "maxEventsPerMonth",
+          "maxAlertsPerMonth",
+          "maxApiRequestsPerMonth",
+          "maxChannelsPerMonth",
+          "softLimitPercentage",
+          "hardLimitPercentage"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxEventsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxAlertsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxApiRequestsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxChannelsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "softLimitPercentage": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hardLimitPercentage": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "CreateTenantRequest": {
+        "required": [
+          "name",
+          "planId",
+          "region",
+          "timeZone"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PagedResultDTOOfPlanDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDTO2"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfTenantDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantDTO2"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PlanDTO": {
+        "required": [
+          "id",
+          "name",
+          "maxEventsPerMonth",
+          "maxAlertsPerMonth",
+          "maxApiRequestsPerMonth",
+          "maxChannelsPerMonth",
+          "softLimitPercentage",
+          "hardLimitPercentage",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "maxEventsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxAlertsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxApiRequestsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxChannelsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "softLimitPercentage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hardLimitPercentage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "PlanDTO2": {
+        "required": [
+          "id",
+          "name",
+          "maxEventsPerMonth",
+          "maxAlertsPerMonth",
+          "maxApiRequestsPerMonth",
+          "maxChannelsPerMonth",
+          "softLimitPercentage",
+          "hardLimitPercentage",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "maxEventsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxAlertsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxApiRequestsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxChannelsPerMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "softLimitPercentage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hardLimitPercentage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RegisterUsageRequest": {
+        "required": [
+          "eventsConsumed",
+          "alertsTriggered",
+          "apiRequests",
+          "channelUsage"
+        ],
+        "type": "object",
+        "properties": {
+          "eventsConsumed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alertsTriggered": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "apiRequests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "channelUsage": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ResourceQuotaDTO": {
+        "required": [
+          "used",
+          "limit",
+          "percentage",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "used": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "percentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfPlanDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfPlanDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfTenantDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfTenantDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPlanDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PlanDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfTenantDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TenantDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfTenantQuotaDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TenantQuotaDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfUsageResultDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UsageResultDTO"
+          }
+        }
+      },
+      "TenantDTO": {
+        "required": [
+          "id",
+          "name",
+          "planId",
+          "status",
+          "region",
+          "timeZone",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "nullable": true
+      },
+      "TenantDTO2": {
+        "required": [
+          "id",
+          "name",
+          "planId",
+          "status",
+          "region",
+          "timeZone",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TenantQuotaDTO": {
+        "required": [
+          "tenantId",
+          "period",
+          "status",
+          "events",
+          "alerts",
+          "apiRequests",
+          "channels"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "events": {
+            "$ref": "#/components/schemas/ResourceQuotaDTO"
+          },
+          "alerts": {
+            "$ref": "#/components/schemas/ResourceQuotaDTO"
+          },
+          "apiRequests": {
+            "$ref": "#/components/schemas/ResourceQuotaDTO"
+          },
+          "channels": {
+            "$ref": "#/components/schemas/ResourceQuotaDTO"
+          }
+        },
+        "nullable": true
+      },
+      "UsageResultDTO": {
+        "required": [
+          "tenantId",
+          "quotaStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quotaStatus": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Tenants \u0026 Billing v1"
+    }
+  ]
+}

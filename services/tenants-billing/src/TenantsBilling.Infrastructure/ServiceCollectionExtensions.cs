@@ -2,7 +2,6 @@ using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TenantsBilling.Application.Auditing;
 using TenantsBilling.Application.Persistence;
 using TenantsBilling.Domain.Events;
 using TenantsBilling.Domain.Repositories;
@@ -12,6 +11,8 @@ using TenantsBilling.Infrastructure.Messaging;
 using TenantsBilling.Infrastructure.Messaging.Outbox;
 using TenantsBilling.Infrastructure.Persistence;
 using TenantsBilling.Infrastructure.Persistence.Repositories;
+using Sentinel.Auditing;
+using Sentinel.Messaging;
 
 namespace TenantsBilling.Infrastructure;
 
@@ -58,8 +59,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ITenantUsageRepository, InMemoryTenantUsageRepository>();
             services.AddSingleton<IUnitOfWork, InMemoryUnitOfWork>();
             services.AddSingleton<IProducer<Null, string>>(_ =>
-                new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafkaBootstrapServers })
-                    .Build());
+                new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafkaBootstrapServers }.WithSentinelSecurity())
+                    .BuildRecoverable());
             services.AddSingleton<ITenantEventPublisher>(sp =>
                 new KafkaTenantEventPublisher(sp.GetRequiredService<IProducer<Null, string>>(), kafkaTopic));
             services.AddSingleton<IAuditEventPublisher>(_ =>

@@ -1,7 +1,7 @@
 flowchart TD
 %% Arquitetura do Sentinel no estado atual (verificado no código e em platform/docker-compose.yml em 2026-11-04).
 %% Setas sólidas: HTTP síncrono. Setas tracejadas: tópicos Kafka (ADR-0008 a ADR-0012).
-%% Tópicos depreciados (sensor-event-detected, region-intersected, risk-events) e dead-letters por serviço não aparecem.
+%% Dead-letters por serviço não aparecem.
     subgraph External[Fontes e provedores externos]
         Sensors[Sensores e clientes HTTP]
         USGS[USGS Earthquake]

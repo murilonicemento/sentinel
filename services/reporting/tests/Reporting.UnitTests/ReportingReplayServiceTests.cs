@@ -1,11 +1,47 @@
 using Reporting.Application.Interfaces;
 using Reporting.Application.Models;
 using Reporting.Application.Services;
+using Sentinel.Auditing;
 
 namespace Reporting.UnitTests;
 
 public class ReportingReplayServiceTests
 {
+    private readonly RecordingAuditPublisher _audit = new();
+
+    [Fact]
+    public async Task RequestReplay_IsAuditedAsAPlatformRecordOfTheTokenSubject()
+    {
+        var sut = new ReportingReplayService(new RecordingReplayPublisher(), _audit, new FixedActor());
+
+        await sut.RequestReplayAsync("reporting-events-dead-letter", "{\"tenantId\":\"secret\"}", "declared-name");
+
+        var audit = Assert.Single(_audit.Published);
+        Assert.Equal("DeadLetterReprocessed", audit.EventType);
+        Assert.Equal("reporting-event.replay", audit.Action);
+        Assert.Null(audit.TenantId);
+        Assert.Equal(new AuditActor("User", "reporting-admin"), audit.Actor);
+        Assert.Equal(new AuditResource("ReplayMessage", "reporting-events-replay:0:42"), audit.Resource);
+        Assert.Contains("declared-name", System.Text.Json.JsonSerializer.Serialize(audit.Metadata));
+        Assert.DoesNotContain("secret", System.Text.Json.JsonSerializer.Serialize(audit));
+    }
+
+    private sealed class RecordingAuditPublisher : IAuditEventPublisher
+    {
+        public List<AuditEventEnvelope> Published { get; } = [];
+
+        public Task PublishAsync(AuditEventEnvelope auditEvent, CancellationToken cancellationToken = default)
+        {
+            Published.Add(auditEvent);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FixedActor : ICurrentActor
+    {
+        public AuditActor Get() => new(AuditActor.UserType, "reporting-admin");
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -13,7 +49,7 @@ public class ReportingReplayServiceTests
     public async Task RequestReplay_WithoutRequester_PublishesAsAdmin(string? requestedBy)
     {
         var publisher = new RecordingReplayPublisher();
-        var sut = new ReportingReplayService(publisher);
+        var sut = new ReportingReplayService(publisher, _audit, new FixedActor());
 
         var result = await sut.RequestReplayAsync("reporting-events-dead-letter", "{}", requestedBy);
 
@@ -25,7 +61,7 @@ public class ReportingReplayServiceTests
     public async Task RequestReplay_WithRequester_ForwardsTopicPayloadAndRequester()
     {
         var publisher = new RecordingReplayPublisher();
-        var sut = new ReportingReplayService(publisher);
+        var sut = new ReportingReplayService(publisher, _audit, new FixedActor());
 
         var result = await sut.RequestReplayAsync("reporting-events-dead-letter", "{\"eventId\":\"1\"}", "operator");
 

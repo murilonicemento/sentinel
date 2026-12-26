@@ -6,13 +6,22 @@ using Microsoft.OpenApi.Models;
 using RiskCatalog.Api.Contracts;
 using RiskCatalog.Api.Filters;
 using RiskCatalog.Api.Middlewares;
-using RiskCatalog.Api.Observability;
 using RiskCatalog.Api.Security;
 using RiskCatalog.Application;
+using RiskCatalog.Application.Auditing;
 using RiskCatalog.Infrastructure;
 using Scalar.AspNetCore;
+using Sentinel.Auditing;
+using Sentinel.Observability;
+using Sentinel.Http;
+using Sentinel.Security.AspNetCore;
+using Sentinel.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kafka credentials of this service (SASL/SCRAM), read once for every producer and consumer.
+KafkaClientSecurity.Configure(builder.Configuration);
+// Readiness fails while a Kafka producer is stuck after a fatal error (RecoverableProducer).
+builder.Services.AddHealthChecks().AddKafkaProducers(ObservabilityExtensions.ReadinessTag);
 
 builder.AddSentinelObservability("risk-catalog");
 AddHealthChecks(builder);
@@ -21,6 +30,7 @@ builder.Services.AddControllers(options => { options.Filters.Add<ResponseWrapper
 builder.Services
     .AddOpenApi(options =>
     {
+        options.AddSentinelExamples(ApiProblems.ServiceName, ApiProblems.DefaultCodeFor);
         options.MarkDeprecatedOperations();
         options.AddDocumentTransformer((document, context, cancellationToken) =>
         {
@@ -103,6 +113,10 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddRiskCatalogAuthentication(builder.Configuration);
+
+// The actor of audited actions is the validated token's subject; a service token is a service's (ADR-0019, ADR-0020).
+builder.Services.AddHttpCurrentActor(CatalogAuditor.Source,
+    (_, user) => user.IsServicePrincipal());
 
 var app = builder.Build();
 

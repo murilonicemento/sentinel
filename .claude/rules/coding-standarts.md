@@ -65,12 +65,18 @@ sentinel/
 │       ├── prometheus/
 │       ├── loki/
 │       └── otel-collector/
-├── libs/
-│   ├── BuildingBlocks/
-│   │   ├── Messaging/
-│   │   ├── Outbox/
-│   │   └── Observability/
-│   └── SharedKernel/
+├── libs/                          # technical libraries only (ADR-0017)
+│   ├── src/
+│   │   ├── Sentinel.Messaging/        # KafkaTracing and the reliability kit
+│   │   ├── Sentinel.Metering(.Abstractions|.AspNetCore)/
+│   │   ├── Sentinel.Security/         # service-to-service tokens
+│   │   ├── Sentinel.Observability.AspNetCore/
+│   │   └── Sentinel.Http.AspNetCore/
+│   └── tests/
+│       └── Sentinel.<Area>.Tests/
+├── tools/                         # operational tools (dead-letter replay); may reference libs, not services
+│   ├── src/Sentinel.DeadLetterReplay/
+│   └── tests/Sentinel.DeadLetterReplay.Tests/
 ├── docs/
 │   ├── RFC-Arquitetura.md
 │   └── diagrams/
@@ -81,7 +87,9 @@ sentinel/
 
 - Preserve the existing separation between domain, application, infrastructure, and API responsibilities.
 - Keep unit tests and integration tests in their designated locations.
-- Place shared abstractions in shared libraries only when they are genuinely needed by multiple services.
+- Place code in `libs/` only when it is technical (transport, observability, reliability, metering, service-to-service authentication, HTTP utilities) and genuinely needed by multiple services. Entities, business rules, error codes, roles, schemas and event contracts stay in each service (ADR-0017).
+- Name a library `Sentinel.<Area>`; the suffix sets the layer that may reference it: `.Abstractions` (Application, Infrastructure, Api), no suffix (Infrastructure, Api), `.AspNetCore` (Api only). Domain references no library, and a library references no service.
+- Put what differs per service behind an extension point (a parameter, option or interface the service implements, like the `TransientFailureClassifier` passed to `ReliableMessageProcessor`); if it does not fit one, keep the code in the service.
 - Do not introduce new architectural layers or directory conventions without justification.
 
 ## Complexity and Maintainability

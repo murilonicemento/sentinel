@@ -15,7 +15,6 @@
         <PackageReference Include="Microsoft.Extensions.Hosting" />
         <PackageReference Include="Microsoft.Extensions.Http" />
         <PackageReference Include="Microsoft.Extensions.Http.Polly" />
-        <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
         <PackageReference Include="Polly.Extensions.Http" />
         <PackageReference Include="Minio" />
         <PackageReference Include="MongoDB.Driver" />
@@ -26,6 +25,9 @@
     <ItemGroup>
         <ProjectReference Include="..\Ingestion.Application\Ingestion.Application.csproj" />
         <ProjectReference Include="..\Ingestion.Domain\Ingestion.Domain.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Messaging\Sentinel.Messaging.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Metering\Sentinel.Metering.csproj" />
+        <ProjectReference Include="..\..\..\..\libs\src\Sentinel.Security\Sentinel.Security.csproj" />
     </ItemGroup>
 
     <ItemGroup>

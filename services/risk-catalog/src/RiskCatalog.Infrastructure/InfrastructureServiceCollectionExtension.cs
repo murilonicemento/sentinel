@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Sentinel.Auditing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,8 +12,9 @@ using Polly.Extensions.Http;
 using RiskCatalog.Infrastructure.HttpClients;
 using RiskCatalog.Infrastructure.Persistence.DatabaseContext;
 using RiskCatalog.Infrastructure.Persistence.Repositories;
-using RiskCatalog.Infrastructure.Security;
 using StackExchange.Redis;
+using Sentinel.Security;
+using Sentinel.Messaging;
 
 namespace RiskCatalog.Infrastructure;
 
@@ -70,11 +72,14 @@ public static class InfrastructureServiceCollectionExtension
                     Acks = Acks.All,
                     EnableIdempotence = true,
                     MessageTimeoutMs = 5000
-                };
+                }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
-            .AddScoped<IPublisher, KafkaPublisher>();
+            .AddScoped<IPublisher, KafkaPublisher>()
+            // audit-events, published after each change of the catalog (ADR-0019).
+            .AddSingleton<IAuditEventPublisher>(_ => new KafkaAuditEventPublisher(kafkaConnectionString,
+                configuration["Kafka:AuditTopic"] ?? "audit-events"));
     }
 
     private static IServiceCollection AddRepositories(this IServiceCollection services) =>

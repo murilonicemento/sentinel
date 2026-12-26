@@ -5,6 +5,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.MongoDb;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sentinel.Metering;
+using AuditCompliance.IntegrationTests.Metering;
+using Sentinel.Security.Testing;
 
 namespace AuditCompliance.IntegrationTests.Support;
 
@@ -14,6 +19,8 @@ namespace AuditCompliance.IntegrationTests.Support;
 /// </summary>
 public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public RecordingUsageSink UsageSink { get; } = new();
+
     // Sem credenciais: assim a imagem do mongo não sobe o servidor temporário de inicialização, cuja porta às vezes
     // ainda estava ocupada quando o mongod definitivo subia sob a carga da solution inteira (AUD-01: código 48,
     // "Address already in use").
@@ -60,6 +67,13 @@ public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         // UseSetting garante que os valores estejam disponíveis durante o registro dos serviços.
         foreach (var (key, value) in Settings()) builder.UseSetting(key, value);
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.UseTestIdentityProvider();
+            services.RemoveAll<IApiRequestUsageSink>();
+            services.AddSingleton<IApiRequestUsageSink>(UsageSink);
+        });
     }
 
     protected virtual IEnumerable<KeyValuePair<string, string>> Settings()
@@ -73,9 +87,9 @@ public class AuditComplianceApiFactory : WebApplicationFactory<Program>, IAsyncL
             ["Kafka:BootstrapServers"] = "localhost:1",
             ["Exports:WorkerEnabled"] = "false",
             ["Exports:MaxRecords"] = "50",
-            ["Jwt:Issuer"] = TestTokens.Issuer,
-            ["Jwt:Audience"] = TestTokens.Audience,
-            ["Jwt:SigningKey"] = TestTokens.SigningKey,
+            ["Jwt:Issuer"] = TestIdentityProvider.Issuer,
+            ["Jwt:Audience"] = TestIdentityProvider.Audience,
+            ["Jwt:MetadataAddress"] = TestIdentityProvider.MetadataAddress,
             ["RateLimiting:QueriesPerMinute"] = "10000",
             ["RateLimiting:ExportsPerMinute"] = "10000"
         };

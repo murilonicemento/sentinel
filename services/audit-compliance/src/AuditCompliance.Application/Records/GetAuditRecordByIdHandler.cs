@@ -7,7 +7,7 @@ using AuditCompliance.Domain.ValueObjects;
 
 namespace AuditCompliance.Application.Records;
 
-public sealed record GetAuditRecordByIdQuery(Guid TenantId, Guid RecordId, bool CanReadStates);
+public sealed record GetAuditRecordByIdQuery(Guid? TenantId, Guid RecordId, bool CanReadStates);
 
 public sealed class GetAuditRecordByIdHandler
 {

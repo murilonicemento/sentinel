@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sentinel.Metering.Abstractions/Sentinel.Metering.Abstractions.csproj" />
+    <ProjectReference Include="../Sentinel.Security.AspNetCore/Sentinel.Security.AspNetCore.csproj" />
+  </ItemGroup>
+
+</Project>

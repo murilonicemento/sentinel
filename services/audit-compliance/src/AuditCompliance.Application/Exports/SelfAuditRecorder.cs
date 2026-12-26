@@ -30,7 +30,7 @@ public sealed class SelfAuditRecorder
     public async Task RecordAsync(
         string eventType,
         string eventId,
-        Guid tenantId,
+        Guid? tenantId,
         string actorId,
         ResourceReference resource,
         object metadata,

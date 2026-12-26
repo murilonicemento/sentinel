@@ -5,6 +5,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Reporting.Infrastructure.Messaging;
+using Sentinel.Messaging;
+using Sentinel.Messaging.Reliability;
 
 namespace Reporting.Infrastructure.HostedServices;
 
@@ -44,8 +46,9 @@ public sealed class ReportingDeadLetterConsumerHostedService : BackgroundService
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false,
             AllowAutoCreateTopics = true,
-            EnablePartitionEof = true
-        })
+            EnablePartitionEof = true,
+            TopicMetadataRefreshIntervalMs = ReliableConsumerLoop.TopicMetadataRefreshIntervalMs
+        }.WithSentinelSecurity())
         .SetErrorHandler((_, error) => _logger.LogError("Kafka DLQ consumer error: {Reason}", error.Reason))
         .Build();
 
@@ -189,9 +192,9 @@ public sealed class ReportingDeadLetterConsumerHostedService : BackgroundService
             Acks = Acks.All,
             MessageSendMaxRetries = 3,
             RetryBackoffMs = 1000
-        };
+        }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var message = new Message<Null, string>
         {
             Value = replayPayload,

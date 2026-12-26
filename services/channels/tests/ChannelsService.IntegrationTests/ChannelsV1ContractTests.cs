@@ -124,6 +124,27 @@ public class ChannelsV1ContractTests : IClassFixture<ChannelsApiFactory>
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Contains(_factory.Publisher.Published, n => n.EventId == eventId);
+        var audit = Assert.Single(_factory.Audit.Published, item => item.Resource.Id == eventId);
+        Assert.Equal("DeadLetterReprocessed", audit.EventType);
+        Assert.Equal("notification.reprocess", audit.Action);
+        Assert.Equal("User", audit.Actor.Type);
+        // "tenant-a" is not a UUID, so the record is a platform one that keeps the value in its metadata.
+        Assert.Null(audit.TenantId);
+    }
+
+    [Fact]
+    public async Task Reprocess_OfAUuidTenant_IsAuditedForThatTenantWithoutTheMessage()
+    {
+        var tenantId = Guid.NewGuid().ToString();
+        var eventId = $"evt-{Guid.NewGuid():N}";
+
+        var response = await Writer(tenantId).PostAsJsonAsync($"{BasePath}/dead-letters/reprocess",
+            Notification(tenantId, eventId));
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        var audit = Assert.Single(_factory.Audit.Published, item => item.Resource.Id == eventId);
+        Assert.Equal(tenantId, audit.TenantId);
+        Assert.DoesNotContain("Leave the area", System.Text.Json.JsonSerializer.Serialize(audit));
     }
 
     [Fact]
@@ -135,13 +156,11 @@ public class ChannelsV1ContractTests : IClassFixture<ChannelsApiFactory>
     }
 
     [Fact]
-    public async Task LegacyRoute_AnnouncesDeprecation()
+    public async Task LegacyRoute_RemovedAfterItsSunset_Returns404()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["Channels.Read"], ["tenant-a"]))
             .GetAsync("/api/notifications/evt-legacy/attempts");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(response.Headers.Contains("Deprecation"));
-        Assert.Contains("/api/v1/channels/notifications", response.Headers.GetValues("Link").Single());
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

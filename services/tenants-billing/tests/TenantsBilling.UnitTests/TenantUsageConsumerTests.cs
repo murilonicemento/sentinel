@@ -12,6 +12,8 @@ using TenantsBilling.Domain.Repositories;
 using TenantsBilling.Infrastructure.HostedServices;
 using TenantsBilling.Infrastructure.InMemory;
 using TenantsBilling.Infrastructure.Messaging.Reliability;
+using Sentinel.Messaging.Reliability;
+using Sentinel.Auditing;
 
 namespace TenantsBilling.UnitTests;
 
@@ -61,12 +63,13 @@ public sealed class TenantUsageConsumerTests
             .AddSingleton<ITenantUsageRepository>(new InMemoryTenantUsageRepository())
             .AddSingleton(_publisher.Object)
             .AddSingleton<IAuditEventPublisher>(new RecordingAuditPublisher())
-            .AddSingleton<ICurrentActor>(new FixedActor(AuditActor.System))
+            .AddSingleton<ICurrentActor>(new FixedActor(TenantAuditEvents.SystemActor))
             .AddSingleton<IUnitOfWork>(new InMemoryUnitOfWork())
             .AddScoped<TenantManagementService>()
             .BuildServiceProvider();
         var hosted = new TenantUsageEventConsumerHostedService(consumer.Object, UsageTopic, ReplayTopic,
-            new ReliableMessageProcessor(_sink, "tenants-billing-consumer-group", FastRetries, NullLogger.Instance),
+            new ReliableMessageProcessor(_sink, "tenants-billing-consumer-group", FastRetries,
+                TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, services.GetRequiredService<IServiceScopeFactory>(),
             NullLogger<TenantUsageEventConsumerHostedService>.Instance);
 
@@ -147,8 +150,14 @@ public sealed class TenantUsageConsumerTests
     {
         await ConsumeOnceAsync(UsageTopic, JsonSerializer.Serialize(new TenantUsageEvent(Guid.NewGuid(), 1, 0, 0, 0)));
 
-        var deadLetter = TenantDeadLetterConsumerHostedService.ParseDeadLetterEnvelope(Assert.Single(_sink.Payloads));
+        var payload = Assert.Single(_sink.Payloads);
+        var deadLetter = TenantDeadLetterConsumerHostedService.ParseDeadLetterEnvelope(payload);
         Assert.False(TenantDeadLetterConsumerHostedService.ShouldReplay(deadLetter));
+        // A known rejection, not an unexpected failure (TB-14).
+        using var document = JsonDocument.Parse(payload);
+        Assert.Equal("TENANT_NOT_FOUND", document.RootElement.GetProperty("errorCode").GetString());
+        Assert.Equal(TenantUsageEventConsumerHostedService.UnknownTenantReason,
+            document.RootElement.GetProperty("reason").GetString());
     }
 
     /// <summary>Serializes envelopes exactly like <c>TenantUsageDeadLetterSink</c> would publish them.</summary>

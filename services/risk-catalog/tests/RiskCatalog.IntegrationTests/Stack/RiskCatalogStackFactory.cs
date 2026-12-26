@@ -11,13 +11,13 @@ using RiskCatalog.Application.Interfaces;
 using RiskCatalog.IntegrationTests.Support;
 using Testcontainers.Kafka;
 using Testcontainers.PostgreSql;
-using Testcontainers.Redis;
+using Sentinel.Security.Testing;
 
 namespace RiskCatalog.IntegrationTests.Stack;
 
 /// <summary>
 /// The API on real stores: Postgres 15.5 with the risk_catalog section of
-/// <c>platform/init-db/postgres/2-schema.sql</c>, Redis and Kafka. Only the geospatial service is replaced.
+/// <c>platform/init-db/postgres/2-schema.sql</c>, Redis with the platform ACLs (<see cref="PlatformRedis"/>) and Kafka. Only the geospatial service is replaced.
 /// </summary>
 public sealed class RiskCatalogStackFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -26,7 +26,7 @@ public sealed class RiskCatalogStackFactory : WebApplicationFactory<Program>, IA
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15.5")
         .WithDatabase("risk_catalog").Build();
 
-    private readonly RedisContainer _redis = new RedisBuilder("redis:7").Build();
+    private readonly PlatformRedis _redis = new();
     private readonly KafkaContainer _kafka = new KafkaBuilder("confluentinc/cp-kafka:7.6.0").Build();
 
     public string PostgresConnectionString => _postgres.GetConnectionString();
@@ -52,15 +52,16 @@ public sealed class RiskCatalogStackFactory : WebApplicationFactory<Program>, IA
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:RiskCatalogDatabase", PostgresConnectionString);
-        builder.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
+        builder.UseSetting("ConnectionStrings:Redis", _redis.ConnectionString);
         builder.UseSetting("ConnectionStrings:Kafka", KafkaBootstrapServers);
-        builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
-        builder.UseSetting("Jwt:Audience", TestTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey", TestTokens.SigningKey);
-        builder.UseSetting("ServiceToken:SigningKey", "integration-tests-risk-catalog-service-token-key-0123456789");
+        foreach (var (key, value) in TestIdentityProvider.Settings) builder.UseSetting(key, value);
+        builder.UseSetting("ServiceToken:TokenEndpoint", "https://idp.sentinel.test/realms/sentinel/protocol/openid-connect/token");
+        builder.UseSetting("ServiceToken:ClientId", "risk-catalog");
+        builder.UseSetting("ServiceToken:ClientSecret", "integration-tests-client-secret");
 
         builder.ConfigureTestServices(services =>
         {
+            services.UseTestIdentityProvider();
             services.RemoveAll<IGeospatialClient>();
             services.AddSingleton<IGeospatialClient, AcceptingGeospatialClient>();
         });

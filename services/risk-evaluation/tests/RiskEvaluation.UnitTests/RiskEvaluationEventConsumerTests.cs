@@ -9,6 +9,7 @@ using RiskEvaluation.Infrastructure.HostedServices;
 using RiskEvaluation.Infrastructure.Messaging;
 using RiskEvaluation.Infrastructure.Messaging.Reliability;
 using Xunit;
+using Sentinel.Messaging.Reliability;
 
 namespace RiskEvaluation.UnitTests;
 
@@ -45,7 +46,8 @@ public class RiskEvaluationEventConsumerTests
 
         using var services = new ServiceCollection().AddSingleton(_mediator.Object).BuildServiceProvider();
         var hosted = new RiskEvaluationEventConsumer(consumer.Object, new RiskEvaluationConsumerTopics(), _guard,
-            new ReliableMessageProcessor(_sink, "risk-evaluation-group", FastRetries, NullLogger.Instance),
+            new ReliableMessageProcessor(_sink, "risk-evaluation-group", FastRetries,
+                TransientFailureClassifier.IsTransient, NullLogger.Instance),
             FastRetries, services.GetRequiredService<IServiceScopeFactory>(),
             NullLogger<RiskEvaluationEventConsumer>.Instance);
 

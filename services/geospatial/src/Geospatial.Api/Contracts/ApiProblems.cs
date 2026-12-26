@@ -12,6 +12,7 @@ public static class ApiProblems
 
     public const string ValidationError = "VALIDATION_ERROR";
     public const string ResourceNotFound = "RESOURCE_NOT_FOUND";
+    public const string TenantAccessDenied = "TENANT_ACCESS_DENIED";
     public const string InternalError = "INTERNAL_ERROR";
 
     public static ProblemDetails Create(HttpContext httpContext, int status, string code, string detail,

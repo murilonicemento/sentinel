@@ -1,0 +1,3031 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "RiskCatalog.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/risk-catalog/regional-risk-parameters": {
+      "get": {
+        "tags": [
+          "CatalogListingV1"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "regionCode": "string",
+                        "adjustmentFactor": 1.5,
+                        "description": "string",
+                        "centerLatitude": 1.5,
+                        "centerLongitude": 1.5,
+                        "regionBounds": {
+                          "coordinates": [
+                            {
+                              "latitude": 1.5,
+                              "longitude": 1.5
+                            }
+                          ]
+                        },
+                        "coverageRadiusKm": 1.5
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "regionCode": "string",
+                        "adjustmentFactor": 1.5,
+                        "description": "string",
+                        "centerLatitude": 1.5,
+                        "centerLongitude": 1.5,
+                        "regionBounds": {
+                          "coordinates": [
+                            {
+                              "latitude": 1.5,
+                              "longitude": 1.5
+                            }
+                          ]
+                        },
+                        "coverageRadiusKm": 1.5
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "regionCode": "string",
+                        "adjustmentFactor": 1.5,
+                        "description": "string",
+                        "centerLatitude": 1.5,
+                        "centerLongitude": 1.5,
+                        "regionBounds": {
+                          "coordinates": [
+                            {
+                              "latitude": 1.5,
+                              "longitude": 1.5
+                            }
+                          ]
+                        },
+                        "coverageRadiusKm": 1.5
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/regional-risk-parameters",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRegionalRiskParameterDTO"
+              },
+              "example": {
+                "regionCode": "SP-CAPITAL",
+                "adjustmentFactor": 1.2,
+                "description": "Sao Paulo capital, dense urban drainage.",
+                "centerLatitude": -23.55,
+                "centerLongitude": -46.63,
+                "regionBounds": null,
+                "coverageRadiusKm": 30
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRegionalRiskParameterDTO"
+              },
+              "example": {
+                "regionCode": "SP-CAPITAL",
+                "adjustmentFactor": 1.2,
+                "description": "Sao Paulo capital, dense urban drainage.",
+                "centerLatitude": -23.55,
+                "centerLongitude": -46.63,
+                "regionBounds": null,
+                "coverageRadiusKm": 30
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRegionalRiskParameterDTO"
+              },
+              "example": {
+                "regionCode": "SP-CAPITAL",
+                "adjustmentFactor": 1.2,
+                "description": "Sao Paulo capital, dense urban drainage.",
+                "centerLatitude": -23.55,
+                "centerLongitude": -46.63,
+                "regionBounds": null,
+                "coverageRadiusKm": 30
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/regional-risk-parameters",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/regional-risk-parameters",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/risk-matrix-entries": {
+      "get": {
+        "tags": [
+          "CatalogListingV1"
+        ],
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "riskLevel": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "riskLevel": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "riskLevel": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/risk-matrix-entries",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/severity-criteria": {
+      "get": {
+        "tags": [
+          "CatalogListingV1"
+        ],
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/severity-criteria",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityCriterionDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "severityLevel": "string",
+                "minValue": 1.5,
+                "maxValue": 1.5,
+                "unit": "string",
+                "version": 1
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityCriterionDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "severityLevel": "string",
+                "minValue": 1.5,
+                "maxValue": 1.5,
+                "unit": "string",
+                "version": 1
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityCriterionDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "severityLevel": "string",
+                "minValue": 1.5,
+                "maxValue": 1.5,
+                "unit": "string",
+                "version": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/severity-criteria",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/severity-criteria",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/severity-criteria",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/event-types": {
+      "get": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "parameters": [
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                        "code": "string",
+                        "name": "string"
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/event-types",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventTypeDTO"
+              },
+              "example": {
+                "code": "FLOOD",
+                "name": "Flood",
+                "description": "River or urban flooding caused by heavy rain.",
+                "isActive": true
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventTypeDTO"
+              },
+              "example": {
+                "code": "FLOOD",
+                "name": "Flood",
+                "description": "River or urban flooding caused by heavy rain.",
+                "isActive": true
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventTypeDTO"
+              },
+              "example": {
+                "code": "FLOOD",
+                "name": "Flood",
+                "description": "River or urban flooding caused by heavy rain.",
+                "isActive": true
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/event-types",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/event-types",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/event-types/{code}": {
+      "get": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "code": "string",
+                    "name": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "code": "string",
+                    "name": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfEventTypeDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "code": "string",
+                    "name": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/event-types/{code}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/event-types/{code}/severity-criteria": {
+      "get": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "eventTypeCode": "string",
+                        "severityLevel": "string",
+                        "minValue": 1.5,
+                        "maxValue": 1.5,
+                        "unit": "string",
+                        "version": 1
+                      }
+                    ],
+                    "page": 1,
+                    "pageSize": 1,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/event-types/{code}/severity-criteria",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/event-types/{id}/status": {
+      "patch": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventTypeStatusRequest"
+              },
+              "example": {
+                "isActive": true
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventTypeStatusRequest"
+              },
+              "example": {
+                "isActive": true
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventTypeStatusRequest"
+              },
+              "example": {
+                "isActive": true
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/event-types/{id}/status",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/severities": {
+      "post": {
+        "tags": [
+          "EventTypesV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityDTO"
+              },
+              "example": {
+                "level": "string",
+                "description": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityDTO"
+              },
+              "example": {
+                "level": "string",
+                "description": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SeverityDTO"
+              },
+              "example": {
+                "level": "string",
+                "description": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/severities",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/severities",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/risk-matrices": {
+      "get": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "parameters": [
+          {
+            "name": "eventTypeCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severityLevel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "eventTypeCode": "string",
+                    "severityLevel": "string",
+                    "riskLevel": "string",
+                    "version": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "eventTypeCode": "string",
+                    "severityLevel": "string",
+                    "riskLevel": "string",
+                    "version": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRiskMatrixDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "eventTypeCode": "string",
+                    "severityLevel": "string",
+                    "riskLevel": "string",
+                    "version": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/risk-matrices",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/risk-matrices",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskMatrixDTO"
+              },
+              "example": {
+                "eventTypeCode": "FLOOD",
+                "severityLevel": "High",
+                "riskLevel": "Critical",
+                "version": 1
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskMatrixDTO"
+              },
+              "example": {
+                "eventTypeCode": "FLOOD",
+                "severityLevel": "High",
+                "riskLevel": "Critical",
+                "version": 1
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskMatrixDTO"
+              },
+              "example": {
+                "eventTypeCode": "FLOOD",
+                "severityLevel": "High",
+                "riskLevel": "Critical",
+                "version": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/risk-matrices",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/risk-matrices",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/idf-curves": {
+      "get": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "parameters": [
+          {
+            "name": "eventTypeCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "returnPeriodYears",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIDFCurvesDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "durationMinutes": 1,
+                    "intensity": 1.5,
+                    "returnPeriodYears": 1,
+                    "version": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIDFCurvesDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "durationMinutes": 1,
+                    "intensity": 1.5,
+                    "returnPeriodYears": 1,
+                    "version": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfIDFCurvesDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "durationMinutes": 1,
+                    "intensity": 1.5,
+                    "returnPeriodYears": 1,
+                    "version": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:validation-error",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "One or more fields are invalid.",
+                  "instance": "/api/v1/risk-catalog/idf-curves",
+                  "code": "VALIDATION_ERROR",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c",
+                  "errors": {
+                    "field": [
+                      "The field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/idf-curves",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIDFCurvesDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "durationMinutes": 1,
+                "intensity": 1.5,
+                "returnPeriodYears": 1,
+                "version": 1
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIDFCurvesDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "durationMinutes": 1,
+                "intensity": 1.5,
+                "returnPeriodYears": 1,
+                "version": 1
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIDFCurvesDTO"
+              },
+              "example": {
+                "eventTypeCode": "string",
+                "durationMinutes": 1,
+                "intensity": 1.5,
+                "returnPeriodYears": 1,
+                "version": 1
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCreatedResourceDTO"
+                },
+                "example": {
+                  "statusCode": 201,
+                  "success": true,
+                  "data": {
+                    "key": "string"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/idf-curves",
+                  "code": "CONFLICT",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/idf-curves",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/regional-risk-parameters/{regionId}": {
+      "get": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "parameters": [
+          {
+            "name": "regionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "regionCode": "string",
+                    "adjustmentFactor": 1.5,
+                    "description": "string",
+                    "centerLatitude": 1.5,
+                    "centerLongitude": 1.5,
+                    "regionBounds": {
+                      "coordinates": [
+                        {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      ]
+                    },
+                    "coverageRadiusKm": 1.5
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "regionCode": "string",
+                    "adjustmentFactor": 1.5,
+                    "description": "string",
+                    "centerLatitude": 1.5,
+                    "centerLongitude": 1.5,
+                    "regionBounds": {
+                      "coordinates": [
+                        {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      ]
+                    },
+                    "coverageRadiusKm": 1.5
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfRegionalRiskParametersDTO"
+                },
+                "example": {
+                  "statusCode": 200,
+                  "success": true,
+                  "data": {
+                    "regionId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "regionCode": "string",
+                    "adjustmentFactor": 1.5,
+                    "description": "string",
+                    "centerLatitude": 1.5,
+                    "centerLongitude": 1.5,
+                    "regionBounds": {
+                      "coordinates": [
+                        {
+                          "latitude": 1.5,
+                          "longitude": 1.5
+                        }
+                      ]
+                    },
+                    "coverageRadiusKm": 1.5
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:resource-not-found",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/regional-risk-parameters/{regionId}",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-catalog/catalog-publications": {
+      "post": {
+        "tags": [
+          "RiskModelV1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogPublishDTO"
+              },
+              "example": {
+                "version": 1,
+                "notes": "string"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogPublishDTO"
+              },
+              "example": {
+                "version": 1,
+                "notes": "string"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogPublishDTO"
+              },
+              "example": {
+                "version": 1,
+                "notes": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCatalogPublicationDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "version": 1
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCatalogPublicationDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "version": 1
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBaseDTOOfCatalogPublicationDTO"
+                },
+                "example": {
+                  "statusCode": 202,
+                  "success": true,
+                  "data": {
+                    "version": 1
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:access-denied",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/catalog-publications",
+                  "code": "ACCESS_DENIED",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "urn:sentinel:risk-catalog:error:unprocessable-request",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "Description of the error.",
+                  "instance": "/api/v1/risk-catalog/catalog-publications",
+                  "code": "UNPROCESSABLE_REQUEST",
+                  "traceId": "0af7651916cd43dd8448eb211c80319c"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogPublicationDTO": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "CatalogPublishDTO": {
+        "required": [
+          "version",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatedResourceDTO": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "CreateEventTypeDTO": {
+        "required": [
+          "code",
+          "name",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateIDFCurvesDTO": {
+        "required": [
+          "eventTypeCode",
+          "durationMinutes",
+          "intensity",
+          "returnPeriodYears",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "eventTypeCode": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "intensity": {
+            "type": "number",
+            "format": "double"
+          },
+          "returnPeriodYears": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CreateRegionalRiskParameterDTO": {
+        "required": [
+          "adjustmentFactor",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "regionCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustmentFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": "string"
+          },
+          "centerLatitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "centerLongitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "regionBounds": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          },
+          "coverageRadiusKm": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "EventTypeDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "EventTypeDTO2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "IDFCurvesDTO": {
+        "type": "object",
+        "properties": {
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "intensity": {
+            "type": "number",
+            "format": "double"
+          },
+          "returnPeriodYears": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfEventTypeDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventTypeDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfRegionalRiskParametersDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionalRiskParametersDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfRiskMatrixDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskMatrixDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PagedResultDTOOfSeverityCriterionDTO": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeverityCriterionDTO"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "PointDTO": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PolygonDTO": {
+        "type": "object",
+        "properties": {
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointDTO"
+            }
+          }
+        },
+        "nullable": true
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RegionalRiskParametersDTO": {
+        "required": [
+          "regionId",
+          "adjustmentFactor",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "regionCode": {
+            "type": "string"
+          },
+          "adjustmentFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": "string"
+          },
+          "centerLatitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "centerLongitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "regionBounds": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          },
+          "coverageRadiusKm": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "RegionalRiskParametersDTO2": {
+        "required": [
+          "regionId",
+          "adjustmentFactor",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "regionCode": {
+            "type": "string"
+          },
+          "adjustmentFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": "string"
+          },
+          "centerLatitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "centerLongitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "regionBounds": {
+            "$ref": "#/components/schemas/PolygonDTO"
+          },
+          "coverageRadiusKm": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "ResponseBaseDTOOfCatalogPublicationDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CatalogPublicationDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfCreatedResourceDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CreatedResourceDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfEventTypeDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventTypeDTO2"
+          }
+        }
+      },
+      "ResponseBaseDTOOfIDFCurvesDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/IDFCurvesDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfEventTypeDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfEventTypeDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfRegionalRiskParametersDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfRegionalRiskParametersDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfRiskMatrixDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfRiskMatrixDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfPagedResultDTOOfSeverityCriterionDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDTOOfSeverityCriterionDTO"
+          }
+        }
+      },
+      "ResponseBaseDTOOfRegionalRiskParametersDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RegionalRiskParametersDTO2"
+          }
+        }
+      },
+      "ResponseBaseDTOOfRiskMatrixDTO": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RiskMatrixDTO2"
+          }
+        }
+      },
+      "RiskMatrixDTO": {
+        "required": [
+          "eventTypeCode",
+          "severityLevel",
+          "riskLevel",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "eventTypeCode": {
+            "type": "string"
+          },
+          "severityLevel": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RiskMatrixDTO2": {
+        "required": [
+          "eventTypeCode",
+          "severityLevel",
+          "riskLevel",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "eventTypeCode": {
+            "type": "string"
+          },
+          "severityLevel": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "SeverityCriterionDTO": {
+        "required": [
+          "eventTypeCode",
+          "severityLevel",
+          "minValue",
+          "maxValue",
+          "unit",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "eventTypeCode": {
+            "type": "string"
+          },
+          "severityLevel": {
+            "type": "string"
+          },
+          "minValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SeverityDTO": {
+        "required": [
+          "level",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateEventTypeStatusRequest": {
+        "required": [
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "CatalogListingV1"
+    },
+    {
+      "name": "RiskModelV1"
+    },
+    {
+      "name": "EventTypesV1"
+    }
+  ]
+}

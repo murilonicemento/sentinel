@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""validate-architecture (PostToolUse): verifica as regras de dependência da constituição (§4, §5.3, §11.1).
+"""validate-architecture (PostToolUse): verifica as regras de dependência da constituição (§4, §5.3, §11.1) e do
+ADR-0017 (bibliotecas técnicas em libs/).
 
 O que é verificado de forma determinística:
 - Grafo de projetos (.csproj, lido como XML do MSBuild): direção Domain ← Application ← Infrastructure/Api,
   ausência de referências entre microsserviços e de pacotes de persistência, transporte ou web em Domain e
-  Application. A direção definida pelos .csproj é a mesma que o compilador impõe aos `using`, então não há
+  Application. Referências a libs/src seguem a camada indicada pelo nome da lib (ADR-0017): `.Abstractions` pode
+  entrar em Application, Infrastructure e Api; a lib sem sufixo, em Infrastructure e Api; `.AspNetCore`, só na Api.
+  Uma lib não referencia serviços, e uma `.Abstractions` segue as mesmas restrições de pacotes da Application. A direção definida pelos .csproj é a mesma que o compilador impõe aos `using`, então não há
   análise de código C# aqui; o build do hook validate-build cobre o restante.
 - appsettings*.json: connection strings que apontam para o banco de outro microsserviço.
 
@@ -43,6 +46,32 @@ ALLOWED = {
 }
 
 
+# Camada de uma lib de libs/src (ADR-0017) e as camadas de serviço que podem referenciá-la.
+LIB_CONSUMERS = {
+    "Abstractions": {"Application", "Infrastructure", "Api"},
+    "Implementation": {"Infrastructure", "Api"},
+    "AspNetCore": {"Api"},
+}
+# Que camadas de lib cada camada de lib pode referenciar.
+LIB_ALLOWED = {
+    "Abstractions": {"Abstractions"},
+    "Implementation": {"Abstractions", "Implementation"},
+    "AspNetCore": {"Abstractions", "Implementation", "AspNetCore"},
+}
+
+
+def lib_layer(project_name: str) -> str:
+    if project_name.endswith(".Abstractions"):
+        return "Abstractions"
+    if project_name.endswith(".AspNetCore"):
+        return "AspNetCore"
+    return "Implementation"
+
+
+def is_lib(relative: str | None) -> bool:
+    return bool(relative) and relative.startswith("libs/src/")
+
+
 def layer_of(project_name: str) -> str | None:
     parts = project_name.split(".")
     for index in range(len(parts) - 1, 0, -1):
@@ -57,7 +86,8 @@ def service_of(relative: str) -> str | None:
 
 
 def is_test_project(relative: str) -> bool:
-    return "/tests/" in relative or PurePosixPath(relative).stem.endswith(("Tests", "Test"))
+    return "/tests/" in relative or relative.startswith("libs/tests/") or PurePosixPath(relative).stem.endswith(
+        ("Tests", "Test"))
 
 
 def local_name(tag: str) -> str:
@@ -79,6 +109,8 @@ def check_project(root: Path, relative: str) -> tuple[list[str], list[str]]:
     layer = layer_of(name)
     test_project = is_test_project(relative)
     sdk = (project.get("Sdk") or "").lower()
+    in_libs = relative.startswith("libs/")
+    own_lib_layer = lib_layer(name) if is_lib(relative) else None
 
     for element in project.iter():
         tag = local_name(element.tag)
@@ -88,6 +120,21 @@ def check_project(root: Path, relative: str) -> tuple[list[str], list[str]]:
             target_rel = to_relative(str(target), root)
             target_name = target.stem
             target_service = service_of(target_rel) if target_rel else None
+            if is_lib(target_rel):
+                violations += check_lib_reference(relative, name, layer, own_lib_layer, test_project, target_name)
+                continue
+            if in_libs:
+                if not test_project:
+                    violations.append(
+                        f"{relative}: a lib referencia '{target_name}'. Uma lib só referencia outras libs de libs/src "
+                        "(ADR-0017)."
+                    )
+                elif target_service is not None:
+                    violations.append(
+                        f"{relative}: o teste da lib referencia '{target_name}', de um microsserviço. Testes de libs "
+                        "testam só libs (ADR-0017)."
+                    )
+                continue
             if target_rel is None or target_service != service:
                 violations.append(
                     f"{relative}: referencia '{target_name}', fora do microsserviço '{service}'. Serviços não "
@@ -115,17 +162,41 @@ def check_project(root: Path, relative: str) -> tuple[list[str], list[str]]:
                     f"{relative}: Domain referencia '{include}'. Domain não depende de frameworks nem de "
                     "pacotes externos (§4.1)."
                 )
-            elif layer == "Application" and (
+            elif (layer == "Application" or own_lib_layer == "Abstractions") and (
                 tag == "FrameworkReference" or lowered.startswith(INFRA_PACKAGES)
             ):
                 violations.append(
-                    f"{relative}: Application referencia '{include}', um detalhe de infraestrutura ou transporte. "
-                    "Declare uma porta (interface) em Application e implemente-a em Infrastructure (§4.2)."
+                    f"{relative}: {'Application' if layer == 'Application' else 'a lib .Abstractions'} referencia "
+                    f"'{include}', um detalhe de infraestrutura ou transporte. Declare uma porta (interface) e "
+                    "implemente-a em Infrastructure ou numa lib sem sufixo (§4.2, ADR-0017)."
                 )
 
     if layer in {"Domain", "Application"} and not test_project and sdk.endswith(".web"):
         violations.append(f"{relative}: {layer} usa o SDK Microsoft.NET.Sdk.Web; use Microsoft.NET.Sdk (§4.1, §4.2).")
     return violations, reviews
+
+
+def check_lib_reference(relative: str, name: str, layer: str | None, own_lib_layer: str | None,
+                        test_project: bool, target_name: str) -> list[str]:
+    """Referência a uma lib de libs/src (ADR-0017)."""
+    if test_project:
+        return []
+    target_layer = lib_layer(target_name)
+    if own_lib_layer is not None:
+        if target_layer not in LIB_ALLOWED[own_lib_layer]:
+            return [f"{relative}: a lib {own_lib_layer} '{name}' não pode referenciar a lib {target_layer} "
+                    f"'{target_name}' (ADR-0017)."]
+        return []
+    if layer is None:
+        return [f"{relative}: referencia a lib '{target_name}', mas não foi possível identificar a camada do projeto "
+                "(ADR-0017)."]
+    if layer == "Domain":
+        return [f"{relative}: Domain não referencia libs ('{target_name}'); Domain não depende de nada (§4.1, ADR-0017)."]
+    if layer not in LIB_CONSUMERS[target_layer]:
+        allowed = ", ".join(sorted(LIB_CONSUMERS[target_layer]))
+        return [f"{relative}: {layer} não pode referenciar a lib '{target_name}', que só entra em {allowed} "
+                "(ADR-0017)."]
+    return []
 
 
 def normalize(name: str) -> str:
@@ -209,7 +280,8 @@ def main() -> int:
     if full_scan:
         projects.update(
             p.relative_to(root).as_posix()
-            for p in (root / "services").rglob("*.csproj")
+            for folder in ("services", "libs") if (root / folder).is_dir()
+            for p in (root / folder).rglob("*.csproj")
             if "/obj/" not in p.as_posix() and "/bin/" not in p.as_posix()
         )
 
