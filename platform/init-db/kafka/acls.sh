@@ -11,7 +11,7 @@
 set -euo pipefail
 
 acl() {
-  kafka-acls --authorizer-properties zookeeper.connect=zookeeper:2181 zookeeper.set.acl=true --add "$@" >/dev/null
+  kafka-acls --authorizer-properties zookeeper.connect=zookeeper:2182 zookeeper.set.acl=true --add "$@" >/dev/null
 }
 
 # One kafka-acls call per user and operation (each call starts a JVM).
@@ -81,7 +81,7 @@ echo "kafka-security-init: ACLs set."
 # that a broker used before this change (its container recreated with the same data) still has open znodes, so those
 # are closed here; the migration changes nothing on a second run. It runs only when a broker has registered the cluster
 # (/cluster/id): on an empty ZooKeeper it would create /feature without data, and the broker fails at startup reading it.
-if zookeeper-shell zookeeper:2181 stat /cluster/id >/dev/null 2>&1; then
-  zookeeper-security-migration --zookeeper.acl=secure --zookeeper.connect=zookeeper:2181 >/dev/null
+if zookeeper-shell zookeeper:2182 stat /cluster/id >/dev/null 2>&1; then
+  zookeeper-security-migration --zookeeper.acl=secure --zookeeper.connect=zookeeper:2182 >/dev/null
   echo "kafka-security-init: existing ZooKeeper znodes restricted to the kafka user."
 fi

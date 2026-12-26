@@ -215,7 +215,9 @@ e o channels volta pronto, no grupo `channels-service-group`. A troca da senha d
 
 ### Senha do ZooKeeper
 
-O ZooKeeper aceita só sessões autenticadas por SASL DIGEST-MD5, com o usuário `kafka` e a senha `ZK_KAFKA_PASSWORD`
+O ZooKeeper ouve só por TLS, na porta 2182 da rede do compose (sem a 2181 em texto puro; certificado em
+[Certificado TLS do Kafka](#certificado-tls-do-kafka)), e aceita só sessões autenticadas por SASL DIGEST-MD5, com o
+usuário `kafka` e a senha `ZK_KAFKA_PASSWORD`
 (sem aspas nem barras invertidas). O ZooKeeper, o broker e o `kafka-security-init` leem a senha do ambiente na subida,
 e `init-db/kafka/zookeeper-jaas.sh` escreve o arquivo JAAS num diretório temporário do container (modo 600). Os
 znodes do Kafka têm ACL do usuário `kafka`, não da senha, então trocá-la não exige migrar nada, mas os três precisam da
@@ -228,14 +230,16 @@ docker compose -f docker-compose.yml up -d --force-recreate zookeeper kafka-secu
 O ZooKeeper não tem volume nomeado: recriar o container mantém o volume anônimo dele, mas um `down` o descarta, e o
 `kafka-security-init` grava usuários e ACLs de novo na subida seguinte.
 
-Para inspecionar o ZooKeeper, entre como `kafka` (um cliente sem autenticação recebe a sessão fechada, e um com a senha
-errada, `AuthFailed`):
+Para inspecionar o ZooKeeper, entre por TLS como `kafka` (um cliente sem TLS ou que conecta por um nome fora do
+certificado perde a conexão; um sem autenticação recebe a sessão fechada, e um com a senha errada, `AuthFailed`):
 
 ```bash
 set -a; . ./.env; set +a
-docker run --rm --network platform_sentinel-network -e ZK_KAFKA_PASSWORD -v "$PWD/init-db/kafka:/init:ro" \
+docker run --rm --network platform_sentinel-network -e ZK_KAFKA_PASSWORD \
+  -e KAFKA_OPTS="-Dzookeeper.client.secure=true -Dzookeeper.clientCnxnSocket=org.apache.zookeeper.ClientCnxnSocketNetty -Dzookeeper.ssl.trustStore.type=PEM -Dzookeeper.ssl.trustStore.location=/ca/ca.crt -Dzookeeper.ssl.hostnameVerification=true" \
+  -v "$PWD/init-db/kafka:/init:ro" -v platform_kafka-ca:/ca:ro \
   --entrypoint /bin/bash confluentinc/cp-kafka:7.6.0 /init/zookeeper-jaas.sh client \
-  zookeeper-shell zookeeper:2181 getAcl /config/users
+  zookeeper-shell zookeeper:2182 getAcl /config/users
 ```
 
 Para voltar a um ZooKeeper sem autenticação (reverter esta mudança num ambiente que já subiu com ela), rode antes
@@ -245,16 +249,21 @@ znodes.
 Verificado na stack local: cliente sem autenticação e cliente com a senha errada recusados; `/config/users` (as
 credenciais SCRAM) com ACL só de `sasl:kafka`; migração de um ZooKeeper já usado pelo broker sem reiniciá-lo; subida da
 stack inteira com ZooKeeper vazio e o pipeline até o alert-orchestrator com lag 0; troca da senha com o comando acima,
-sem reinício do broker e com os serviços prontos.
+sem reinício do broker e com os serviços prontos. Para o TLS: certificado validado pela CA e pelo nome `zookeeper`
+(TLS 1.2, ECDHE-RSA-AES128-GCM-SHA256; o ZooKeeper 3.8 não negocia TLS 1.3 nesta configuração), e recusados um
+cliente sem TLS na 2182, um cliente na 2181 e um cliente TLS que conecta pelo IP. O `kafka-security-init` passou a levar
+cerca de 3 min numa subida, uma conexão TLS por chamada de `kafka-acls`.
 
 ### Certificado TLS do Kafka
 
-Os dois listeners do broker usam `SASL_SSL` (ADR-0021). O `kafka-certs-init` (`init-db/kafka/certs.sh`) cria, na
-primeira subida, uma CA local e o certificado do broker, válido para `kafka` e `localhost` por 825 dias, em três volumes:
-`kafka-ca-key` (a chave da CA, só esse container), `kafka-ca` (o `ca.crt`, montado só leitura nos serviços em
-`/etc/sentinel/kafka`, que o leem por `KafkaSecurity:CaLocation`) e `kafka-broker-tls` (a chave e o certificado do
-broker, só o broker). A cada subida ele reaproveita o que existe e reemite o certificado do broker quando faltam menos
-de 30 dias para expirar. Nenhuma chave vai para o `.env` ou para o repositório.
+Os dois listeners do broker usam `SASL_SSL` (ADR-0021), e o ZooKeeper, TLS na porta 2182. O `kafka-certs-init`
+(`init-db/kafka/certs.sh`) cria, na primeira subida, uma CA local e dois certificados de 825 dias: o do broker, válido
+para `kafka` e `localhost`, e o do ZooKeeper, válido para `zookeeper`. Eles ficam em quatro volumes: `kafka-ca-key` (a
+chave da CA, só esse container), `kafka-ca` (o `ca.crt`, montado só leitura nos serviços em `/etc/sentinel/kafka`, que o
+leem por `KafkaSecurity:CaLocation`, e no `kafka-security-init`), `kafka-broker-tls` (a chave e o certificado do broker,
+só o broker, que também valida o ZooKeeper pelo `ca.crt` dali) e `zookeeper-tls` (a chave e o certificado do ZooKeeper,
+só ele). A cada subida ele reaproveita o que existe e reemite cada certificado quando faltam menos de 30 dias para
+expirar. Nenhuma chave vai para o `.env` ou para o repositório.
 
 Para renovar o certificado do broker antes disso (por exemplo, se a chave dele vazou), de dentro de `platform/`:
 
@@ -265,14 +274,16 @@ docker compose -f docker-compose.yml up -d --no-deps --force-recreate kafka kafk
 ```
 
 A CA não muda, então os serviços não precisam ser recriados: reconectam ao broker novo sozinhos. Como em toda recriação
-do Kafka, as mensagens não consumidas se perdem.
+do Kafka, as mensagens não consumidas se perdem. O certificado do ZooKeeper se renova do mesmo jeito, com o volume
+`platform_zookeeper-tls`, o arquivo `zookeeper.pem` e a recriação de `zookeeper`: o broker reconecta sozinho, sem
+reiniciar, e os tópicos continuam (verificado).
 
-Para trocar a CA (por exemplo, se a chave dela vazou), apague os três volumes e suba a stack de novo; serviços,
+Para trocar a CA (por exemplo, se a chave dela vazou), apague os quatro volumes e suba a stack de novo; serviços,
 `kafka-init` e Kafka UI passam a ler a CA nova na subida:
 
 ```bash
 docker compose -f docker-compose.yml down
-docker volume rm platform_kafka-ca-key platform_kafka-ca platform_kafka-broker-tls
+docker volume rm platform_kafka-ca-key platform_kafka-ca platform_kafka-broker-tls platform_zookeeper-tls
 docker compose -f docker-compose.yml up -d
 ```
 
@@ -332,9 +343,8 @@ Não verificado: a stack local roda sem chaves de provedor.
 
 - **Sem gerenciador de segredos.** As regras pedem Azure Key Vault ou o gerenciador aprovado fora do ambiente local
   (`.claude/rules/configuration.md`); nada disso está configurado. Fica para o deploy em Kubernetes.
-- **ZooKeeper sem TLS.** O ZooKeeper exige autenticação desde 2026-12-26, mas a sessão do broker com ele trafega em
-  claro na rede do compose (o DIGEST-MD5 não expõe a senha). TLS no ZooKeeper ou o modo KRaft (sem ZooKeeper) seguem
-  em aberto.
+- **ZooKeeper em vez de KRaft.** O ZooKeeper exige TLS e autenticação desde 2026-12-26, mas o Kafka 3.6 da imagem
+  ainda depende dele; o modo KRaft, que o elimina (e é o único no Kafka 4), segue em aberto.
 - **CA local sem revogação.** A CA do Kafka é criada pelo próprio compose e não tem lista de revogação: um certificado
   vazado deixa de valer só com a troca da CA.
 - **Reenvio só até 1 MiB.** O `ServiceTokenHandler` lê para a memória, antes do primeiro envio, um corpo que não pode
