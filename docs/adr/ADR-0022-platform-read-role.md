@@ -117,6 +117,47 @@ Ficam de fora:
 ## Decisões pendentes
 
 - Listagens que o portal precisa e ainda não existem: fontes de dados, coletas e notificações.
-- Client do portal no Keycloak (authorization code com PKCE, pendência do ADR-0020) e como o navegador chega ao
-  api-gateway (CORS ou proxy na mesma origem).
+- ~~Client do portal no Keycloak (authorization code com PKCE, pendência do ADR-0020) e como o navegador chega ao
+  api-gateway (CORS ou proxy na mesma origem)~~ resolvido no ambiente local em 2026-12-26 (ver "Implementação"); falta
+  o client de cada outro ambiente.
 - Se o log da decisão 4 basta ou se a leitura entre tenants deve virar registro em `audit-events`.
+
+## Implementação (2026-12-26)
+
+O código segue as decisões acima e o ADR continua proposto até ser aceito.
+
+- **Libs:**
+  - `Sentinel.Security.AspNetCore` ganhou `SentinelPlatformRoles.Read`, `HasPlatformRead()` (usuário autenticado, não
+    principal de serviço, com o papel) e `PlatformReadAccess.Record`, o log da decisão 4 (categoria
+    `Sentinel.Security.PlatformRead`, nível Information, com `sub`, tenant, método e caminho; `*` quando a leitura
+    abrange todos os tenants).
+  - `NormalizeServicePrincipal` descarta `Platform.Read` de um token de serviço, como faz com os `.Admin`.
+  - `ApiRequestAttribution.Resolve` (`Sentinel.Metering.AspNetCore`, que passou a referenciar a lib de segurança)
+    devolve `null` para quem tem o papel, então a requisição não é cobrada nem do tenant do próprio token.
+- **Serviços:**
+  - As políticas de leitura dos oito serviços com tenant aceitam `Platform.Read`; as de escrita e de administração não
+    mudaram.
+  - As cinco cópias do `TenantAccessEvaluator` ganharam `CanReadTenant` e `ReadsAllTenants`, usados só nos pontos de
+    leitura:
+    - `GET tenants/{id}` e `/quota` e a listagem de tenants do tenants-billing;
+    - os `GET` de `detected-events` da ingestão;
+    - a busca e o detalhe de janelas do alert-orchestrator, que ganhou um `ReadScope()` separado do escopo da
+      confirmação;
+    - as tentativas de entrega do channels;
+    - os quatro `GET` por tenant do reporting.
+  - No geospatial, a política do controller passou para cada ação: as `operations/*` continuam com `GeospatialRead` e
+    as duas buscas usam `GeospatialSearchEvents`, que aceita o papel, em escopo de plataforma como um token de serviço.
+  - Na auditoria, `[TenantContext(AllowPlatformRead = true)]` vale só no `AuditRecordsController`: os registros de
+    qualquer tenant e do escopo `platform` são lidos, e as exportações continuam exigindo pertença ao tenant ou
+    `Audit.Admin`.
+- **Contratos:** só as descrições mudaram: a do header `X-Tenant-Id` dos registros da auditoria e a da listagem de
+  tenants (`docs/openapi/audit-compliance.v1.json` e `tenants-billing.v1.json`).
+- **Realm:** o papel `Platform.Read`, o client público `sentinel-portal` (PKCE `S256`, `http://localhost:5173`) e o
+  usuário `sentinel-platform-reader` (ver ADR-0020).
+- **Testes:** `*PlatformReadTests` em alert-orchestrator, channels, ingestion, reporting, tenants-billing e
+  audit-compliance, e casos novos nos testes de geospatial, risk-catalog, risk-evaluation e das libs. Eles cobrem:
+  - leitura de outro tenant e de todos;
+  - `403` nas escritas, nas operações do geospatial e nas exportações (também com `Audit.Export`);
+  - nenhuma ampliação de escrita com um papel `.Write`;
+  - nenhuma cobrança de `ApiRequests`.
+- **Portal:** o guia de implementação do frontend está em `docs/frontend/portal-plataforma.md`.

@@ -170,8 +170,9 @@ nomeado pelo client.
 
 ## Decisões pendentes
 
-- Realm, banco e TLS do Keycloak fora do ambiente local, e o fluxo de login de usuários finais (authorization code com
-  PKCE) quando houver um front-end.
+- Realm, banco e TLS do Keycloak fora do ambiente local. ~~O fluxo de login de usuários finais (authorization code com
+  PKCE) quando houver um front-end~~ resolvido para o ambiente local em 2026-12-26 pelo client `sentinel-portal` (ver
+  "Atualizações posteriores").
 - Rotação periódica dos segredos dos clients de serviço. O procedimento existe desde 2026-12-25 (`docs/operations/secret-rotation.md`, script `platform/scripts/rotate-client-secret.sh`); falta definir a periodicidade. A política de rotação com sobreposição está no realm desde 2026-12-26 (ver "Atualizações posteriores").
 - ~~Validação de tokens no `api-gateway` (pendência herdada do ADR-0002)~~ resolvido em 2026-12-25 (ver "Atualizações posteriores").
 
@@ -204,3 +205,13 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   (`rotated-expiration-period`). O segredo não vence sozinho (`expiration-period` de 10 anos): a troca continua sendo
   feita pelo operador, com `platform/scripts/rotate-client-secret.sh`, que agora gera o segredo pelo Keycloak, grava o
   `.env`, recria o serviço e só então revoga o anterior.
+- **Papel `Platform.Read` e client do portal (2026-12-26, ADR-0022).** O realm ganhou:
+  - o papel `Platform.Read`, que lê todos os tenants sem escrever, e que a lib descarta de um token de serviço como faz
+    com os `.Admin`;
+  - o client público `sentinel-portal`, só com authorization code e PKCE `S256` obrigatório, redirecionamento e CORS
+    para `http://localhost:5173` e `preferred_username` no ID token. É o login do portal de visualização
+    (`docs/frontend/portal-plataforma.md`); outro ambiente precisa de um client com as URLs dele;
+  - o usuário de desenvolvimento `sentinel-platform-reader`, só com `Platform.Read` e sem tenant, com a mesma senha do
+    `sentinel-dev` (`KEYCLOAK_DEV_USER_PASSWORD`).
+
+  O import não sobrescreve um realm que já existe: para receber as mudanças, recrie o container do Keycloak.

@@ -12,6 +12,15 @@ public static class SentinelPrincipalExtensions
         user.Identity?.IsAuthenticated == true &&
         user.HasClaim(SentinelClaims.PrincipalType, SentinelClaims.ServicePrincipal);
 
+    /// <summary>
+    /// A user with <see cref="SentinelPlatformRoles.Read"/>: reads every tenant and writes none through it
+    /// (ADR-0022). Service tokens never have it, because the role is dropped from them at validation.
+    /// </summary>
+    public static bool HasPlatformRead(this ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated == true &&
+        !user.IsServicePrincipal() &&
+        user.HasClaim(SentinelClaims.Role, SentinelPlatformRoles.Read);
+
     public static IReadOnlyList<string> TenantIds(this ClaimsPrincipal user) =>
         user.FindAll(SentinelClaims.TenantId).Select(claim => claim.Value).ToList();
 }

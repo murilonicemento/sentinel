@@ -121,6 +121,10 @@
       {
         "name": "Audit.Export",
         "description": "Sentinel role Audit.Export (ADR-0002 §4)"
+      },
+      {
+        "name": "Platform.Read",
+        "description": "Sentinel platform role: reads every tenant, writes nothing (ADR-0022)"
       }
     ]
   },
@@ -236,6 +240,50 @@
       "serviceAccountsEnabled": false,
       "fullScopeAllowed": true,
       "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "sentinel"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "sentinel-portal",
+      "name": "Sentinel Portal (desenvolvimento)",
+      "description": "Public client of the read-only platform portal: authorization code with PKCE S256 from http://localhost:5173 (docs/frontend/portal-plataforma.md, ADR-0022).",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "rootUrl": "http://localhost:5173",
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "preferred_username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ],
       "defaultClientScopes": [
         "sentinel"
       ],
@@ -442,6 +490,24 @@
         "Audit.Read",
         "Audit.Sensitive",
         "Audit.Export"
+      ]
+    },
+    {
+      "username": "sentinel-platform-reader",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sentinel",
+      "lastName": "Platform Reader",
+      "email": "sentinel-platform-reader@sentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEV_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "Platform.Read"
       ]
     }
   ],

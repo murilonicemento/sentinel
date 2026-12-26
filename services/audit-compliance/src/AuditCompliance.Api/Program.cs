@@ -102,7 +102,7 @@ builder.Services.AddOpenApi(options =>
                 }
             ];
 
-        if (metadata.Any(m => m is TenantContextAttribute))
+        if (metadata.OfType<TenantContextAttribute>().LastOrDefault() is { } tenantContext)
         {
             operation.Parameters ??= [];
             operation.Parameters.Add(new OpenApiParameter
@@ -110,7 +110,10 @@ builder.Services.AddOpenApi(options =>
                 Name = TenantContextAttribute.HeaderName,
                 In = ParameterLocation.Header,
                 Required = true,
-                Description = "Tenant da operação. Deve constar nas claims tenant_id do token.",
+                Description = tenantContext.AllowPlatformRead
+                    ? "Tenant da operação. Deve constar nas claims tenant_id do token, salvo para Platform.Read, que lê " +
+                      "qualquer tenant."
+                    : "Tenant da operação. Deve constar nas claims tenant_id do token.",
                 Schema = new OpenApiSchema { Type = "string", Format = "uuid" }
             });
         }
@@ -122,7 +125,7 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddSentinelAuthentication(builder.Configuration)
     .AddPolicy(AuditPolicies.Read, policy => policy
         .RequireClaim(SentinelClaims.Subject)
-        .RequireRole(AuditRoles.Admin, AuditRoles.Read))
+        .RequireRole(AuditRoles.Admin, AuditRoles.Read, SentinelPlatformRoles.Read))
     .AddPolicy(AuditPolicies.ReadStates, policy => policy
         .RequireClaim(SentinelClaims.Subject)
         .RequireRole(AuditRoles.Admin, AuditRoles.ReadSensitive))

@@ -11,7 +11,7 @@ namespace AuditCompliance.Api.Controllers;
 [ApiController]
 [Route("api/v1/audit-compliance/records")]
 [Authorize(Policy = AuditPolicies.Read)]
-[TenantContext]
+[TenantContext(AllowPlatformRead = true)]
 [EnableRateLimiting(RateLimitPolicies.Queries)]
 public class AuditRecordsController : ControllerBase
 {

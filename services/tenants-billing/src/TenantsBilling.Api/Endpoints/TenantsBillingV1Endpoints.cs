@@ -60,7 +60,8 @@ public static class TenantsBillingV1Endpoints
             .RequireAuthorization(TenantsBillingPolicies.Read)
             .Produces<ResponseBaseDTO<PagedResultDTO<TenantDTO>>>()
             .ProducesValidationProblem()
-            .WithDescription("Tenants the identity belongs to (every tenant for a trusted service), ordered by name " +
+            .WithDescription("Tenants the identity belongs to (every tenant for a trusted service or a user with " +
+                "Platform.Read), ordered by name " +
                 "and then id. Optional status filter: Active, Suspended, Canceled or Pending.");
 
         group.MapPatch("/tenants/{tenantId:guid}/status", ChangeTenantStatus)
@@ -126,7 +127,7 @@ public static class TenantsBillingV1Endpoints
     private static async Task<IResult> GetTenant(Guid tenantId, ClaimsPrincipal user, HttpContext httpContext,
         TenantAccessEvaluator tenantAccess, TenantManagementService service, CancellationToken cancellationToken)
     {
-        if (!tenantAccess.CanAccessTenant(user, tenantId))
+        if (!tenantAccess.CanReadTenant(user, tenantId))
             return ApiProblems.Result(httpContext, StatusCodes.Status403Forbidden, "TENANT_ACCESS_DENIED",
                 "The authenticated identity is not authorized for the requested tenant.");
 
@@ -139,7 +140,7 @@ public static class TenantsBillingV1Endpoints
     private static async Task<IResult> GetTenantQuota(Guid tenantId, ClaimsPrincipal user, HttpContext httpContext,
         TenantAccessEvaluator tenantAccess, TenantManagementService service, CancellationToken cancellationToken)
     {
-        if (!tenantAccess.CanAccessTenant(user, tenantId))
+        if (!tenantAccess.CanReadTenant(user, tenantId))
             return ApiProblems.Result(httpContext, StatusCodes.Status403Forbidden, "TENANT_ACCESS_DENIED",
                 "The authenticated identity is not authorized for the requested tenant.");
 
@@ -163,8 +164,9 @@ public static class TenantsBillingV1Endpoints
 
         if (errors.Count > 0) return ApiProblems.Validation(httpContext, errors);
 
-        // A user lists only the tenants in its tenant_id claims; a trusted service acts at platform level.
-        IReadOnlyCollection<Guid>? tenantIds = tenantAccess.IsServicePrincipal(user)
+        // A user lists only the tenants in its tenant_id claims; a trusted service or a user with Platform.Read lists
+        // every tenant (ADR-0022).
+        IReadOnlyCollection<Guid>? tenantIds = tenantAccess.ReadsAllTenants(user)
             ? null
             : tenantAccess.TenantIds(user).Select(id => Guid.TryParse(id, out var parsedId) ? parsedId : Guid.Empty)
                 .Where(id => id != Guid.Empty).Distinct().ToList();

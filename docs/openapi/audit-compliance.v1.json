@@ -700,7 +700,7 @@
           {
             "name": "X-Tenant-Id",
             "in": "header",
-            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token, salvo para Platform.Read, que l\u00EA qualquer tenant.",
             "required": true,
             "schema": {
               "type": "string",
@@ -935,7 +935,7 @@
           {
             "name": "X-Tenant-Id",
             "in": "header",
-            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token.",
+            "description": "Tenant da opera\u00E7\u00E3o. Deve constar nas claims tenant_id do token, salvo para Platform.Read, que l\u00EA qualquer tenant.",
             "required": true,
             "schema": {
               "type": "string",

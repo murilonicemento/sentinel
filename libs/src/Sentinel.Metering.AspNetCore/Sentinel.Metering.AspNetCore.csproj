@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Sentinel.Metering.Abstractions/Sentinel.Metering.Abstractions.csproj" />
+    <ProjectReference Include="../Sentinel.Security.AspNetCore/Sentinel.Security.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

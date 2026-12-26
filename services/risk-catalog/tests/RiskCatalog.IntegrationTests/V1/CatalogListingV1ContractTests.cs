@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Moq;
 using RiskCatalog.Domain.Enums;
@@ -70,6 +71,27 @@ public class CatalogListingV1ContractTests : IClassFixture<RiskCatalogV1ApiFacto
         Assert.Equal(("Flood", "High", "Critical"), (matrix.GetProperty("eventTypeCode").GetString(),
             matrix.GetProperty("severityLevel").GetString(), matrix.GetProperty("riskLevel").GetString()));
         Assert.Equal((5d, 10d), (criterion.GetProperty("minValue").GetDouble(), criterion.GetProperty("maxValue").GetDouble()));
+    }
+
+    [Fact]
+    public async Task Listings_AcceptPlatformRead()
+    {
+        _factory.RegionalParameters.Setup(r => r.GetPageAsync(1, 10, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((new List<RegionalParameter>(), 0L));
+
+        var response = await _factory.CreateClientWithToken(TestTokens.User(["Platform.Read"]))
+            .GetAsync($"{BasePath}/regional-risk-parameters");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Writes_RejectPlatformRead()
+    {
+        var response = await _factory.CreateClientWithToken(TestTokens.User(["Platform.Read"]))
+            .PostAsync($"{BasePath}/event-types", JsonContent.Create(new { code = "HAIL", name = "Hail" }));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

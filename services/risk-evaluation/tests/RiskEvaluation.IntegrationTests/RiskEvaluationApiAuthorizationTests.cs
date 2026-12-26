@@ -48,6 +48,27 @@ public class RiskEvaluationApiAuthorizationTests : IClassFixture<RiskEvaluationA
     }
 
     [Fact]
+    public async Task GetById_WithPlatformRead_PassesAuthorization()
+    {
+        var response = await _factory.CreateClientWithToken(TestTokens.User(["Platform.Read"]))
+            .GetAsync($"/api/v1/risk-evaluation/evaluations/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Writes_WithPlatformRead_Return403()
+    {
+        var client = _factory.CreateClientWithToken(TestTokens.User(["Platform.Read"]));
+
+        var evaluate = await client.PostAsJsonAsync("/api/v1/risk-evaluation/evaluations", EvaluateRequest);
+        var model = await client.PutAsJsonAsync("/api/v1/risk-evaluation/model", new { version = "2" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, evaluate.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, model.StatusCode);
+    }
+
+    [Fact]
     public async Task UpdateModel_WithWriteRoleButNotAdmin_Returns403()
     {
         var response = await _factory.CreateClientWithToken(TestTokens.User(["RiskEvaluation.Write"]))

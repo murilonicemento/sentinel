@@ -18,7 +18,7 @@ Ele recebe eventos de notificação, resolve a configuração do tenant, selecio
 
 ### API
 
-Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details nos erros, conforme `docs/compliance/services-validation.md` §4.2. Autenticação JWT (ADR-0002), com papéis `Channels.Read`, `Channels.Write` e `Channels.Admin`. O tenant da notificação precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`.
+Base `/api/v1/channels`. Envelope `ResponseBaseDTO` no sucesso e Problem Details nos erros, conforme `docs/compliance/services-validation.md` §4.2. Autenticação JWT (ADR-0002), com papéis `Channels.Read`, `Channels.Write` e `Channels.Admin`. O tenant da notificação precisa estar nas claims `tenant_id`; se não estiver, a resposta é 403 `TENANT_ACCESS_DENIED`. `Platform.Read` (ADR-0022) lê as tentativas de entrega de todos os tenants e não envia nem reprocessa.
 
 | Método e rota | Papel | Respostas |
 |---|---|---|

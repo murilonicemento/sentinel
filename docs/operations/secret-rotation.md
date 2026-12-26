@@ -38,7 +38,7 @@ ainda não existem: não há gerenciador de segredos configurado (ver [Lacunas](
 | `KAFKA_INGESTION_`, `KAFKA_RISK_CATALOG_`, `KAFKA_GEOSPATIAL_`, `KAFKA_RISK_EVALUATION_`, `KAFKA_ALERT_ORCHESTRATOR_`, `KAFKA_CHANNELS_`, `KAFKA_REPORTING_`, `KAFKA_TENANTS_BILLING_`, `KAFKA_AUDIT_COMPLIANCE_PASSWORD` | o serviço de mesmo nome (`KafkaSecurity:Password`) | Kafka (usuário SCRAM do serviço, com as ACLs dele) | [kafka-security-init](#kafka) | sim (channels) |
 | `KAFKA_DEAD_LETTER_REPLAY_PASSWORD` | operadores, com `tools/src/Sentinel.DeadLetterReplay` | Kafka (usuário `dead-letter-replay`) | [kafka-security-init](#kafka) | não |
 | `KAFKA_ADMIN_PASSWORD` | o broker (entre brokers), o `kafka-init`, o Kafka UI e operadores | Kafka (superusuário `admin`) | [recriar o Kafka](#kafka) | não |
-| `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DEV_USER_PASSWORD` | operadores; usuário de desenvolvimento `sentinel-dev` | Keycloak | [recriar o Keycloak](#administrador-e-usuário-de-desenvolvimento-do-keycloak) | não |
+| `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DEV_USER_PASSWORD` | operadores; usuários de desenvolvimento `sentinel-dev` e `sentinel-platform-reader` | Keycloak | [recriar o Keycloak](#administrador-e-usuário-de-desenvolvimento-do-keycloak) | não |
 | `GRAFANA_ADMIN_PASSWORD` | operadores | Grafana (volume `grafana-data`) | [grafana cli](#grafana) | sim |
 | `SENDGRID_API_KEY`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN`, `PUSH_API_KEY`, `SIREN_API_KEY` | channels | o provedor | [chave do provedor](#chaves-de-provedores-externos) | não |
 | `POLLING_FIRMS_MAP_KEY`, `POLLING_NOAA_TOKEN`, `POLLING_STORMGLASS_API_KEY` | ingestion (polling) | o provedor | [chave do provedor](#chaves-de-provedores-externos) | não |

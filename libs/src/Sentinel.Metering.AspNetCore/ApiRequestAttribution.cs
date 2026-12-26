@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Sentinel.Security.AspNetCore;
 
 namespace Sentinel.Metering;
 
@@ -7,7 +8,8 @@ namespace Sentinel.Metering;
 /// Which tenant an API request is charged to (ADR-0016). The tenant checks mark each tenant they authorize for a user
 /// token; a request that authorized two different tenants is not charged. A request that marked none is charged to the
 /// identity's only tenant, if it has exactly one: whatever it read or wrote belongs to that tenant. Service tokens carry
-/// no tenant and are never charged.
+/// no tenant and are never charged, and neither are requests of a user with <c>Platform.Read</c>, whatever tenants it read
+/// (ADR-0022).
 /// </summary>
 public static class ApiRequestAttribution
 {
@@ -25,6 +27,8 @@ public static class ApiRequestAttribution
 
     public static Guid? Resolve(HttpContext httpContext)
     {
+        if (httpContext.User.HasPlatformRead()) return null;
+
         if (httpContext.Items.TryGetValue(ItemKey, out var marked))
             return marked as Guid?;
 

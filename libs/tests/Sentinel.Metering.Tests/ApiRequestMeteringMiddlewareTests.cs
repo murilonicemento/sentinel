@@ -80,6 +80,15 @@ public class ApiRequestMeteringMiddlewareTests
     }
 
     [Fact]
+    public async Task ARequestOfAPlatformReader_IsNotCharged_EvenToItsOnlyTenant()
+    {
+        var context = Request("/api/v1/anything", TenantA);
+        ((ClaimsIdentity)context.User.Identity!).AddClaim(new Claim("role", "Platform.Read"));
+
+        Assert.Empty(await RunAsync(context, 200, ctx => ApiRequestAttribution.Mark(ctx, TenantB)));
+    }
+
+    [Fact]
     public async Task AnAnonymousRequest_IsNotCharged()
     {
         var context = new DefaultHttpContext();

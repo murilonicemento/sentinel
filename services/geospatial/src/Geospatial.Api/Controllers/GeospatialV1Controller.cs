@@ -13,7 +13,6 @@ namespace Geospatial.Api.Controllers;
 
 [ApiController]
 [Route(BasePath)]
-[Authorize(Policy = GeospatialPolicies.Read)]
 public class GeospatialV1Controller : ControllerBase
 {
     public const string BasePath = "api/v1/geospatial";
@@ -42,6 +41,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/contains-point")]
+    [Authorize(Policy = GeospatialPolicies.Read)]
     [OpenApiRequestExample<ContainsPointExample>]
     [ProducesResponseType<ResponseBaseDTO<ContainsPointResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -54,6 +54,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/within-radius")]
+    [Authorize(Policy = GeospatialPolicies.Read)]
     [OpenApiRequestExample<WithinRadiusExample>]
     [ProducesResponseType<ResponseBaseDTO<WithinRadiusResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -66,6 +67,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/intersects")]
+    [Authorize(Policy = GeospatialPolicies.Read)]
     [OpenApiRequestExample<IntersectsExample>]
     [ProducesResponseType<ResponseBaseDTO<IntersectsResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -79,6 +81,7 @@ public class GeospatialV1Controller : ControllerBase
 
     /// <summary>Approximate distance in meters between two points (planar, see GEO-11).</summary>
     [HttpPost("operations/distance")]
+    [Authorize(Policy = GeospatialPolicies.Read)]
     [ProducesResponseType<ResponseBaseDTO<DistanceResultDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> Distance([FromBody] DistanceRequestDTO request,
@@ -90,6 +93,7 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     [HttpPost("operations/evaluate-batch")]
+    [Authorize(Policy = GeospatialPolicies.Read)]
     [ProducesResponseType<ResponseBaseDTO<BatchResponseDTO>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> EvaluateBatch([FromBody] BatchRequestDTO request,
@@ -100,6 +104,7 @@ public class GeospatialV1Controller : ControllerBase
 
     /// <summary>Recorded events within a radius around a point, newest first.</summary>
     [HttpPost("events/search-by-radius")]
+    [Authorize(Policy = GeospatialPolicies.SearchEvents)]
     [ProducesResponseType<ResponseBaseDTO<PagedResultDTO<GeospatialEventDTO>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
@@ -119,6 +124,7 @@ public class GeospatialV1Controller : ControllerBase
 
     /// <summary>Recorded events inside a polygon (at least 3 points), newest first.</summary>
     [HttpPost("events/search-by-polygon")]
+    [Authorize(Policy = GeospatialPolicies.SearchEvents)]
     [ProducesResponseType<ResponseBaseDTO<PagedResultDTO<GeospatialEventDTO>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
@@ -144,14 +150,17 @@ public class GeospatialV1Controller : ControllerBase
     }
 
     /// <summary>
-    /// The tenants whose events the caller may search. A service token (platform level, ADR-0020) searches every event,
-    /// or only <paramref name="requested"/>; a user token searches the requested tenant when its <c>tenant_id</c>
-    /// claims include it, or else every tenant in its claims. A user token with no tenant is denied.
+    /// The tenants whose events the caller may search. A service token (platform level, ADR-0020) or a user with
+    /// <c>Platform.Read</c> (ADR-0022) searches every event, records without a tenant included, or only
+    /// <paramref name="requested"/>; another user token searches the requested tenant when its <c>tenant_id</c> claims
+    /// include it, or else every tenant in its claims. A user token with no tenant is denied.
     /// </summary>
     private bool TryResolveTenantScope(Guid? requested, out IReadOnlyCollection<Guid>? tenantIds)
     {
-        if (User.IsServicePrincipal())
+        var platformRead = User.HasPlatformRead();
+        if (User.IsServicePrincipal() || platformRead)
         {
+            if (platformRead) PlatformReadAccess.Record(HttpContext, requested?.ToString());
             tenantIds = requested is { } tenant ? [tenant] : null;
             return true;
         }
