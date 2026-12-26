@@ -20,7 +20,7 @@ Cada serviço expõe seu contrato em `/api/v1/<serviço>`, com autenticação JW
 | `risk-catalog` | 7002 | Tipos de evento, severidades, curvas IDF, matrizes de risco e parâmetros regionais; publica cada versão do catálogo |
 | `geospatial` | 7003 | Operações geométricas (NetTopologySuite) e busca de eventos por raio ou polígono (Elasticsearch) |
 | `risk-evaluation` | 7004 | Calcula o risco de cada evento com a cópia local do catálogo publicado e o envia ao alert-orchestrator |
-| `alert-orchestrator` | 7005 | Janelas de alerta: quórum de sinais, cooldown, escalonamento e expiração |
+| `alert-orchestrator` | 7005 | Janelas de alerta: limiar, quórum de sinais, escalonamento e expiração |
 | `tenants-billing` | 7006 | Tenants, planos, status do tenant e uso mensal contra os limites do plano |
 | `audit-compliance` | 7007 | Registros de auditoria imutáveis, consultas e exportação em CSV ou JSON |
 | `channels` | 7008 | Entrega de notificações (SMS e WhatsApp via Twilio, e-mail via SendGrid, push, MQTT, sirene) com retry, fallback e DLQ |
