@@ -9,7 +9,7 @@
 # output is never printed, because its errors repeat the value.
 set -euo pipefail
 
-zookeeper="zookeeper:2181"
+zookeeper="zookeeper:2182"
 
 attempt=0
 until kafka-configs --zookeeper "$zookeeper" --describe --entity-type users >/dev/null 2>&1; do

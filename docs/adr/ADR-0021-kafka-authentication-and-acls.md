@@ -92,3 +92,9 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   para esse usuário (`zookeeper.set.acl`), e o `kafka-security-init` fecha os de um ZooKeeper já usado
   (`zookeeper-security-migration`). O AdminServer HTTP do ZooKeeper foi desligado. Sem TLS entre o broker e o
   ZooKeeper: o DIGEST-MD5 não expõe a senha, mas o conteúdo das sessões trafega em claro na rede do compose.
+- **TLS no ZooKeeper (2026-12-26, X-45).** Por decisão do mantenedor, mantendo o ZooKeeper, ele passou a ouvir só na
+  porta TLS 2182 (`secureClientPort`, sem a 2181 em texto puro), com um certificado para o nome `zookeeper` emitido pela
+  mesma CA local (`platform/init-db/kafka/certs.sh`, volume `zookeeper-tls`). O broker e o `kafka-security-init`
+  validam o certificado pela CA e pelo nome; o SASL DIGEST-MD5 continua sendo a identidade do cliente (sem certificado
+  de cliente). O ZooKeeper 3.8 negocia TLS 1.2 com ECDHE. A sessão inteira, com as credenciais SCRAM e as ACLs que o
+  broker lê, deixa de trafegar em claro. O KRaft continua em aberto.
