@@ -23,7 +23,7 @@ public sealed class KafkaAuditEventPublisher : IAuditEventPublisher, IDisposable
             // A request waits for the broker's acknowledgement; without Kafka it fails within this bound instead of
             // librdkafka's five-minute default.
             MessageTimeoutMs = 10_000
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         _topic = topic;
     }
 

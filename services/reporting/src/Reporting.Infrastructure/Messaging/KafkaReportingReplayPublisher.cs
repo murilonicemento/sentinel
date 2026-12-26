@@ -33,7 +33,7 @@ public sealed class KafkaReportingReplayPublisher : IReportingReplayPublisher
             RetryBackoffMs = 1000
         }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var messageBody = ReportingKafkaConsumerHostedService.BuildReprocessingMessage(payload, sourceTopic, requestedBy);
 
         var message = new Message<Null, string>

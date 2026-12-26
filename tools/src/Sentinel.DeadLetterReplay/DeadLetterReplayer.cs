@@ -31,7 +31,7 @@ internal sealed class DeadLetterReplayer(ReplayOptions options, TextWriter outpu
                 Acks = Acks.All,
                 EnableIdempotence = true,
                 MessageTimeoutMs = 30_000
-            }.WithSentinelSecurity()).Build()
+            }.WithSentinelSecurity()).BuildRecoverable()
             : null;
 
         // Only up to the end the topic has now: dead letters that arrive while the tool runs wait for the next run.

@@ -87,7 +87,7 @@ public static class ServiceCollectionExtensions
                     MessageTimeoutMs = 5000
                 }.WithSentinelSecurity();
 
-                return new ProducerBuilder<Null, string>(config).Build();
+                return new ProducerBuilder<Null, string>(config).BuildRecoverable();
             })
             .AddSingleton<INotificationPublisher, KafkaNotificationPublisher>()
             .AddSingleton<ITenantUsagePublisher, KafkaTenantUsagePublisher>()

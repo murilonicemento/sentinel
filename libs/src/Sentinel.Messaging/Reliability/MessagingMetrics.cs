@@ -31,4 +31,9 @@ public static class MessagingMetrics
         Handled.Add(1, new("topic", topic), new("outcome", "skipped_replay"));
 
     public static void Retried(string topic) => Retries.Add(1, new KeyValuePair<string, object?>("topic", topic));
+
+    private static readonly Counter<long> ProducersRebuilt = Meter.CreateCounter<long>("sentinel_kafka_producers_rebuilt",
+        description: "Producers rebuilt after a fatal error (RecoverableProducer)");
+
+    public static void ProducerRebuilt() => ProducersRebuilt.Add(1);
 }

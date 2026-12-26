@@ -130,7 +130,7 @@ public sealed class KafkaApiRequestUsageSink : IApiRequestUsageSink, IDisposable
             Acks = Acks.All,
             EnableIdempotence = true,
             MessageTimeoutMs = 30000
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
         _topic = topic;
     }
 

@@ -3,7 +3,8 @@
 #
 # Each service may only touch its own key prefixes (.claude/rules/backward-compatibility.md, "Redis 7") and runs no
 # dangerous command (FLUSHALL, KEYS, CONFIG, DEBUG, MONITOR, ACL...); INFO stays allowed because StackExchange.Redis reads
-# the server version from it. The default user, with REDIS_PASSWORD, is for operators only. The ACL file is written
+# the server version from it. SCAN and RANDOMKEY are denied too: Redis does not filter them by the key patterns, so they
+# would list the other services' key names (with tenant and event ids); the caches invalidate by generation instead. The default user, with REDIS_PASSWORD, is for operators only. The ACL file is written
 # from the environment on every start, outside the data volume, and never printed.
 set -eu
 
@@ -11,7 +12,7 @@ acl_file=/tmp/sentinel-users.acl
 umask 077
 
 # The client library subscribes to this channel to learn of primary changes.
-common='resetchannels &__Booksleeve_MasterChanged +@all -@dangerous +info'
+common='resetchannels &__Booksleeve_MasterChanged +@all -@dangerous +info -scan -randomkey'
 
 user() {
   name="$1"
@@ -33,8 +34,7 @@ eval "admin_secret=\${REDIS_PASSWORD:-}"
 printf 'user default on resetpass >%s ~* &* +@all\n' "$admin_secret" >>"$acl_file"
 
 user ingestion REDIS_INGESTION_PASSWORD 'ing:*'
-user risk-catalog REDIS_RISK_CATALOG_PASSWORD 'event-type:*' 'event-types:*' 'severity-criterion:*' 'risk-matrix:*' \
-  'idf-curve:*' 'regional-parameter:*'
+user risk-catalog REDIS_RISK_CATALOG_PASSWORD 'risk-catalog:*'
 user risk-evaluation REDIS_RISK_EVALUATION_PASSWORD 'risk:score:*' 'risk-evaluation:*'
 user alert-orchestrator REDIS_ALERT_ORCHESTRATOR_PASSWORD 'alert-orchestrator:*' 'alert_cooldown:*' 'idempotency:*'
 user channels REDIS_CHANNELS_PASSWORD 'ChannelsService:*'

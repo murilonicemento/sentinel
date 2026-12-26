@@ -302,6 +302,6 @@ Avaliações sem tenant, sem id de evento (como o `POST /evaluations`) ou fora d
 **Persistência.**
 
 - MongoDB: `RiskEvaluations`, `RiskModels`, `RiskFactors`, `CatalogVersions` e `CatalogSnapshots` (com o `regionCode` de cada região desde o ADR-0008; uma versão anterior do serviço não lê essas cópias).
-- Redis: scores recentes por posição exata em `risk:score:v2:{latitude}:{longitude}` (TTL de 5 minutos; as chaves antigas `risk:score:{grau}:{grau}` expiram sozinhas) e as reservas de consumo `risk-evaluation:consumed:v1:{key}`.
+- Redis: scores recentes por posição exata em `risk:score:v3:{geração}:{latitude}:{longitude}` (TTL de 5 minutos). Cada `risk-catalog-published` incrementa `risk:score:generation`, o que torna os scores anteriores inalcançáveis sem listar as chaves (o usuário Redis do serviço não pode usar `SCAN`); as chaves `v2` e as antigas por grau inteiro expiram sozinhas e as reservas de consumo `risk-evaluation:consumed:v1:{key}`.
 
 **Chamadas a outros serviços.** Só o risk-catalog, com o papel `RiskCatalog.Read`, para copiar a versão publicada (ADR-0002, RE-15). O geospatial não é chamado.

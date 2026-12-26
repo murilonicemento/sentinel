@@ -419,7 +419,7 @@ public sealed class ReportingKafkaConsumerHostedService : BackgroundService
             RetryBackoffMs = 1000
         }.WithSentinelSecurity();
 
-        using var producer = new ProducerBuilder<Null, string>(producerConfig).Build();
+        using var producer = new ProducerBuilder<Null, string>(producerConfig).BuildRecoverable();
         var messageBody = BuildDeadLetterMessage(payload, sourceTopic, reason, attempts, partition, offset);
         var headers = new Headers();
         headers.Add("source-topic", System.Text.Encoding.UTF8.GetBytes(sourceTopic));

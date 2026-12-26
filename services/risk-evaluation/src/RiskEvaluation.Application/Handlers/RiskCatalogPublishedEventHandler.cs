@@ -46,11 +46,11 @@ public class RiskCatalogPublishedEventHandler : INotificationHandler<RiskCatalog
         var snapshot = await _catalogClient.FetchSnapshotAsync(notification.Version, cancellationToken);
         await _catalogSnapshots.SaveAsync(snapshot, cancellationToken);
 
-        var removed = await _cache.InvalidateAllAsync(cancellationToken);
+        var generation = await _cache.InvalidateAllAsync(cancellationToken);
 
         _logger.LogInformation(
-            "Risk catalog version {Version} copied ({Regions} regions, {Criteria} severity criteria, {Matrix} matrix entries); {Removed} cached scores invalidated",
+            "Risk catalog version {Version} copied ({Regions} regions, {Criteria} severity criteria, {Matrix} matrix entries); cached scores invalidated (generation {Generation})",
             notification.Version, snapshot.Regions.Count, snapshot.SeverityRules.Count, snapshot.MatrixRules.Count,
-            removed);
+            generation);
     }
 }

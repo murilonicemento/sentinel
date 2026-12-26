@@ -145,7 +145,7 @@ public sealed class KafkaOutboxTransport : IOutboxTransport, IDisposable
             BootstrapServers = bootstrapServers,
             Acks = Acks.All,
             EnableIdempotence = true
-        }.WithSentinelSecurity()).Build();
+        }.WithSentinelSecurity()).BuildRecoverable();
     }
 
     public async Task SendAsync(OutboxMessage message, CancellationToken cancellationToken)

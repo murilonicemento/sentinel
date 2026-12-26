@@ -29,7 +29,7 @@ public sealed class KafkaNotificationPublisher : INotificationPublisher, IAsyncD
             EnableIdempotence = true
         }.WithSentinelSecurity();
 
-        _producer = new ProducerBuilder<Null, string>(kafkaConfig).Build();
+        _producer = new ProducerBuilder<Null, string>(kafkaConfig).BuildRecoverable();
     }
 
     public async Task PublishAsync(NotificationEvent notification, CancellationToken cancellationToken)

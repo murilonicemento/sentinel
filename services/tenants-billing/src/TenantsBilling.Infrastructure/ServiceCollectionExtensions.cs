@@ -60,7 +60,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUnitOfWork, InMemoryUnitOfWork>();
             services.AddSingleton<IProducer<Null, string>>(_ =>
                 new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafkaBootstrapServers }.WithSentinelSecurity())
-                    .Build());
+                    .BuildRecoverable());
             services.AddSingleton<ITenantEventPublisher>(sp =>
                 new KafkaTenantEventPublisher(sp.GetRequiredService<IProducer<Null, string>>(), kafkaTopic));
             services.AddSingleton<IAuditEventPublisher>(_ =>
