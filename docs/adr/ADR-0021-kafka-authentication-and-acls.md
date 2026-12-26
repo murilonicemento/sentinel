@@ -83,3 +83,12 @@ Esta seção registra o que mudou depois da decisão, sem reescrever o texto ori
   do broker (`KafkaClientSecurity` usa `SASL_SSL` quando o arquivo é configurado e falha na subida se ele não existe).
   Sem `CaLocation` nada muda, como nos brokers do Testcontainers. Não há mTLS: a identidade de cada serviço continua
   sendo o usuário SCRAM. A autenticação do ZooKeeper (ou KRaft) segue pendente.
+- **Autenticação do ZooKeeper (2026-12-26, X-42).** Os usuários SCRAM e as ACLs ficam no ZooKeeper, que até aqui
+  aceitava qualquer cliente da rede do compose: quem o alcançava podia criar um usuário ou se dar ACLs e contornar as
+  decisões 1 e 2. Por decisão do mantenedor, mantendo o ZooKeeper (o KRaft fica para outra decisão), ele passou a
+  exigir SASL DIGEST-MD5 de toda sessão (`zookeeper.enforce.auth.enabled`), com um só usuário, `kafka`, usado pelo
+  broker e pelo `kafka-security-init` (senha `ZK_KAFKA_PASSWORD`; o arquivo JAAS é gerado na subida por
+  `platform/init-db/kafka/zookeeper-jaas.sh`, fora do repositório e dos volumes). O broker cria os znodes com ACL só
+  para esse usuário (`zookeeper.set.acl`), e o `kafka-security-init` fecha os de um ZooKeeper já usado
+  (`zookeeper-security-migration`). O AdminServer HTTP do ZooKeeper foi desligado. Sem TLS entre o broker e o
+  ZooKeeper: o DIGEST-MD5 não expõe a senha, mas o conteúdo das sessões trafega em claro na rede do compose.

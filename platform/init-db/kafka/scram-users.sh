@@ -2,9 +2,9 @@
 # SASL/SCRAM-SHA-512 users of the Kafka broker, one per service (docs/operations/secret-rotation.md).
 #
 # Runs in the kafka-security-init container before the broker starts: the broker's own user (admin) must exist for
-# inter-broker authentication, and the credentials live in ZooKeeper. Every run writes every user again, so a run with
-# a new KAFKA_<SERVICE>_PASSWORD rotates that user's password; the broker reads the change from ZooKeeper without a
-# restart. kafka-configs takes the password as an argument (its config-file option rewrites the SCRAM mechanism name),
+# inter-broker authentication, and the credentials live in ZooKeeper, which this container enters as its user kafka
+# (zookeeper-jaas.sh, started first by compose). Every run writes every user again, so a run with a new
+# KAFKA_<SERVICE>_PASSWORD rotates that user's password; the broker reads the change from ZooKeeper without a restart. kafka-configs takes the password as an argument (its config-file option rewrites the SCRAM mechanism name),
 # so it is visible in this short-lived container's process list, as the environment already is; kafka-configs' own
 # output is never printed, because its errors repeat the value.
 set -euo pipefail

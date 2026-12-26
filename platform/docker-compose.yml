@@ -579,6 +579,10 @@ services:
     environment:
       - KAFKA_BROKER_ID=1
       - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      # O broker entra no ZooKeeper como o usuário kafka (SASL DIGEST-MD5, init-db/kafka/zookeeper-jaas.sh) e cria os
+      # znodes com ACL só para ele.
+      - KAFKA_ZOOKEEPER_SET_ACL=true
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
       # SASL/SCRAM-SHA-512 sobre TLS nos dois listeners (rede interna e host) e ACLs por serviço (init-db/kafka).
       # O certificado vale para kafka e localhost e é assinado pela CA local do kafka-certs-init.
       - KAFKA_LISTENERS=INTERNAL://0.0.0.0:9092,HOST://0.0.0.0:9093
@@ -599,7 +603,9 @@ services:
       - KAFKA_SSL_TRUSTSTORE_LOCATION=/etc/kafka/tls/ca.crt
       - KAFKA_SSL_CLIENT_AUTH=none
       - KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM=https
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "client", "/etc/confluent/docker/run"]
     volumes:
+      - ./init-db/kafka:/init:ro
       - kafka-broker-tls:/etc/kafka/tls:ro
     ports:
       - "9092:9092"
@@ -620,7 +626,17 @@ services:
     environment:
       - ZOOKEEPER_CLIENT_PORT=2181
       - ZOOKEEPER_TICK_TIME=2000
-    # Sem porta no host: as credenciais SCRAM e as ACLs do Kafka ficam aqui, e o ZooKeeper não tem autenticação.
+      # As credenciais SCRAM e as ACLs do Kafka ficam aqui: só o usuário kafka (SASL DIGEST-MD5, senha
+      # ZK_KAFKA_PASSWORD, JAAS gerado por init-db/kafka/zookeeper-jaas.sh) abre sessão; sem autenticação, nenhuma.
+      - ZOOKEEPER_AUTH_PROVIDER_SASL=org.apache.zookeeper.server.auth.SASLAuthenticationProvider
+      - KAFKA_OPTS=-Dzookeeper.enforce.auth.enabled=true -Dzookeeper.enforce.auth.schemes=sasl
+      # Sem o AdminServer HTTP (porta 8080 do container), que responde sem autenticação.
+      - ZOOKEEPER_ADMIN_ENABLE_SERVER=false
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "server", "/etc/confluent/docker/run"]
+    volumes:
+      - ./init-db/kafka:/init:ro
+    # Sem porta no host.
     restart: unless-stopped
     networks:
       - sentinel-network
@@ -642,8 +658,9 @@ services:
     # Usuários SASL/SCRAM do Kafka, um por serviço, e as ACLs (init-db/kafka/scram-users.sh e acls.sh), gravados no
     # ZooKeeper antes do broker, para nenhum cliente encontrar o broker sem ACLs.
     image: confluentinc/cp-kafka:7.6.0
-    entrypoint: ["/bin/bash", "/init/scram-users.sh"]
+    entrypoint: ["/bin/bash", "/init/zookeeper-jaas.sh", "client", "/bin/bash", "/init/scram-users.sh"]
     environment:
+      - ZK_KAFKA_PASSWORD=${ZK_KAFKA_PASSWORD:?defina ZK_KAFKA_PASSWORD no platform/.env}
       - KAFKA_ADMIN_PASSWORD=${KAFKA_ADMIN_PASSWORD:?defina KAFKA_ADMIN_PASSWORD no platform/.env}
       - KAFKA_INGESTION_PASSWORD=${KAFKA_INGESTION_PASSWORD:?defina KAFKA_INGESTION_PASSWORD no platform/.env}
       - KAFKA_RISK_CATALOG_PASSWORD=${KAFKA_RISK_CATALOG_PASSWORD:?defina KAFKA_RISK_CATALOG_PASSWORD no platform/.env}
@@ -685,11 +702,9 @@ services:
       - "8080:8080"
     depends_on:
       - kafka
-      - zookeeper
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
       KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_SSL
       KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: PEM
       KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_LOCATION: /etc/sentinel/kafka/ca.crt

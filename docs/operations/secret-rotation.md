@@ -203,6 +203,40 @@ começo dos tópicos recriados.
 Verificado: depois do `kafka-security-init` e da recriação do channels, a senha antiga é recusada (`invalid credentials`),
 e o channels volta pronto, no grupo `channels-service-group`. A troca da senha de `admin` não foi testada.
 
+### Senha do ZooKeeper
+
+O ZooKeeper aceita só sessões autenticadas por SASL DIGEST-MD5, com o usuário `kafka` e a senha `ZK_KAFKA_PASSWORD`
+(sem aspas nem barras invertidas). O ZooKeeper, o broker e o `kafka-security-init` leem a senha do ambiente na subida,
+e `init-db/kafka/zookeeper-jaas.sh` escreve o arquivo JAAS num diretório temporário do container (modo 600). Os
+znodes do Kafka têm ACL do usuário `kafka`, não da senha, então trocá-la não exige migrar nada, mas os três precisam da
+mesma senha: mude a variável no `.env` e recrie o ZooKeeper e o broker juntos, de dentro de `platform/`:
+
+```bash
+docker compose -f docker-compose.yml up -d --force-recreate zookeeper kafka-security-init kafka kafka-init
+```
+
+O ZooKeeper não tem volume nomeado: recriar o container mantém o volume anônimo dele, mas um `down` o descarta, e o
+`kafka-security-init` grava usuários e ACLs de novo na subida seguinte.
+
+Para inspecionar o ZooKeeper, entre como `kafka` (um cliente sem autenticação recebe a sessão fechada, e um com a senha
+errada, `AuthFailed`):
+
+```bash
+set -a; . ./.env; set +a
+docker run --rm --network platform_sentinel-network -e ZK_KAFKA_PASSWORD -v "$PWD/init-db/kafka:/init:ro" \
+  --entrypoint /bin/bash confluentinc/cp-kafka:7.6.0 /init/zookeeper-jaas.sh client \
+  zookeeper-shell zookeeper:2181 getAcl /config/users
+```
+
+Para voltar a um ZooKeeper sem autenticação (reverter esta mudança num ambiente que já subiu com ela), rode antes
+`zookeeper-security-migration --zookeeper.acl=unsecure` como `kafka`, ou o broker sem SASL não consegue mais alterar os
+znodes.
+
+Verificado na stack local: cliente sem autenticação e cliente com a senha errada recusados; `/config/users` (as
+credenciais SCRAM) com ACL só de `sasl:kafka`; migração de um ZooKeeper já usado pelo broker sem reiniciá-lo; subida da
+stack inteira com ZooKeeper vazio e o pipeline até o alert-orchestrator com lag 0; troca da senha com o comando acima,
+sem reinício do broker e com os serviços prontos.
+
 ### Certificado TLS do Kafka
 
 Os dois listeners do broker usam `SASL_SSL` (ADR-0021). O `kafka-certs-init` (`init-db/kafka/certs.sh`) cria, na
@@ -290,11 +324,11 @@ Não verificado: a stack local roda sem chaves de provedor.
   (`.claude/rules/configuration.md`); nada disso está configurado. Fica para o deploy em Kubernetes.
 - **Sem sobreposição nos segredos de cliente.** O Keycloak aceita um segredo por cliente nesta configuração; a política de
   rotação de segredo de cliente do Keycloak (segredo anterior válido por um período) não está habilitada no realm.
-- **ZooKeeper sem autenticação.** O tráfego dos clientes com o Kafka usa TLS desde 2026-12-26, mas o ZooKeeper, onde
-  ficam os usuários SCRAM e as ACLs, não tem autenticação nem porta no host; quem alcança a rede do compose pode
-  alterá-los. A autenticação do ZooKeeper ou o modo KRaft (sem ZooKeeper) seguem em aberto.
+- **ZooKeeper sem TLS.** O ZooKeeper exige autenticação desde 2026-12-26, mas a sessão do broker com ele trafega em
+  claro na rede do compose (o DIGEST-MD5 não expõe a senha). TLS no ZooKeeper ou o modo KRaft (sem ZooKeeper) seguem
+  em aberto.
 - **CA local sem revogação.** A CA do Kafka é criada pelo próprio compose e não tem lista de revogação: um certificado
   vazado deixa de valer só com a troca da CA.
-- **Reenvio só de corpo em memória.** O `ServiceTokenHandler` reenvia após `401` chamadas sem corpo ou com corpo em
-  memória (JSON, bytes); um corpo em stream não pode ser lido de novo e recebe o `401`. Nenhum cliente de serviço usa
-  stream hoje.
+- **Reenvio só até 1 MiB.** O `ServiceTokenHandler` lê para a memória, antes do primeiro envio, um corpo que não pode
+  ser lido duas vezes (stream), para reenviá-lo com o token novo após um `401`; acima de 1 MiB o corpo é enviado uma vez
+  e o `401` volta ao chamador. Nenhum cliente de serviço envia corpos desse tamanho hoje.
