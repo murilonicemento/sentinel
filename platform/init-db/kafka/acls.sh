@@ -11,7 +11,7 @@
 set -euo pipefail
 
 acl() {
-  kafka-acls --authorizer-properties zookeeper.connect=zookeeper:2181 --add "$@" >/dev/null
+  kafka-acls --authorizer-properties zookeeper.connect=zookeeper:2181 zookeeper.set.acl=true --add "$@" >/dev/null
 }
 
 # One kafka-acls call per user and operation (each call starts a JVM).
@@ -75,3 +75,13 @@ acl --allow-principal "User:dead-letter-replay" --operation Read --operation Des
   --group sentinel-dead-letter-replay- --resource-pattern-type prefixed
 
 echo "kafka-security-init: ACLs set."
+
+# Every Kafka znode readable and writable only by the ZooKeeper user kafka (zookeeper-jaas.sh). New znodes are created
+# that way already (kafka-configs and the broker log in with SASL, kafka-acls above has zookeeper.set.acl). A ZooKeeper
+# that a broker used before this change (its container recreated with the same data) still has open znodes, so those
+# are closed here; the migration changes nothing on a second run. It runs only when a broker has registered the cluster
+# (/cluster/id): on an empty ZooKeeper it would create /feature without data, and the broker fails at startup reading it.
+if zookeeper-shell zookeeper:2181 stat /cluster/id >/dev/null 2>&1; then
+  zookeeper-security-migration --zookeeper.acl=secure --zookeeper.connect=zookeeper:2181 >/dev/null
+  echo "kafka-security-init: existing ZooKeeper znodes restricted to the kafka user."
+fi

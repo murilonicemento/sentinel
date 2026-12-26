@@ -111,16 +111,49 @@ public class ServiceTokenProviderTests
     }
 
     [Fact]
-    public async Task Handler_AStreamBody_IsNotResent()
+    public async Task Handler_AStreamBody_IsResentWithTheSameBytesAndHeaders()
     {
         var downstream = new RecordingHandler { RefuseFirst = 1 };
         using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+        var body = new StreamContent(new ReadOnceStream("payload"u8.ToArray()));
+        body.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+
+        var response = await client.PostAsync("http://tenants-billing/api/v1/x", body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["Bearer token-1", "Bearer token-2"], downstream.Authorizations);
+        Assert.Equal(["payload", "payload"], downstream.Bodies);
+        Assert.Equal(["application/octet-stream", "application/octet-stream"], downstream.ContentTypes);
+    }
+
+    [Fact]
+    public async Task Handler_AStreamBodyOverTheLimit_IsSentWholeOnceAndThe401Returned()
+    {
+        var downstream = new RecordingHandler { RefuseFirst = 1 };
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+        var payload = Enumerable.Repeat((byte)'a', ServiceTokenHandler.MaxResendableBodyBytes + 1).ToArray();
 
         var response = await client.PostAsync("http://tenants-billing/api/v1/x",
-            new StreamContent(new MemoryStream("x"u8.ToArray())));
+            new StreamContent(new ReadOnceStream(payload)));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Single(downstream.Authorizations);
+        Assert.Equal(payload.Length, Assert.Single(downstream.Bodies).Length);
+    }
+
+    [Fact]
+    public async Task Handler_AStreamBodyAtTheLimit_IsResent()
+    {
+        var downstream = new RecordingHandler { RefuseFirst = 1 };
+        using var client = new HttpClient(new ServiceTokenHandler(CreateProvider()) { InnerHandler = downstream });
+        var payload = Enumerable.Repeat((byte)'a', ServiceTokenHandler.MaxResendableBodyBytes).ToArray();
+
+        var response = await client.PostAsync("http://tenants-billing/api/v1/x",
+            new StreamContent(new ReadOnceStream(payload)));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.All(downstream.Bodies, sent => Assert.Equal(payload.Length, sent.Length));
+        Assert.Equal(2, downstream.Bodies.Count);
     }
 
     [Fact]
@@ -168,6 +201,7 @@ public class ServiceTokenProviderTests
         public string? Authorization => Authorizations.LastOrDefault();
         public List<string> Authorizations { get; } = [];
         public List<string> Bodies { get; } = [];
+        public List<string> ContentTypes { get; } = [];
 
         /// <summary>How many calls are refused with 401 before the others succeed.</summary>
         public int RefuseFirst { get; init; }
@@ -176,11 +210,38 @@ public class ServiceTokenProviderTests
             CancellationToken cancellationToken)
         {
             Authorizations.Add(request.Headers.Authorization?.ToString() ?? "");
-            if (request.Content is not null) Bodies.Add(await request.Content.ReadAsStringAsync(cancellationToken));
+            if (request.Content is not null)
+            {
+                Bodies.Add(await request.Content.ReadAsStringAsync(cancellationToken));
+                ContentTypes.Add(request.Content.Headers.ContentType?.MediaType ?? "");
+            }
             return new HttpResponseMessage(Authorizations.Count <= RefuseFirst
                 ? HttpStatusCode.Unauthorized
                 : HttpStatusCode.OK);
         }
+    }
+
+    /// <summary>A network-like stream: no seeking, and its bytes can be read only once.</summary>
+    private sealed class ReadOnceStream(byte[] bytes) : Stream
+    {
+        private readonly MemoryStream _inner = new(bytes);
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private sealed class SingleClientFactory(HttpMessageHandler handler) : IHttpClientFactory
